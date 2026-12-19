@@ -147,6 +147,12 @@
             padding-top: 0; padding-right: 6px;
         }
         .a4-page.landscape .cat-footer span { white-space: nowrap; }
+        /* Número de hoja: del mismo lado que el logo, con la barra hacia adentro */
+        .cat-footer.pgnum-left  { justify-content: flex-start; }
+        .cat-footer.pgnum-right { justify-content: flex-end; }
+        .cat-footer:empty::before { content: '\00a0'; }
+        .pg-num { font-weight: 700; color: #3f3f46; font-variant-numeric: tabular-nums; }
+        .pg-bar { color: #a1a1aa; font-weight: 400; margin: 0 0.45em; }
 
         .cat-logo-box { background: var(--brand-color); color: #fff; padding: 6px 14px; font-weight: 900; font-size: 1.1rem; border-radius: 4px; text-transform: uppercase; white-space: nowrap; display: flex; align-items: center; justify-content: center; min-height: 48px; flex-shrink: 0; }
         .cat-logo-box img { max-height: 44px; max-width: 110px; object-fit: contain; display: block; }
@@ -197,6 +203,7 @@
 
         /* ── VERSIÓN SIN PRECIOS: oculta todo precio de las hojas (pantalla e impresión) ── */
         html.prices-hidden .a4-page .col-price,
+        html.prices-hidden .a4-page .th-price,
         html.prices-hidden .a4-page .cs-swatch-price,
         html.prices-hidden .a4-page .cs-pill-price,
         html.prices-hidden .a4-page .pg-group-price,
@@ -207,8 +214,15 @@
         /* ── ÍNDICE (se arma solo a partir de las hojas de contenido) ── */
         .idx-list { flex: 1; min-height: 0; padding-top: 4px; column-gap: 10mm; }
         .idx-list.idx-cols-2 { column-count: 2; column-rule: 1px solid #e4e4e7; }
-        .idx-entry { display: block; break-inside: avoid; padding: 5px 0 6px; border-bottom: 1px dotted #d4d4d8; color: inherit; text-decoration: none; cursor: pointer; }
-        .idx-entry:hover .idx-title { color: var(--brand-color); }
+        .idx-section { padding: 5px 0 6px; border-bottom: 1px dotted #d4d4d8; }
+        .idx-entry, .idx-subentry { display: block; break-inside: avoid; color: inherit; text-decoration: none; cursor: pointer; }
+        .idx-entry:hover .idx-title, .idx-subentry:hover .idx-subtitle { color: var(--brand-color); }
+        .idx-subentry { padding: 2px 0 1px 14px; }
+        .idx-subentry:first-of-type { margin-top: 3px; }
+        .idx-subtitle { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; color: #3f3f46; line-height: 1.25; }
+        .idx-subnum { font-size: 0.68rem; font-weight: 700; color: #52525b; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .idx-leader-sub { border-bottom-width: 1px; border-color: #d4d4d8; transform: translateY(-2px); }
+        .idx-subentry .idx-prods { margin-top: 1px; }
         .idx-row { display: flex; align-items: baseline; gap: 6px; }
         .idx-title { font-size: var(--idx-title-sz, 0.9rem); font-weight: 800; text-transform: uppercase; line-height: 1.2; color: #121212; }
         .idx-leader { flex: 1; border-bottom: 2px dotted #a1a1aa; transform: translateY(-3px); min-width: 12px; }
@@ -1588,22 +1602,32 @@
             return nums;
         }
 
-        /* Secciones del índice: hojas de contenido consecutivas con el mismo título forman una sola entrada */
+        /* Secciones del índice. Hojas de contenido seguidas con el mismo título forman una sección;
+           dentro de ella, hojas seguidas con el mismo subtítulo forman una subsección. */
         function buildIndexEntries() {
             const nums = contentPageNumbers();
+            const norm = v => String(v || '').trim().toUpperCase();
             const entries = [];
             catalogPages.forEach((pg, i) => {
                 if (pg.pageType !== 'content') return;
-                const key = String(pg.title || '').trim().toUpperCase();
-                const last = entries[entries.length - 1];
-                const prods = (pg.products || []).filter(p => p.productType !== 'spacer').map(p => String(p.title || '').trim()).filter(Boolean);
-                if (last && last.key === key && last.lastNum === nums[i] - 1) {
-                    last.lastNum = nums[i];
-                    prods.forEach(t => { if (!last.products.includes(t)) last.products.push(t); });
-                    return;
+                const n = nums[i];
+                const prods = [...new Set((pg.products || []).filter(p => p.productType !== 'spacer').map(p => String(p.title || '').trim()).filter(Boolean))];
+                let sec = entries[entries.length - 1];
+                if (!(sec && sec.key === norm(pg.title) && sec.lastNum === n - 1)) {
+                    sec = { key: norm(pg.title), title: pg.title || ('Hoja ' + n), pageIdx: i, firstNum: n, lastNum: n, products: [], subs: [] };
+                    entries.push(sec);
                 }
-                entries.push({ key, title: pg.title || ('Hoja ' + nums[i]), subtitle: pg.subtitle || '', pageIdx: i, firstNum: nums[i], lastNum: nums[i], products: [...new Set(prods)] });
+                sec.lastNum = n;
+                prods.forEach(t => { if (!sec.products.includes(t)) sec.products.push(t); });
+                let sub = sec.subs[sec.subs.length - 1];
+                if (!(sub && sub.key === norm(pg.subtitle))) {
+                    sub = { key: norm(pg.subtitle), subtitle: pg.subtitle || '', pageIdx: i, firstNum: n, lastNum: n, products: [] };
+                    sec.subs.push(sub);
+                }
+                sub.lastNum = n;
+                prods.forEach(t => { if (!sub.products.includes(t)) sub.products.push(t); });
             });
+            entries.forEach(e => { e.subtitle = e.subs.length === 1 ? e.subs[0].subtitle : ''; });
             return entries;
         }
 
@@ -2250,13 +2274,20 @@
                 if (pg.pageType === 'index') {
                     pageEl.className = 'a4-page portrait index-page';
                     const logoHTMLi = catalogLogo ? `<img src="${catalogLogo}" style="max-height:44px;">` : `AVENIDA`;
+                    const range = x => x.firstNum === x.lastNum ? x.firstNum : `${x.firstNum}–${x.lastNum}`;
+                    const prodsHTML = list => pg.indexShowProducts && list.length ? `<div class="idx-prods">${list.map(esc).join(' · ')}</div>` : '';
+                    const go = idx => `href="#pagina-${idx}" onclick="event.preventDefault(); scrollToPage(${idx});"`;
                     const items = indexEntries.map(e => {
-                        const num = e.firstNum === e.lastNum ? e.firstNum : `${e.firstNum}–${e.lastNum}`;
-                        const prods = pg.indexShowProducts && e.products.length ? `<div class="idx-prods">${e.products.map(esc).join(' · ')}</div>` : '';
-                        return `<a class="idx-entry" href="#pagina-${e.pageIdx}" onclick="event.preventDefault(); scrollToPage(${e.pageIdx});">
-                            <div class="idx-row"><span class="idx-title">${esc(e.title)}</span><span class="idx-leader"></span><span class="idx-num">${num}</span></div>
-                            ${e.subtitle ? `<div class="idx-sub">${esc(e.subtitle)}</div>` : ''}${prods}
+                        const multi = e.subs.length > 1;
+                        const head = `<a class="idx-entry" ${go(e.pageIdx)}>
+                            <div class="idx-row"><span class="idx-title">${esc(e.title)}</span><span class="idx-leader"></span><span class="idx-num">${range(e)}</span></div>
+                            ${!multi && e.subtitle ? `<div class="idx-sub">${esc(e.subtitle)}</div>` : ''}${multi ? '' : prodsHTML(e.products)}
                         </a>`;
+                        const subs = multi ? e.subs.map(u => `<a class="idx-subentry" ${go(u.pageIdx)}>
+                            <div class="idx-row"><span class="idx-subtitle">${esc(u.subtitle || '—')}</span><span class="idx-leader idx-leader-sub"></span><span class="idx-subnum">${range(u)}</span></div>
+                            ${prodsHTML(u.products)}
+                        </a>`).join('') : '';
+                        return `<div class="idx-section">${head}${subs}</div>`;
                     }).join('');
                     pageEl.innerHTML = `
                         <div class="cat-body" style="flex:1;min-height:0;">
@@ -2269,10 +2300,7 @@
                             </div>
                             <div class="idx-list ${pg.indexCols == 2 ? 'idx-cols-2' : ''}">${items || '<div class="idx-empty">Todavía no hay hojas de contenido.</div>'}</div>
                         </div>
-                        <div class="cat-footer">
-                            <span>Ferretería Avenida Mayorista</span>
-                            <span>${totalContentPages} hoja${totalContentPages !== 1 ? 's' : ''}</span>
-                        </div>
+                        <div class="cat-footer"></div>
                     `;
                     container.appendChild(pageEl);
                     return;
@@ -2309,7 +2337,7 @@
                             const packTd = hasPack ? `<td class="col-pack">${i.pack||''}</td>` : '';
                             return `<tr><td class="col-size">${i.size}</td><td class="col-code">${i.code}</td>${packTd}<td class="col-price">${formatCurrency(i.price)}</td></tr>`;
                         }).join('');
-                        contentHTML = `<table class="cat-table"><thead><tr><th>Medida</th><th>Código</th>${packTh}<th class="col-price" style="text-align:right;">Precio</th></tr></thead><tbody>${rows}</tbody></table>`;
+                        contentHTML = `<table class="cat-table"><thead><tr><th>Medida</th><th>Código</th>${packTh}<th class="th-price" style="text-align:right;">Precio</th></tr></thead><tbody>${rows}</tbody></table>`;
                     } else if (p.productType === 'colorswatches') {
                         const csColors = p.csColors || [];
                         const csCols   = p.csCols   || 4;
@@ -2356,7 +2384,7 @@
                                 <div class="paint-card-content">
                                     ${paintSizes.length ? `
                                         <table class="paint-sizes-table">
-                                            <thead><tr><th>Presentación</th><th>Pack</th><th class="col-price" style="text-align:right;">Precio</th></tr></thead>
+                                            <thead><tr><th>Presentación</th><th>Pack</th><th class="th-price" style="text-align:right;">Precio</th></tr></thead>
                                             <tbody>${sizeRows}</tbody>
                                         </table>` : ''}
                                     ${paintSwatches.length
@@ -2454,6 +2482,9 @@
                 }).join('');
 
                 const logoHTML = catalogLogo ? `<img src="${catalogLogo}" style="max-height:44px;">` : `AVENIDA`;
+                // Número de hoja del mismo lado que el logo. En horizontal el pie es una franja
+                // vertical y el logo de "izquierda" queda abajo, así que se invierte.
+                const numAtStart = (pg.headerFlip === 'logo-left') !== (pg.orientation === 'landscape');
                 const headerCls = `cat-header flip-${pg.headerFlip || 'logo-right'}`;
                 const titleCls  = `cat-title-box txt-${pg.titleAlign || 'right'}`;
 
@@ -2468,9 +2499,10 @@
                         </div>
                         <div class="cat-grid">${productsHTML}</div>
                     </div>
-                    <div class="cat-footer">
-                        <span>Ferretería Avenida Mayorista</span>
-                        <span>Hoja ${contentPageNum} de ${totalContentPages}</span>
+                    <div class="cat-footer ${numAtStart ? 'pgnum-left' : 'pgnum-right'}">
+                        ${numAtStart
+                            ? `<span class="pg-num">${contentPageNum}<span class="pg-bar">|</span></span>`
+                            : `<span class="pg-num"><span class="pg-bar">|</span>${contentPageNum}</span>`}
                     </div>
                     <button type="button" class="no-print overflow-resolve-btn" onclick="event.stopPropagation(); resolveOverflow(${pgIdx});">Resolver →</button>
                     <button type="button" class="no-print gap-resolve-btn" onclick="event.stopPropagation(); resolveGap(${pgIdx});">↕ Ajustar alto para llenar la hoja</button>

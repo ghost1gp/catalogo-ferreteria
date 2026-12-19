@@ -143,7 +143,7 @@ test('índice: se inserta después de la carátula y lista las secciones con su 
       entries: [...document.querySelectorAll('.index-page .idx-entry')].map(a => ({
         title: a.querySelector('.idx-title').textContent, num: a.querySelector('.idx-num').textContent, href: a.getAttribute('href'),
       })),
-      footers: [...document.querySelectorAll('.a4-page:not(.cover-page):not(.index-page) .cat-footer span:last-child')].map(s => s.textContent),
+      footers: [...document.querySelectorAll('.a4-page:not(.cover-page):not(.index-page) .pg-num')].map(s => s.textContent.replace('|', '').trim()),
       thumb: document.querySelectorAll('.carousel-thumb-label')[1].textContent,
       ovf: document.querySelector('.index-page').classList.contains('is-overflowing'),
     }));
@@ -153,7 +153,7 @@ test('índice: se inserta después de la carátula y lista las secciones con su 
       { title: 'HERRAMIENTAS', num: '1–2', href: '#pagina-2' },
       { title: 'BULONERÍA', num: '3', href: '#pagina-4' },
     ]);
-    assert.deepStrictEqual(r.footers, ['Hoja 1 de 3', 'Hoja 2 de 3', 'Hoja 3 de 3'], 'el índice no cambia la numeración de las hojas');
+    assert.deepStrictEqual(r.footers, ['1', '2', '3'], 'el índice no cambia la numeración de las hojas');
     assert.strictEqual(r.thumb, 'ÍNDICE');
     assert.strictEqual(r.ovf, false);
 
@@ -331,5 +331,58 @@ test('sin precios: oculta todos los precios en pantalla y PDF, sin tocar los dat
     assert.ok((await visiblePriceText()).length >= 7);
     assert.ok(!(await page.evaluate(() => document.title)).includes('sin precios'));
     assert.deepStrictEqual(errors, []);
+  });
+});
+
+test('índice: hojas con el mismo título y distinto subtítulo aparecen como subsecciones', async () => {
+  await withApp(async ({ page }) => {
+    const sub = (s, i) => contentPage([normalProduct(i)], { title: 'HERRAMIENTAS MANUALES', subtitle: s });
+    await setPages(page, [
+      { pageType: 'cover', orientation: 'portrait', coverImage: null, products: [] },
+      sub('PINZAS Y ALICATES', 1), sub('PICO DE LORO', 2), sub('PINZAS MEDIA CAÑA', 3), sub('PINZAS MEDIA CAÑA', 4),
+      contentPage([normalProduct(5)], { title: 'BULONERÍA', subtitle: 'FIJACIONES' }),
+    ]);
+    await page.evaluate(() => addIndexPage());
+    const r = await page.evaluate(() => [...document.querySelectorAll('.idx-section')].map(sec => ({
+      head: sec.querySelector('.idx-entry .idx-title').textContent + ' ' + sec.querySelector('.idx-entry .idx-num').textContent,
+      sub: (sec.querySelector('.idx-entry .idx-sub') || {}).textContent || null,
+      subs: [...sec.querySelectorAll('.idx-subentry')].map(a => a.querySelector('.idx-subtitle').textContent + ' ' + a.querySelector('.idx-subnum').textContent + ' ' + a.getAttribute('href')),
+    })));
+    assert.deepStrictEqual(r, [
+      { head: 'HERRAMIENTAS MANUALES 1–4', sub: null, subs: ['PINZAS Y ALICATES 1 #pagina-2', 'PICO DE LORO 2 #pagina-3', 'PINZAS MEDIA CAÑA 3–4 #pagina-4'] },
+      { head: 'BULONERÍA 5', sub: 'FIJACIONES', subs: [] },
+    ]);
+  });
+});
+
+test('pie: solo el número de hoja, del lado del logo y con la barra hacia adentro', async () => {
+  await withApp(async ({ page }) => {
+    for (const orientation of ['portrait', 'landscape']) for (const headerFlip of ['logo-left', 'logo-right']) {
+      await setPages(page, [contentPage([normalProduct(1)], { orientation, headerFlip }), contentPage([normalProduct(2)], { orientation, headerFlip })]);
+      const r = await page.evaluate(() => [...document.querySelectorAll('.a4-page')].map(pg => {
+        const pr = pg.getBoundingClientRect(), land = pg.classList.contains('landscape');
+        const pos = el => { const b = el.getBoundingClientRect(); return land ? ((b.top + b.bottom) / 2 - pr.top) / pr.height : ((b.left + b.right) / 2 - pr.left) / pr.width; };
+        const center = pos(pg.querySelector('.cat-grid'));
+        return { text: pg.querySelector('.cat-footer').textContent.replace(/\s/g, ''), logo: pos(pg.querySelector('.cat-logo-box')), num: pos(pg.querySelector('.pg-num')), bar: pos(pg.querySelector('.pg-bar')), center };
+      }));
+      r.forEach((x, i) => {
+        const tag = `${orientation}/${headerFlip} hoja ${i + 1}`;
+        assert.ok(!/Ferreter/.test(x.text), tag + ': sin texto de la ferretería');
+        assert.strictEqual(x.text.replace('|', ''), String(i + 1), tag);
+        assert.ok((x.logo < 0.5) === (x.num < 0.5), `${tag}: número (${x.num.toFixed(2)}) del lado del logo (${x.logo.toFixed(2)})`);
+        assert.ok(Math.abs(x.bar - x.center) < Math.abs(x.num - x.center) + 0.01, tag + ': la barra queda hacia adentro');
+      });
+    }
+  });
+});
+
+test('el título "Precio" de las tablas tiene el mismo tamaño que los demás títulos de columna', async () => {
+  await withApp(async ({ page }) => {
+    const r = await page.evaluate(() => {
+      const ths = [...document.querySelector('.a4-page .cat-table').querySelectorAll('th')].map(th => getComputedStyle(th));
+      return { sizes: [...new Set(ths.map(c => c.fontSize))], weights: [...new Set(ths.map(c => c.fontWeight))] };
+    });
+    assert.strictEqual(r.sizes.length, 1, 'tamaños distintos: ' + r.sizes);
+    assert.strictEqual(r.weights.length, 1, 'pesos distintos: ' + r.weights);
   });
 });
