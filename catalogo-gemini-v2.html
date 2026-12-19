@@ -195,6 +195,19 @@
         .bolt-matrix-cell-code { font-size: var(--local-bolt-sz-code, var(--font-size-code)); color: #71717a; font-family: monospace; display: block; }
         .bolt-matrix-cell-price { font-size: var(--local-bolt-sz-price, var(--font-size-price)); font-weight: var(--price-font-weight); color: var(--price-color); font-family: var(--price-font-family); display: block; white-space: nowrap; }
 
+        /* ── ÍNDICE (se arma solo a partir de las hojas de contenido) ── */
+        .idx-list { flex: 1; min-height: 0; padding-top: 4px; column-gap: 10mm; }
+        .idx-list.idx-cols-2 { column-count: 2; column-rule: 1px solid #e4e4e7; }
+        .idx-entry { display: block; break-inside: avoid; padding: 5px 0 6px; border-bottom: 1px dotted #d4d4d8; color: inherit; text-decoration: none; cursor: pointer; }
+        .idx-entry:hover .idx-title { color: var(--brand-color); }
+        .idx-row { display: flex; align-items: baseline; gap: 6px; }
+        .idx-title { font-size: var(--idx-title-sz, 0.9rem); font-weight: 800; text-transform: uppercase; line-height: 1.2; color: #121212; }
+        .idx-leader { flex: 1; border-bottom: 2px dotted #a1a1aa; transform: translateY(-3px); min-width: 12px; }
+        .idx-num { font-size: var(--idx-title-sz, 0.9rem); font-weight: 900; color: var(--brand-color); font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .idx-sub { font-size: 0.62rem; font-weight: 600; color: #71717a; text-transform: uppercase; margin-top: 1px; }
+        .idx-prods { font-size: 0.6rem; color: #52525b; margin-top: 3px; line-height: 1.35; }
+        .idx-empty { font-size: 0.75rem; color: #94a3b8; text-align: center; padding: 30px 0; }
+        .carousel-thumb-index { background: linear-gradient(135deg, #003366 0%, #0b4f8a 100%); color: #fff; }
         .cat-footer { border-top: 1px solid #e4e4e7; padding-top: 6px; margin-top: 6px; display: flex; justify-content: space-between; font-size: 0.62rem; color: #71717a; flex-shrink: 0; }
 
         /* PINTURAS */
@@ -871,6 +884,9 @@
                 <button onclick="addCoverPage()" title="Agregar una carátula al inicio" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition flex items-center gap-1.5">
                     <span>🖼️</span> <span class="hidden sm:inline">Carátula</span>
                 </button>
+                <button onclick="addIndexPage()" title="Agregar un índice después de la carátula (se arma solo con las secciones)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition flex items-center gap-1.5">
+                    <span>📑</span> <span class="hidden sm:inline">Índice</span>
+                </button>
                 <button onclick="addNewPage()" title="Agregar una hoja A4 al final" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5">
                     <span>📄</span> <span>+ Hoja</span>
                 </button>
@@ -1484,6 +1500,49 @@
             renderAll();
         }
 
+        /* Inserta el índice justo después de la(s) carátula(s). Si ya hay uno, lo selecciona. */
+        function addIndexPage() {
+            const existing = catalogPages.findIndex(p => p.pageType === 'index');
+            if (existing > -1) { selectPage(existing); showToast('El catálogo ya tiene un índice.', '#d97706'); return; }
+            let at = 0;
+            while (at < catalogPages.length && catalogPages[at].pageType === 'cover') at++;
+            catalogPages.splice(at, 0, {
+                pageType: 'index', orientation: 'portrait',
+                headerFlip: 'logo-left', titleAlign: 'left',
+                titleSize: '1.2rem', subtitleSize: '0.85rem',
+                title: 'ÍNDICE', subtitle: 'CONTENIDO DEL CATÁLOGO',
+                indexCols: 1, indexShowProducts: false,
+                products: []
+            });
+            selectPage(at);
+        }
+
+        /* Número impreso en el pie ("Hoja N") de cada hoja de contenido, por índice en catalogPages */
+        function contentPageNumbers() {
+            const nums = {}; let n = 0;
+            catalogPages.forEach((pg, i) => { if (pg.pageType === 'content') nums[i] = ++n; });
+            return nums;
+        }
+
+        /* Secciones del índice: hojas de contenido consecutivas con el mismo título forman una sola entrada */
+        function buildIndexEntries() {
+            const nums = contentPageNumbers();
+            const entries = [];
+            catalogPages.forEach((pg, i) => {
+                if (pg.pageType !== 'content') return;
+                const key = String(pg.title || '').trim().toUpperCase();
+                const last = entries[entries.length - 1];
+                const prods = (pg.products || []).filter(p => p.productType !== 'spacer').map(p => String(p.title || '').trim()).filter(Boolean);
+                if (last && last.key === key && last.lastNum === nums[i] - 1) {
+                    last.lastNum = nums[i];
+                    prods.forEach(t => { if (!last.products.includes(t)) last.products.push(t); });
+                    return;
+                }
+                entries.push({ key, title: pg.title || ('Hoja ' + nums[i]), subtitle: pg.subtitle || '', pageIdx: i, firstNum: nums[i], lastNum: nums[i], products: [...new Set(prods)] });
+            });
+            return entries;
+        }
+
         function addNewPage() {
             const lastPg = catalogPages.filter(p=>p.pageType==='content').slice(-1)[0];
             const nextFlip = (!lastPg || lastPg.headerFlip === 'logo-right') ? 'logo-left' : 'logo-right';
@@ -1508,7 +1567,7 @@
                 return;
             }
             const pg = catalogPages[pIndex];
-            const nombre = pg.pageType === 'cover' ? 'la carátula' : `la hoja ${pIndex + 1} (${pg.title || 'sin título'})`;
+            const nombre = pg.pageType === 'cover' ? 'la carátula' : pg.pageType === 'index' ? 'el índice' : `la hoja ${pIndex + 1} (${pg.title || 'sin título'})`;
             const n = (pg.products || []).length;
             if (!confirm(`¿Eliminar ${nombre}${n ? ` y sus ${n} producto${n !== 1 ? 's' : ''}` : ''}?`)) return;
             catalogPages.splice(pIndex, 1);
@@ -1519,8 +1578,8 @@
 
         function addNewProduct() {
             const pg = catalogPages[activePageIndex];
-            if (pg.pageType === 'cover') {
-                showToast('La carátula no lleva productos. Elegí una hoja de contenido.', '#d97706');
+            if (pg.pageType !== 'content') {
+                showToast((pg.pageType === 'index' ? 'El índice' : 'La carátula') + ' no lleva productos. Elegí una hoja de contenido.', '#d97706');
                 return;
             }
             const defaultBrand = brandPalette[0] || { name: 'AVENIDA', bg: '#373A3C', color: '#FFFFFF' };
@@ -1609,12 +1668,15 @@
 
                 const isLandscape = pg.orientation === 'landscape';
                 const isCover = pg.pageType === 'cover';
+                const isIndex = pg.pageType === 'index';
 
                 let previewInner = '';
                 if (isCover) {
                     previewInner = pg.coverImage 
                         ? `<img src="${pg.coverImage}" class="w-full h-full object-contain">`
                         : `<span class="text-xs">🖼️</span>`;
+                } else if (isIndex) {
+                    previewInner = `<span class="text-xs">📑</span>`;
                 } else {
                     previewInner = `
                         <div class="thumb-mini-header"></div>
@@ -1626,9 +1688,9 @@
                     `;
                 }
 
-                const previewClass = `carousel-thumb-preview ${isLandscape ? 'landscape-thumb' : ''} ${isCover ? 'carousel-thumb-cover' : ''}`;
-                const label = isCover ? 'CARÁTULA' : esc((pg.title || `Hoja ${idx + 1}`).substring(0, 10));
-                thumb.title = isCover ? 'Carátula' : (pg.title || `Hoja ${idx + 1}`);
+                const previewClass = `carousel-thumb-preview ${isLandscape ? 'landscape-thumb' : ''} ${isCover ? 'carousel-thumb-cover' : ''} ${isIndex ? 'carousel-thumb-index' : ''}`;
+                const label = isCover ? 'CARÁTULA' : isIndex ? 'ÍNDICE' : esc((pg.title || `Hoja ${idx + 1}`).substring(0, 10));
+                thumb.title = isCover ? 'Carátula' : isIndex ? 'Índice' : (pg.title || `Hoja ${idx + 1}`);
 
                 thumb.innerHTML = `
                     <div class="${previewClass}">${previewInner}</div>
@@ -1653,6 +1715,40 @@
                 `;
                 document.getElementById('products-section-title').innerText = '🖼️ Carátula activa';
                 document.getElementById('product-editors').innerHTML = '<div class="text-xs text-slate-400 py-4 text-center">La carátula no contiene productos.</div>';
+                return;
+            }
+
+            if (pg.pageType === 'index') {
+                const i = activePageIndex;
+                container.innerHTML = `
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-bold text-navy">📑 Índice</span>
+                        <button class="text-[10px] font-bold text-red-600 hover:underline" onclick="removePage(${i})">Borrar</button>
+                    </div>
+                    <div class="space-y-1">
+                        <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs font-bold" value="${esc(pg.title)}" oninput="catalogPages[${i}].title=this.value; renderPreview();" placeholder="Título">
+                        <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs" value="${esc(pg.subtitle)}" oninput="catalogPages[${i}].subtitle=this.value; renderPreview();" placeholder="Subtítulo">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs mt-2">
+                        <div>
+                            <label class="text-[10px] text-slate-500 font-semibold">Columnas</label>
+                            <select class="w-full bg-slate-50 border border-slate-200 rounded p-1 text-xs" onchange="catalogPages[${i}].indexCols=+this.value; renderPreview();">
+                                <option value="1" ${pg.indexCols != 2 ? 'selected' : ''}>Una</option>
+                                <option value="2" ${pg.indexCols == 2 ? 'selected' : ''}>Dos</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-500 font-semibold">Posición del logo</label>
+                            <select class="w-full bg-slate-50 border border-slate-200 rounded p-1 text-xs" onchange="catalogPages[${i}].headerFlip=this.value; renderPreview();">
+                                <option value="logo-left" ${pg.headerFlip === 'logo-left' ? 'selected' : ''}>Izquierda</option>
+                                <option value="logo-right" ${pg.headerFlip !== 'logo-left' ? 'selected' : ''}>Derecha</option>
+                            </select>
+                        </div>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs mt-2 text-slate-600"><input type="checkbox" ${pg.indexShowProducts ? 'checked' : ''} onchange="catalogPages[${i}].indexShowProducts=this.checked; renderPreview();"> Listar los productos de cada sección</label>
+                `;
+                document.getElementById('products-section-title').innerText = '📑 Índice';
+                document.getElementById('product-editors').innerHTML = '<div class="text-xs text-slate-400 py-4 text-center leading-relaxed">El índice se arma solo con los títulos de las hojas.<br>Hojas seguidas con el mismo título cuentan como una sección.</div>';
                 return;
             }
 
@@ -1701,6 +1797,7 @@
         function renderEditors() {
             const pg = catalogPages[activePageIndex];
             const container = document.getElementById('product-editors');
+            if (pg.pageType === 'index') return; // el mensaje lo pone renderActivePageConfig
             container.innerHTML = '';
             document.getElementById('products-section-title').innerText = pg.pageType === 'cover' ? '🖼️ Carátula activa' : `📦 Productos — Hoja ${activePageIndex + 1}`;
 
@@ -2066,19 +2163,53 @@
             const keepTop = container.scrollTop, keepLeft = container.scrollLeft;
             container.innerHTML = '';
             _ioMuteUntil = Math.max(_ioMuteUntil, performance.now() + 350);
-            const totalContentPages = catalogPages.filter(p => p.pageType !== 'cover').length;
+            const totalContentPages = catalogPages.filter(p => p.pageType === 'content').length;
+            const hasIndex = catalogPages.some(p => p.pageType === 'index');
+            const indexEntries = hasIndex ? buildIndexEntries() : [];
             let contentPageNum = 0;
 
             catalogPages.forEach((pg, pgIdx) => {
                 const pageEl = document.createElement('div');
                 pageEl.className = `a4-page ${pg.orientation}`;
                 pageEl.dataset.pageIndex = pgIdx;
+                pageEl.id = 'pagina-' + pgIdx;
 
                 if (pg.pageType === 'cover') {
                     pageEl.classList.add('cover-page');
                     pageEl.innerHTML = pg.coverImage
                         ? `<div class="cover-image-wrapper"><img src="${pg.coverImage}"></div>`
                         : `<div class="cover-drop-zone" onclick="triggerCoverUpload(${pgIdx})"><span class="text-3xl">🖼️</span><span class="font-bold text-sm uppercase">Cargar Carátula A4</span></div>`;
+                    container.appendChild(pageEl);
+                    return;
+                }
+
+                if (pg.pageType === 'index') {
+                    pageEl.className = 'a4-page portrait index-page';
+                    const logoHTMLi = catalogLogo ? `<img src="${catalogLogo}" style="max-height:44px;">` : `AVENIDA`;
+                    const items = indexEntries.map(e => {
+                        const num = e.firstNum === e.lastNum ? e.firstNum : `${e.firstNum}–${e.lastNum}`;
+                        const prods = pg.indexShowProducts && e.products.length ? `<div class="idx-prods">${e.products.map(esc).join(' · ')}</div>` : '';
+                        return `<a class="idx-entry" href="#pagina-${e.pageIdx}" onclick="event.preventDefault(); scrollToPage(${e.pageIdx});">
+                            <div class="idx-row"><span class="idx-title">${esc(e.title)}</span><span class="idx-leader"></span><span class="idx-num">${num}</span></div>
+                            ${e.subtitle ? `<div class="idx-sub">${esc(e.subtitle)}</div>` : ''}${prods}
+                        </a>`;
+                    }).join('');
+                    pageEl.innerHTML = `
+                        <div class="cat-body" style="flex:1;min-height:0;">
+                            <div class="cat-header flip-${pg.headerFlip || 'logo-left'}" style="--local-title-sz:${pg.titleSize || '1.2rem'};--local-sub-sz:${pg.subtitleSize || '0.85rem'};">
+                                <div class="cat-logo-box ${catalogLogo ? 'has-logo' : ''}">${logoHTMLi}</div>
+                                <div class="cat-title-box txt-${pg.titleAlign || 'left'}">
+                                    <h1>${esc(pg.title)}</h1>
+                                    <p>${esc(pg.subtitle)}</p>
+                                </div>
+                            </div>
+                            <div class="idx-list ${pg.indexCols == 2 ? 'idx-cols-2' : ''}">${items || '<div class="idx-empty">Todavía no hay hojas de contenido.</div>'}</div>
+                        </div>
+                        <div class="cat-footer">
+                            <span>Ferretería Avenida Mayorista</span>
+                            <span>${totalContentPages} hoja${totalContentPages !== 1 ? 's' : ''}</span>
+                        </div>
+                    `;
                     container.appendChild(pageEl);
                     return;
                 }
@@ -2848,7 +2979,7 @@
         function moveProductTo(fromPage, fromIdx, toPage, toIdx) {
             if (fromPage === toPage && fromIdx === toIdx) return;
             var src = catalogPages[fromPage], dst = catalogPages[toPage];
-            if (!src || !dst || dst.pageType === 'cover') return;
+            if (!src || !dst || dst.pageType !== 'content') return;
             var moved = src.products.splice(fromIdx, 1)[0];
             if (!moved) return;
             dst.products.splice(Math.min(toIdx, dst.products.length), 0, moved);
@@ -3287,7 +3418,7 @@
                 if (!t) return null;
                 for (var i = 0; i < catalogPages.length; i++) {
                     var p = catalogPages[i];
-                    if (p.pageType !== 'cover' && String(p.title || '').trim().toUpperCase() === t) return p;
+                    if (p.pageType === 'content' && String(p.title || '').trim().toUpperCase() === t) return p;
                 }
                 return null;
             }
@@ -3295,7 +3426,7 @@
             var fixed = null;
             if (mode === 'current') {
                 fixed = catalogPages[activePageIndex];
-                if (!fixed || fixed.pageType === 'cover') fixed = makePage('PRODUCTOS IMPORTADOS');
+                if (!fixed || fixed.pageType !== 'content') fixed = makePage('PRODUCTOS IMPORTADOS');
             }
 
             var firstPage = null;
@@ -3308,7 +3439,7 @@
                         pg = findPageByTitle(g.hoja);
                         if (!pg && !g.hoja && mode === 'append') {
                             var act = catalogPages[activePageIndex];
-                            pg = (act && act.pageType !== 'cover') ? act : null;
+                            pg = (act && act.pageType === 'content') ? act : null;
                         }
                         if (!pg) pg = makePage(g.hoja);
                         cache[k] = pg;
@@ -3715,7 +3846,7 @@
         function walkCatalogFields(onlyPageIdx, visit) {
             catalogPages.forEach(function (pg, pIdx) {
                 if (onlyPageIdx != null && pIdx !== onlyPageIdx) return;
-                var pageLabel = pg.pageType === 'cover' ? 'Carátula' : (pg.title || ('Hoja ' + (pIdx + 1)));
+                var pageLabel = pg.pageType === 'cover' ? 'Carátula' : pg.pageType === 'index' ? 'Índice' : (pg.title || ('Hoja ' + (pIdx + 1)));
 
                 if (pg.pageType !== 'cover') {
                     visit({ value: pg.title, set: function (x) { pg.title = x; }, field: 'Título de hoja', pageIdx: pIdx, pageLabel: pageLabel });

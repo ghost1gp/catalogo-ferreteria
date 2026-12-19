@@ -15,7 +15,8 @@ Un generador de catálogos A4 "web-to-print" para una ferretería (Ferretería A
 
 ## Modelo de datos (estado global en memoria)
 
-- `catalogPages`: array de "hojas" del catálogo. Cada hoja tiene `pageType` (`'content'` o portada/`cover`), `title`, y `products` (array de productos) cuando es de contenido.
+- `catalogPages`: array de "hojas" del catálogo. Cada hoja tiene `pageType` (`'content'`, portada/`'cover'` o `'index'`), `title`, y `products` (array de productos) cuando es de contenido.
+- **Índice** (`pageType: 'index'`): se inserta después de la carátula con `addIndexPage()` (uno solo por catálogo). No guarda entradas: `buildIndexEntries()` las arma en cada render a partir de las hojas de contenido; hojas seguidas con el mismo título son una sola sección ("1–2"). Opciones: `indexCols` (1/2) e `indexShowProducts`. Los números son los del pie "Hoja N", que solo cuenta hojas de contenido. Cada hoja tiene `id="pagina-<índice>"` y las entradas enlazan ahí, así que el PDF queda con enlaces internos. Ojo: cualquier código que antes asumía "no es carátula = contenido" tiene que chequear `pageType === 'content'`.
 - `activePageIndex`: índice de la hoja actualmente en edición.
 - `previewZoom`: nivel de zoom del preview (%), usado en varios cálculos de geometría en píxeles reales vs. pantalla.
 - Cada **producto** tiene un `productType` que determina su forma de contenido (debajo de la cabecera común de tarjeta):
