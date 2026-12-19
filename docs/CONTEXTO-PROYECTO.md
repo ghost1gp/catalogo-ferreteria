@@ -1,0 +1,84 @@
+# Catálogo Ferretería Avenida — Contexto del proyecto
+
+> Documento de handoff para continuar el desarrollo en Claude Code.
+> Generado el 2026-12-19 a partir de una conversación larga en Claude (chat) donde se construyó y se fue iterando sobre este archivo.
+
+## Qué es
+
+Un generador de catálogos A4 "web-to-print" para una ferretería (Ferretería Avenida), implementado como **un único archivo HTML autocontenido** (sin build step, sin backend). Es a la vez editor y motor de impresión: se edita en el navegador y se exporta a PDF usando `window.print()` del propio navegador con CSS de impresión (`@page`, A4).
+
+- **Archivo principal:** `catalogo-gemini-v2.html` (~3900 líneas, ~255 KB).
+- **Stack:** HTML + Tailwind (CDN) + Google Fonts (CDN) + JavaScript vanilla (sin frameworks, sin npm, sin bundler). Todo vive en un solo `<script>` gigante.
+- **Persistencia:** IndexedDB en el navegador (autoguardado local por dispositivo/navegador — no hay backend ni base de datos compartida).
+- **Librerías externas cargadas por CDN:** Tailwind (`cdn.tailwindcss.com`), Google Fonts (Poppins, Inter, JetBrains Mono, Chivo Mono, Red Hat Mono), SheetJS/`XLSX` (`cdn.jsdelivr.net` con fallback a `unpkg.com`) para leer/escribir Excel.
+- **Deploy actual:** publicado como prueba en Netlify Drop → `https://celadon-puffpuff-0ff175.netlify.app/` (deploy anónimo, sin cuenta; cada drag&drop nuevo genera otra URL salvo que se use una cuenta Netlify con sitio fijo).
+
+## Modelo de datos (estado global en memoria)
+
+- `catalogPages`: array de "hojas" del catálogo. Cada hoja tiene `pageType` (`'content'` o portada/`cover`), `title`, y `products` (array de productos) cuando es de contenido.
+- `activePageIndex`: índice de la hoja actualmente en edición.
+- `previewZoom`: nivel de zoom del preview (%), usado en varios cálculos de geometría en píxeles reales vs. pantalla.
+- Cada **producto** tiene un `productType` que determina su forma de contenido (debajo de la cabecera común de tarjeta):
+  - `normal` — `items[]`: `{size, code, pack, price}` (lista simple de variantes/medidas).
+  - `boltmatrix` — bulonería en matriz: `matrixCols[]` / `matrixRows[]`, cada fila con `cells[]`: `{code, price}`.
+  - `colorswatches` — muestrario de colores **con precio por color**: `csColors[]`: `{name, code, price, hex}`. **Usa `code`** (no se cambió, fue un error de interpretación corregido durante el desarrollo — ver sección "Cuidado con esto").
+  - `paint` — pintura, muestrario **sin precio por color** (el precio va por presentación/envase): `paintSizes[]`: `{pres, pack, price}` (este campo se renombró de `code` a `pack` a pedido del usuario) y `paintSwatches[]`: `{name, pack, hex}` (sin precio).
+  - `paintgroups` / `colorgroups` — grupos de colores con un precio por grupo: `groups[]`: `{name, price, colors[]: {name, hex}}`.
+  - `spacer` — tarjeta de relleno (vacía o con imagen), sin precio ni código, usada para rellenar huecos al resolver desbordes.
+- Todos los tipos comparten la misma estructura visual de "cabecera de tarjeta" (`.cat-card-top` → `.cat-card-img` + `.cat-card-header-info` con marca/título/specs), independiente del contenido específico de abajo (`contentHTML`).
+- Campos de estilo por producto: `imgHeight`, `imgScale`, `titleMaxWidth` (ver "Funcionalidades" más abajo).
+- Config global de estilos vía variables CSS (`--font-size-title`, `--font-size-size`, `--font-size-pack`, `--font-size-brand`, colores y font-family de cada rol) seteadas desde un panel de configuración (`cfg-*` ids), leídas por `collectState()` vía `document.querySelectorAll('[id^="cfg-"]')`.
+
+## Funcionalidades implementadas (en orden cronológico de esta conversación)
+
+1. **Exportar catálogo a lista de precios (CSV/Excel)** — `buildPriceListRows()` aplana todos los productos de todas las hojas al mismo formato de columnas que usa la plantilla de importación (`hoja, producto, marca, medida, codigo, pack, precio, caracteristicas, imagen, ancho`). `exportPriceListCSV()` / `exportPriceList('xlsx'|'csv')` generan el archivo. Modal `#export-modal`, botón "⬇️ Exportar precios".
+2. **Actualizar precios por código (sin tocar el layout)** — Flujo para pegar o subir un archivo (CSV/Excel) con columnas código+precio, matchear por código contra todos los productos del catálogo que tengan campo `code` (normal, boltmatrix, colorswatches — explícitamente NO paint/paintgroups/colorgroups/spacer porque no tienen código), y actualizar solo el precio. Con preview de cuántos matchean/no matchean, y undo. Función clave: `forEachCodedEntry(cb)`, `mapPriceRows()`, `confirmPriceUpdate()`. Modal `#price-update-modal`, botón "💲 Actualizar precios".
+3. **Renombrar "código" → "pack" en la tabla de Presentaciones de Pintura** (`paintSizes`), porque con pintura muchos colores comparten precio y el código no aportaba. **Importante:** esto se aplicó solo a `paint`, no a `colorswatches` (hubo una confusión inicial que se revirtió).
+4. **Sincronizar tipografía de la tabla de pintura** — las columnas "Presentación" y "Pack" de la tabla de pintura ahora usan las mismas variables CSS globales que "Medida"/"Pack" del resto de tarjetas, en vez de estilos hardcodeados.
+5. **Autoguardado** — se probó deshabilitarlo (porque tildaba al escribir) y se revirtió a pedido del usuario; queda el comportamiento original (debounce de 700ms sobre IndexedDB).
+6. **Título como capa independiente de la imagen** — Reemplaza un primer intento (overlay estilo "hero banner" con gradiente oscuro, estilo página web) que el usuario rechazó explícitamente por no servir para catálogo impreso. La versión final:
+   - CSS Grid con `grid-template-areas: "stack"` apila imagen y bloque de título en la misma celda.
+   - La imagen mantiene su tamaño fijo de siempre (no cambió su comportamiento).
+   - El título tiene un **slider individual por tarjeta** ("Título:", 30%–100%, campo `p.titleMaxWidth`, default 62%) que define su ancho propio, independiente del tamaño de imagen.
+   - Si el título no entra al lado de la imagen, se **superpone por encima** (estilo capas de Canva/Photoshop) en vez de comprimirse en 3-5 renglones.
+   - Hay un halo de `text-shadow` blanco permanente en el título para que siga siendo legible cuando se superpone sobre una imagen.
+7. **Auto-ajuste de espacio en blanco al final de la hoja** — Si a una hoja le queda hueco entre las últimas tarjetas y el pie (y no hay ya una tarjeta `spacer` puesta a propósito), la hoja se marca con un borde punteado celeste (`.has-gap`) y aparece un botón flotante "↕ Ajustar alto para llenar la hoja". Al clickearlo:
+   - `getPageGap(pgIdx)` mide el hueco real en píxeles (considerando zoom, orientación portrait/landscape, posición del pie).
+   - `resolveGap(pgIdx)` agranda `imgHeight` de todas las tarjetas de esa hoja de forma pareja, remidiendo el hueco en cada pasada (converge en ~6 iteraciones), con tope de seguridad (imgHeight máx. 320px) y rollback automático si en algún punto generara desborde.
+   - Con undo vía toast (`showToast(..., {label:'Deshacer', fn: ...})`).
+   - Funciones clave: `getPageGap()`, `countGridRows()`, `pageIsOverflowing()`, `checkPageGaps()`, `resolveGap()`.
+
+## Funcionalidad preexistente (no tocada en esta conversación, pero relevante)
+
+- **Resolver desborde** (lo opuesto al punto 7): cuando una hoja tiene *demasiado* contenido y se pasa del pie, se detecta (`checkPageOverflow()`), se marca `.is-overflowing`, y aparece un botón "Resolver →" que mueve el exceso a una hoja nueva o rellena con un spacer. Funciones: `resolveOverflow()`, `fillSpacerHeights()`.
+- **Importar productos** desde Excel/Google Sheets/CSV con una plantilla de columnas fija.
+- **Buscar y reemplazar** en campos de texto del catálogo, con opción de incluir/excluir campos tipo precio (cuidado con caracteres especiales de regex).
+- **Carátula/portada**, múltiples hojas, zoom de preview, paleta de marcas, exportar PDF (imprimir del navegador).
+
+## Resuelto en Claude Code (2026-12-19)
+
+- **Poppins "no era la misma"**: dos causas. (1) `--base-font-family` estaba definida pero ninguna regla la usaba, así que `.a4-page` heredaba `Inter` del `body` (logo, subtítulo, etiquetas de specs, nombres de color salían en Inter). Se agregó `font-family: var(--base-font-family)` a `.a4-page`. (2) `.cat-card-title` usa `font-weight: 800` pero Google Fonts no cargaba Poppins 800, así que se renderizaba en 900; se agregó 800 al link. Ambas cosas quedan cubiertas por tests.
+- **U+FFFD literal** en `readTextSmart()` había vuelto a aparecer; se reemplazó por `'\uFFFD'` y hay un test que lo vigila.
+
+## Particularidades / cosas para tener en cuenta al seguir trabajando
+
+- **Un solo archivo, un solo `<script>`**: cualquier herramienta de refactor que parta el archivo en módulos tiene que mantener el resultado final como **un solo HTML autocontenido**, porque así se distribuye y se aloja (no hay servidor de build).
+- **Encoding**: el archivo tuvo un bug donde un carácter U+FFFD literal (parte de una detección de mojibake al leer archivos subidos: `readTextSmart()`, línea ~3017) rompía la publicación como artifact en algunas plataformas por validación estricta de UTF-8/manifiesto. Ya se corrigió reemplazándolo por el escape `'\uFFFD'`. Si se vuelve a tocar esa función, mantenerlo como escape, no como carácter literal pegado en el código.
+- **Imágenes remotas vs. `data:` URIs**: los productos de demo usan URLs de Unsplash (`https://images.unsplash.com/...`). Si el archivo se aloja en un entorno con política de contenido restrictiva (como el visor de Artifacts de Claude.ai, que bloquea imágenes remotas y solo permite `data:`/`blob:`), esas imágenes no cargan — pero las imágenes que el usuario sube sí funcionan porque se guardan como `data:` URI en base64. En un hosting normal (Netlify, GitHub Pages, Vercel) esto no es un problema.
+- **`window.print()` y descargas** (CSV/Excel/guardar proyecto) **no funcionan** si el archivo se aloja en el visor sandboxeado de Claude Artifacts (bloquea `window.print`, `<a download>` y el guardado por script). Para uso real del catálogo (imprimir a PDF, exportar) hace falta un hosting normal sin ese sandbox — por eso se migró a Netlify.
+- **Autoguardado es local y por navegador**: IndexedDB no sincroniza entre dispositivos ni usuarios. Si en algún momento se necesita que varias personas editen el mismo catálogo compartido, hace falta repensar la arquitectura (backend/DB real), no es un ajuste menor.
+- **Todas las funciones de "detectar espacio y ajustar"** (desborde y hueco en blanco) dependen de medir geometría real del DOM renderizado (`getBoundingClientRect()`), considerando `previewZoom` como factor de escala. Cualquier cambio de CSS en `.cat-card`, `.cat-grid`, `.cat-footer` o el padding de `.a4-page` puede requerir revisar esas funciones de medición.
+- **Convención de testing usada en esta conversación** (no versionada en el repo, pero vale la pena recrearla en Claude Code): scripts Python con Playwright (`chromium.launch(args=["--no-sandbox"])`) que:
+  1. Abren el HTML con `file://`.
+  2. Inyectan productos de prueba via `page.evaluate()` mutando `catalogPages` directamente y llamando `renderAll()`.
+  3. Miden geometría con `getBoundingClientRect()` dentro de `page.evaluate()`.
+  4. Generan PDF con `page.pdf(prefer_css_page_size=True, print_background=True)` y lo rasterizan a PNG con `pymupdf`/`fitz` para inspección visual.
+  5. Chequean sintaxis JS extrayendo el `<script>` más largo del HTML y corriendo `node --check`.
+  6. Chequean balance de tags HTML con un `HTMLParser` de Python.
+  - **Ojo**: el sandbox de pruebas usado en esta conversación no tenía acceso a internet (ni a CDNs ni a Unsplash), así que Tailwind no cargaba ahí — eso generaba falsos positivos visuales en screenshots (ej. elementos `.hidden` se veían visibles). Si se recrean tests en Claude Code con acceso a internet real, esto no debería pasar, pero si el entorno de CI no tiene salida a internet, hay que tenerlo en cuenta o mockear/inlinear los recursos.
+
+## Cómo seguir
+
+- Repo: este. Tests: `npm install` y `npm test` (ver README).
+- Antes de tocar CSS de `.cat-card`, `.cat-grid`, `.cat-footer` o el padding de `.a4-page`, correr los tests de desborde/hueco.
+- Si se agregan features grandes (guardado compartido, multi-dispositivo), evaluar un build step liviano manteniendo como salida un solo HTML, o un backend: es un cambio de arquitectura que se discute antes.
