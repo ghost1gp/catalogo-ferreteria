@@ -148,11 +148,15 @@
         }
         .a4-page.landscape .cat-footer span { white-space: nowrap; }
         /* Número de hoja: del mismo lado que el logo, con la barra hacia adentro */
+        /* Alto del pie fijo (el de siempre): agrandar el número no le quita lugar a los productos,
+           crece hacia el margen inferior de la hoja */
+        .a4-page:not(.landscape) .cat-footer { height: calc(0.62rem * 1.5 + 7px); align-items: flex-start; overflow: visible; }
+        .a4-page.landscape .cat-footer { overflow: visible; }
         .cat-footer.pgnum-left  { justify-content: flex-start; }
         .cat-footer.pgnum-right { justify-content: flex-end; }
         .cat-footer:empty::before { content: '\00a0'; }
-        .pg-num { font-weight: 700; color: #3f3f46; font-variant-numeric: tabular-nums; }
-        .pg-bar { color: #a1a1aa; font-weight: 400; margin: 0 0.45em; }
+        .pg-num { font-family: var(--pgnum-font-family, inherit); font-size: var(--pgnum-size, 0.62rem); font-weight: var(--pgnum-weight, 700); color: var(--pgnum-color, #3f3f46); font-variant-numeric: tabular-nums; line-height: 1.2; }
+        .pg-bar { color: var(--pgnum-bar-color, #a1a1aa); font-weight: 400; margin: 0 0.45em; }
 
         .cat-logo-box { background: var(--brand-color); color: #fff; padding: 6px 14px; font-weight: 900; font-size: 1.1rem; border-radius: 4px; text-transform: uppercase; white-space: nowrap; display: flex; align-items: center; justify-content: center; min-height: 48px; flex-shrink: 0; }
         .cat-logo-box img { max-height: 44px; max-width: 110px; object-fit: contain; display: block; }
@@ -223,6 +227,11 @@
         .idx-subnum { font-size: 0.68rem; font-weight: 700; color: #52525b; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .idx-leader-sub { border-bottom-width: 1px; border-color: #d4d4d8; transform: translateY(-2px); }
         .idx-subentry .idx-prods { margin-top: 1px; }
+        .idx-letter { font-size: 0.95rem; font-weight: 900; color: var(--brand-color); border-bottom: 2px solid var(--header-line-color); margin: 10px 0 3px; padding-bottom: 1px; break-after: avoid; }
+        .idx-letter:first-child { margin-top: 2px; }
+        .idx-alpha-list .idx-subentry { padding-left: 0; padding-top: 3px; padding-bottom: 2px; }
+        .idx-alpha-list .idx-subtitle { font-size: 0.74rem; color: #18181b; }
+        .idx-alpha-list .idx-subnum { font-size: 0.74rem; color: #18181b; }
         .idx-row { display: flex; align-items: baseline; gap: 6px; }
         .idx-title { font-size: var(--idx-title-sz, 0.9rem); font-weight: 800; text-transform: uppercase; line-height: 1.2; color: #121212; }
         .idx-leader { flex: 1; border-bottom: 2px dotted #a1a1aa; transform: translateY(-3px); min-width: 12px; }
@@ -1157,6 +1166,50 @@
                             <input type="range" min="0.5" max="1.1" step="0.02" value="0.75" id="cfg-sz-price" class="w-full accent-navy h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="updateGlobalConfig();">
                         </div>
 
+                        <!-- NÚMERO DE HOJA -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 space-y-1.5">
+                            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">🔢 Número de hoja</div>
+                            <div class="flex gap-2">
+                                <div class="flex-1">
+                                    <div class="text-[9px] text-slate-400 mb-0.5">Font</div>
+                                    <select id="cfg-pgnum-font" class="w-full bg-white border border-slate-200 rounded px-1 py-0.5 text-[10px]" onchange="updateGlobalConfig();">
+                                        <option value="'Poppins',sans-serif">Poppins</option>
+                                        <option value="'Inter',sans-serif">Inter</option>
+                                        <option value="'JetBrains Mono',monospace">JetBrains Mono</option>
+                                        <option value="'Chivo Mono',monospace">Chivo Mono</option>
+                                        <option value="'Red Hat Mono',monospace">Red Hat Mono</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <div class="text-[9px] text-slate-400 mb-0.5">Color</div>
+                                    <div class="hex-picker-wrap">
+                                        <input type="color" id="cfg-pgnum-color" value="#3f3f46" onchange="this.nextElementSibling.value=this.value; updateGlobalConfig();">
+                                        <input type="text" class="hex-text" value="#3f3f46" maxlength="7" oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value)){this.previousElementSibling.value=this.value; updateGlobalConfig();}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex gap-2">
+                                <div class="flex-1">
+                                    <div class="text-[9px] text-slate-400 mb-0.5">Grosor</div>
+                                    <select id="cfg-pgnum-weight" class="w-full bg-white border border-slate-200 rounded px-1 py-0.5 text-[10px]" onchange="updateGlobalConfig();">
+                                        <option value="400">Normal</option>
+                                        <option value="600">Semi negrita</option>
+                                        <option value="700" selected>Negrita</option>
+                                        <option value="900">Extra negrita</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <div class="text-[9px] text-slate-400 mb-0.5">Color de la barra</div>
+                                    <div class="hex-picker-wrap">
+                                        <input type="color" id="cfg-pgnum-bar-color" value="#a1a1aa" onchange="this.nextElementSibling.value=this.value; updateGlobalConfig();">
+                                        <input type="text" class="hex-text" value="#a1a1aa" maxlength="7" oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value)){this.previousElementSibling.value=this.value; updateGlobalConfig();}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between text-[10px] font-bold text-slate-500"><span>Tamaño</span><span id="lbl-sz-pgnum" class="text-navy">0.62rem</span></div>
+                            <input type="range" min="0.5" max="1.6" step="0.02" value="0.62" id="cfg-sz-pgnum" class="w-full accent-navy h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="updateGlobalConfig();">
+                        </div>
+
                         <!-- BULONERÍA -->
                         <div class="bg-slate-50 border border-slate-200 rounded-lg p-2">
                             <div class="flex justify-between text-[10px] font-bold text-slate-500"><span>⚙️ Ancho Col. Bulón</span><span id="lbl-bolt-minw" class="text-navy">75px</span></div>
@@ -1692,6 +1745,133 @@
             return entries;
         }
 
+        /* Aplica las ediciones manuales del índice (pg.indexEdits) sobre las secciones automáticas.
+           Claves: 'S|<título>' para renombrar una sección; 'U|<título>|<subtítulo>' para una
+           subsección, con labels (uno = renombrar, varios = dividir en varias entradas) y hidden. */
+        function indexEditKey(sec, sub) { return sub ? 'U|' + sec.key + '|' + sub.key : 'S|' + sec.key; }
+        function applyIndexEdits(entries, edits) {
+            edits = edits || {};
+            entries.forEach(e => {
+                const se = edits[indexEditKey(e)];
+                e.label = (se && se.labels && se.labels[0] != null && String(se.labels[0]).trim()) ? se.labels[0] : e.title;
+                e.subs.forEach(u => {
+                    const ue = edits[indexEditKey(e, u)];
+                    u.hidden = !!(ue && ue.hidden);
+                    const labels = ue && Array.isArray(ue.labels) && ue.labels.length ? ue.labels : [u.subtitle];
+                    u.labels = labels.map(l => String(l || '').trim()).filter(Boolean);
+                });
+                e.items = e.subs.filter(u => !u.hidden).flatMap(u => u.labels.map(label => ({ label, u })));
+            });
+            return entries;
+        }
+
+        /* Índice alfabético: todas las subsecciones (ya editadas) como entradas sueltas, A–Z,
+           sin los grupos. Una misma entrada en varias hojas se junta ("PINZAS 1, 5"). */
+        function buildAlphaIndex(entries) {
+            const map = new Map();
+            entries.forEach(e => {
+                const list = e.items.length ? e.items : [{ label: e.label, u: e }];
+                list.forEach(({ label, u }) => {
+                    const k = label.toUpperCase();
+                    if (!map.has(k)) map.set(k, { label, refs: [], products: [] });
+                    const it = map.get(k);
+                    it.refs.push(u);
+                    (u.products || []).forEach(t => { if (!it.products.includes(t)) it.products.push(t); });
+                });
+            });
+            const letterOf = l => l.normalize('NFD').replace(/[\u0300-\u036f]/g, '').charAt(0).toUpperCase();
+            return [...map.values()]
+                .sort((a, b) => a.label.localeCompare(b.label, 'es', { sensitivity: 'base', numeric: true }))
+                .map(it => ({ ...it, letter: /[A-ZÑ]/.test(letterOf(it.label)) ? letterOf(it.label) : '#' }));
+        }
+
+        /* ── Editor del índice (panel izquierdo) ── */
+        var _idxModel = [];
+        function idxEditsOf(i) { const pg = catalogPages[i]; if (!pg.indexEdits) pg.indexEdits = {}; return pg.indexEdits; }
+        function idxSetLabel(i, m, li, val) {
+            const ed = idxEditsOf(i), it = _idxModel[m];
+            const cur = ed[it.key] || (ed[it.key] = {});
+            if (!Array.isArray(cur.labels) || !cur.labels.length) cur.labels = [it.def];
+            cur.labels[li] = val;
+            renderPreview();
+        }
+        function idxSplit(i, m) {
+            const ed = idxEditsOf(i), it = _idxModel[m];
+            const cur = ed[it.key] || (ed[it.key] = {});
+            if (!Array.isArray(cur.labels) || !cur.labels.length) {
+                // "PINZAS Y ALICATES" → propone "PINZAS" / "ALICATES"
+                const parts = String(it.def || '').split(/\s+(?:Y|E|-|\/|&)\s+|\s*[,;\/]\s*/i).map(x => x.trim()).filter(Boolean);
+                cur.labels = parts.length > 1 ? parts : [it.def, ''];
+            } else cur.labels.push('');
+            renderPreview(); renderIndexEditor(i);
+        }
+        function idxRemoveLabel(i, m, li) {
+            const ed = idxEditsOf(i), it = _idxModel[m], cur = ed[it.key];
+            if (!cur || !cur.labels) return;
+            cur.labels.splice(li, 1);
+            if (!cur.labels.length) delete cur.labels;
+            renderPreview(); renderIndexEditor(i);
+        }
+        function idxToggleHidden(i, m, hidden) {
+            const ed = idxEditsOf(i), it = _idxModel[m];
+            const cur = ed[it.key] || (ed[it.key] = {});
+            cur.hidden = hidden;
+            renderPreview(); renderIndexEditor(i);
+        }
+        function idxReset(i) {
+            if (!confirm('¿Volver el índice a como se arma solo? Se pierden los nombres cambiados y las divisiones.')) return;
+            catalogPages[i].indexEdits = {};
+            renderPreview(); renderIndexEditor(i);
+        }
+
+        function renderIndexEditor(i) {
+            const pg = catalogPages[i];
+            const box = document.getElementById('product-editors');
+            const entries = applyIndexEdits(buildIndexEntries(), pg.indexEdits);
+            _idxModel = [];
+            const nums = x => x.firstNum === x.lastNum ? x.firstNum : x.firstNum + '–' + x.lastNum;
+            const inputCls = 'flex-1 min-w-0 bg-white border border-slate-200 rounded px-2 py-1 text-xs';
+            const html = entries.map(e => {
+                const sm = _idxModel.push({ key: indexEditKey(e), def: e.title }) - 1;
+                const subs = e.subs.map(u => {
+                    const m = _idxModel.push({ key: indexEditKey(e, u), def: u.subtitle }) - 1;
+                    const ue = (pg.indexEdits || {})[indexEditKey(e, u)];
+                    const labels = ue && Array.isArray(ue.labels) && ue.labels.length ? ue.labels : [u.subtitle];
+                    const rows = labels.map((l, li) => `
+                        <div class="flex items-center gap-1">
+                            <input type="text" class="${inputCls}" value="${esc(l)}" placeholder="${esc(u.subtitle || 'Nombre de la entrada')}" oninput="idxSetLabel(${i},${m},${li},this.value)">
+                            ${labels.length > 1 ? `<button class="text-red-500 font-bold text-xs px-1" title="Quitar esta entrada" onclick="idxRemoveLabel(${i},${m},${li})">×</button>` : ''}
+                        </div>`).join('');
+                    return `
+                        <div class="pl-3 border-l-2 ${u.hidden ? 'border-slate-200 opacity-50' : 'border-sky-200'} space-y-1">
+                            <div class="flex items-center justify-between text-[10px] text-slate-400">
+                                <span>Hoja ${nums(u)}</span>
+                                <span class="flex gap-2">
+                                    <button class="font-semibold text-sky-700 hover:underline" title="Separar en varias entradas que apuntan a la misma hoja" onclick="idxSplit(${i},${m})">＋ Dividir</button>
+                                    <label class="flex items-center gap-1 cursor-pointer"><input type="checkbox" ${u.hidden ? 'checked' : ''} onchange="idxToggleHidden(${i},${m},this.checked)"> Ocultar</label>
+                                </span>
+                            </div>
+                            ${rows}
+                        </div>`;
+                }).join('');
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 space-y-2">
+                        <div class="flex items-center gap-1">
+                            <input type="text" class="${inputCls} font-bold uppercase" value="${esc(e.label)}" placeholder="${esc(e.title)}" title="Nombre de la sección en el índice" oninput="idxSetLabel(${i},${sm},0,this.value)">
+                            <span class="text-[10px] text-slate-400 whitespace-nowrap">${nums(e)}</span>
+                        </div>
+                        ${subs}
+                    </div>`;
+            }).join('');
+            box.innerHTML = html
+                ? `<div class="space-y-2">
+                        <p class="text-[10px] text-slate-500 leading-relaxed">Los cambios son solo del índice: no tocan los títulos de las hojas. <b>Dividir</b> separa una entrada en varias (ej. "Pinzas" y "Alicates") que apuntan a la misma hoja.</p>
+                        ${html}
+                        <button class="text-[10px] font-semibold text-slate-500 hover:underline" onclick="idxReset(${i})">↺ Volver al índice automático</button>
+                   </div>`
+                : '<div class="text-xs text-slate-400 py-4 text-center">Todavía no hay hojas de contenido.</div>';
+        }
+
         function addNewPage() {
             const lastPg = catalogPages.filter(p=>p.pageType==='content').slice(-1)[0];
             const nextFlip = (!lastPg || lastPg.headerFlip === 'logo-right') ? 'logo-left' : 'logo-right';
@@ -1787,6 +1967,11 @@
                 '--font-size-size':    document.getElementById('cfg-sz-size').value + 'rem',
                 '--font-size-pack':    document.getElementById('cfg-sz-pack').value + 'rem',
                 '--bolt-col-min-width': document.getElementById('cfg-bolt-minw').value + 'px',
+                '--pgnum-font-family': document.getElementById('cfg-pgnum-font').value,
+                '--pgnum-color':       document.getElementById('cfg-pgnum-color').value,
+                '--pgnum-bar-color':   document.getElementById('cfg-pgnum-bar-color').value,
+                '--pgnum-weight':      document.getElementById('cfg-pgnum-weight').value,
+                '--pgnum-size':        document.getElementById('cfg-sz-pgnum').value + 'rem',
             };
             for (const [k, v] of Object.entries(props)) document.documentElement.style.setProperty(k, v);
             // JetBrains Mono cv02: aplicar font-feature-settings cuando corresponde
@@ -1800,6 +1985,7 @@
             document.getElementById('lbl-bolt-minw').innerText = props['--bolt-col-min-width'];
             document.getElementById('lbl-sz-size').innerText = props['--font-size-size'];
             document.getElementById('lbl-sz-pack').innerText = props['--font-size-pack'];
+            document.getElementById('lbl-sz-pgnum').innerText = props['--pgnum-size'];
             checkPageOverflow();
             checkPageGaps();
             scheduleSave();
@@ -1894,10 +2080,17 @@
                             </select>
                         </div>
                     </div>
+                    <div class="text-xs mt-2">
+                        <label class="text-[10px] text-slate-500 font-semibold">Orden</label>
+                        <select class="w-full bg-slate-50 border border-slate-200 rounded p-1 text-xs" onchange="catalogPages[${i}].indexOrder=this.value; renderPreview();">
+                            <option value="sections" ${pg.indexOrder !== 'alpha' ? 'selected' : ''}>Por secciones (como en el catálogo)</option>
+                            <option value="alpha" ${pg.indexOrder === 'alpha' ? 'selected' : ''}>Alfabético (A–Z, sin grupos)</option>
+                        </select>
+                    </div>
                     <label class="flex items-center gap-2 text-xs mt-2 text-slate-600"><input type="checkbox" ${pg.indexShowProducts ? 'checked' : ''} onchange="catalogPages[${i}].indexShowProducts=this.checked; renderPreview();"> Listar los productos de cada sección</label>
                 `;
-                document.getElementById('products-section-title').innerText = '📑 Índice';
-                document.getElementById('product-editors').innerHTML = '<div class="text-xs text-slate-400 py-4 text-center leading-relaxed">El índice se arma solo con los títulos de las hojas.<br>Hojas seguidas con el mismo título cuentan como una sección.</div>';
+                document.getElementById('products-section-title').innerText = '📑 Entradas del índice';
+                renderIndexEditor(i);
                 return;
             }
 
@@ -2359,18 +2552,34 @@
                     const range = x => x.firstNum === x.lastNum ? x.firstNum : `${x.firstNum}–${x.lastNum}`;
                     const prodsHTML = list => pg.indexShowProducts && list.length ? `<div class="idx-prods">${list.map(esc).join(' · ')}</div>` : '';
                     const go = idx => `href="#pagina-${idx}" onclick="event.preventDefault(); scrollToPage(${idx});"`;
-                    const items = indexEntries.map(e => {
-                        const multi = e.subs.length > 1;
-                        const head = `<a class="idx-entry" ${go(e.pageIdx)}>
-                            <div class="idx-row"><span class="idx-title">${esc(e.title)}</span><span class="idx-leader"></span><span class="idx-num">${range(e)}</span></div>
-                            ${!multi && e.subtitle ? `<div class="idx-sub">${esc(e.subtitle)}</div>` : ''}${multi ? '' : prodsHTML(e.products)}
-                        </a>`;
-                        const subs = multi ? e.subs.map(u => `<a class="idx-subentry" ${go(u.pageIdx)}>
-                            <div class="idx-row"><span class="idx-subtitle">${esc(u.subtitle || '—')}</span><span class="idx-leader idx-leader-sub"></span><span class="idx-subnum">${range(u)}</span></div>
-                            ${prodsHTML(u.products)}
-                        </a>`).join('') : '';
-                        return `<div class="idx-section">${head}${subs}</div>`;
-                    }).join('');
+                    const edited = applyIndexEdits(JSON.parse(JSON.stringify(indexEntries)), pg.indexEdits);
+                    let items;
+                    if (pg.indexOrder === 'alpha') {
+                        let lastLetter = null;
+                        items = buildAlphaIndex(edited).map(it => {
+                            const letter = it.letter !== lastLetter ? `<div class="idx-letter">${esc(it.letter)}</div>` : '';
+                            lastLetter = it.letter;
+                            const refs = it.refs.map(range).join(', ');
+                            return `${letter}<a class="idx-subentry idx-alpha" ${go(it.refs[0].pageIdx)}>
+                                <div class="idx-row"><span class="idx-subtitle">${esc(it.label)}</span><span class="idx-leader idx-leader-sub"></span><span class="idx-subnum">${refs}</span></div>
+                                ${prodsHTML(it.products)}
+                            </a>`;
+                        }).join('');
+                    } else {
+                        items = edited.map(e => {
+                            const multi = e.items.length > 1;
+                            const single = e.items.length === 1 ? e.items[0] : null;
+                            const head = `<a class="idx-entry" ${go(e.pageIdx)}>
+                                <div class="idx-row"><span class="idx-title">${esc(e.label)}</span><span class="idx-leader"></span><span class="idx-num">${range(e)}</span></div>
+                                ${single ? `<div class="idx-sub">${esc(single.label)}</div>` : ''}${multi ? '' : prodsHTML(e.products)}
+                            </a>`;
+                            const subs = multi ? e.items.map(({ label, u }) => `<a class="idx-subentry" ${go(u.pageIdx)}>
+                                <div class="idx-row"><span class="idx-subtitle">${esc(label)}</span><span class="idx-leader idx-leader-sub"></span><span class="idx-subnum">${range(u)}</span></div>
+                                ${prodsHTML(u.products)}
+                            </a>`).join('') : '';
+                            return `<div class="idx-section">${head}${subs}</div>`;
+                        }).join('');
+                    }
                     place(pageEl, `
                         <div class="cat-body" style="flex:1;min-height:0;">
                             <div class="cat-header flip-${pg.headerFlip || 'logo-left'}" style="--local-title-sz:${pg.titleSize || '1.2rem'};--local-sub-sz:${pg.subtitleSize || '0.85rem'};">
@@ -2380,7 +2589,7 @@
                                     <p>${esc(pg.subtitle)}</p>
                                 </div>
                             </div>
-                            <div class="idx-list ${pg.indexCols == 2 ? 'idx-cols-2' : ''}">${items || '<div class="idx-empty">Todavía no hay hojas de contenido.</div>'}</div>
+                            <div class="idx-list ${pg.indexCols == 2 ? 'idx-cols-2' : ''} ${pg.indexOrder === 'alpha' ? 'idx-alpha-list' : ''}">${items || '<div class="idx-empty">Todavía no hay hojas de contenido.</div>'}</div>
                         </div>
                         <div class="cat-footer"></div>
                     `, pgIdx, false);

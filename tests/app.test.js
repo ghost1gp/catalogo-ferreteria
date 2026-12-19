@@ -478,3 +478,79 @@ test('fotos: al subir una foto se optimiza, y "Optimizar fotos" achica las ya ca
     assert.strictEqual(await page.evaluate(() => catalogPages[0].products[1].image.length), before);
   });
 });
+
+test('número de hoja: fuente, color, grosor y tamaño configurables y guardados', async () => {
+  await withApp(async ({ page }) => {
+    await setPages(page, [contentPage([normalProduct(1)])]);
+    await page.selectOption('#cfg-pgnum-font', "'Inter',sans-serif");
+    await page.selectOption('#cfg-pgnum-weight', '900');
+    await page.fill('#cfg-pgnum-color + .hex-text', '#cf2929');
+    await page.locator('#cfg-sz-pgnum').evaluate(el => { el.value = '1.2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    const r = await page.evaluate(() => {
+      const cs = getComputedStyle(document.querySelector('.pg-num'));
+      return { font: cs.fontFamily, weight: cs.fontWeight, color: cs.color, size: parseFloat(cs.fontSize), label: document.getElementById('lbl-sz-pgnum').textContent, saved: collectState().cfg['cfg-sz-pgnum'] };
+    });
+    assert.match(r.font, /Inter/);
+    assert.strictEqual(r.weight, '900');
+    assert.strictEqual(r.color, 'rgb(207, 41, 41)');
+    assert.ok(Math.abs(r.size - 19.2) < 0.5, 'tamaño ' + r.size);
+    assert.strictEqual(r.label, '1.2rem');
+    assert.strictEqual(r.saved, '1.2');
+  });
+});
+
+async function indexFixture(page) {
+  const sub = (s, i, t = 'HERRAMIENTAS MANUALES') => contentPage([normalProduct(i)], { title: t, subtitle: s });
+  await setPages(page, [
+    { pageType: 'cover', orientation: 'portrait', coverImage: null, products: [] },
+    sub('PINZAS Y ALICATES', 1), sub('PICO DE LORO', 2), sub('TENAZAS', 3),
+    sub('ADHESIVOS', 4, 'QUÍMICOS'), sub('ÁCIDOS', 5, 'QUÍMICOS'),
+  ]);
+  await page.evaluate(() => addIndexPage());
+}
+const readIndex = page => page.evaluate(() => [...document.querySelectorAll('.index-page .idx-list > *')].map(el =>
+  el.classList.contains('idx-letter') ? '[' + el.textContent + ']'
+  : el.classList.contains('idx-section') ? [...el.querySelectorAll('.idx-title, .idx-sub, .idx-subtitle, .idx-num, .idx-subnum')].map(x => x.textContent).join(' ')
+  : el.querySelector('.idx-subtitle').textContent + ' ' + el.querySelector('.idx-subnum').textContent));
+
+test('índice editable: dividir "Pinzas y alicates", renombrar y ocultar', async () => {
+  await withApp(async ({ page, errors }) => {
+    await indexFixture(page);
+    // El editor lista las entradas en el panel izquierdo
+    assert.ok(await page.isVisible('#product-editors >> text=＋ Dividir'));
+    // Dividir la primera subsección: propone "PINZAS" / "ALICATES"
+    await page.locator('#product-editors button:has-text("Dividir")').first().click();
+    const vals = await page.locator('#product-editors input[type="text"]').evaluateAll(els => els.map(e => e.value));
+    assert.deepStrictEqual(vals.slice(0, 3), ['HERRAMIENTAS MANUALES', 'PINZAS', 'ALICATES']);
+    // Renombrar la sección y ocultar "TENAZAS"
+    await page.locator('#product-editors input[type="text"]').first().fill('HERRAMIENTAS');
+    await page.locator('#product-editors input[type="checkbox"]').nth(2).check();
+    assert.deepStrictEqual(await readIndex(page), [
+      'HERRAMIENTAS 1–3 PINZAS 1 ALICATES 1 PICO DE LORO 2',
+      'QUÍMICOS 4–5 ADHESIVOS 4 ÁCIDOS 5',
+    ]);
+    // Los títulos de las hojas no cambian, y las ediciones se guardan con el proyecto
+    const r = await page.evaluate(() => ({ t: catalogPages[2].title, s: catalogPages[2].subtitle, saved: JSON.parse(JSON.stringify(collectState())).catalogPages[1].indexEdits }));
+    assert.deepStrictEqual([r.t, r.s], ['HERRAMIENTAS MANUALES', 'PINZAS Y ALICATES']);
+    assert.ok(r.saved['U|HERRAMIENTAS MANUALES|PINZAS Y ALICATES']);
+    // Volver al automático
+    page.once('dialog', d => d.accept());
+    await page.click('#product-editors >> text=Volver al índice automático');
+    assert.strictEqual((await readIndex(page))[0], 'HERRAMIENTAS MANUALES 1–3 PINZAS Y ALICATES 1 PICO DE LORO 2 TENAZAS 3');
+    assert.deepStrictEqual(errors, []);
+  });
+});
+
+test('índice alfabético: entradas sueltas A–Z con letras, sin grupos, acentos bien ordenados', async () => {
+  await withApp(async ({ page }) => {
+    await indexFixture(page);
+    await page.locator('#product-editors button:has-text("Dividir")').first().click();
+    await page.evaluate(() => { catalogPages[1].indexOrder = 'alpha'; renderPreview(); });
+    assert.deepStrictEqual(await readIndex(page), [
+      '[A]', 'ÁCIDOS 5', 'ADHESIVOS 4', 'ALICATES 1',
+      '[P]', 'PICO DE LORO 2', 'PINZAS 1',
+      '[T]', 'TENAZAS 3',
+    ]);
+    assert.strictEqual(await page.evaluate(() => document.querySelector('.index-page .idx-title')), null, 'sin títulos de grupo');
+  });
+});
