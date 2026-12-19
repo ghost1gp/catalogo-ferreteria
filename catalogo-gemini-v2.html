@@ -3014,7 +3014,7 @@
         function readTextSmart(file) {
             return file.arrayBuffer().then(function (buf) {
                 var txt = new TextDecoder('utf-8').decode(buf);
-                if (txt.indexOf('�') >= 0) {
+                if (txt.indexOf('\uFFFD') >= 0) {
                     try { txt = new TextDecoder('windows-1252').decode(buf); } catch (e) { }
                 }
                 return txt;
