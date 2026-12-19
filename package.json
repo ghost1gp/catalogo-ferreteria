@@ -1,0 +1,12 @@
+{
+  "name": "catalogo-ferreteria-avenida",
+  "private": true,
+  "description": "Editor web-to-print de catálogos A4 (un único HTML autocontenido). package.json solo para la batería de tests.",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/*.test.js"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17",
+    "xlsx": "0.18.5"
+  }
+}
