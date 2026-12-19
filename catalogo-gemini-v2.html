@@ -940,6 +940,7 @@
                 <button onclick="newProject()" class="hdr-btn" title="Empezar un catálogo vacío">Nuevo</button>
                 <button onclick="document.getElementById('project-file-input').click()" class="hdr-btn" title="Abrir un proyecto guardado (.json)">Abrir</button>
                 <button onclick="saveProjectFile()" class="hdr-btn" title="Guardar el proyecto en un archivo (Ctrl+S)">Guardar</button>
+                <button onclick="optimizeAllImages()" class="hdr-btn" title="Achica las fotos ya cargadas a un tamaño de impresión (WebP): el editor anda más rápido y el proyecto pesa mucho menos">Optimizar fotos</button>
                 <span class="hdr-sep"></span>
                 <button onclick="openImport()" title="Cargar productos desde una planilla de Excel o CSV" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition flex items-center gap-1.5">
                     <span>📊</span> <span class="hidden sm:inline">Importar</span>
@@ -1533,12 +1534,72 @@
             toast._timer = setTimeout(() => toast.classList.remove('show'), action ? 7000 : 3000);
         }
 
+        /* ── Optimización de fotos ──
+           Las fotos subidas se guardan dentro del proyecto. Una foto de cámara o un PNG grande
+           pesan varios MB y hacen lento todo (redibujar, autoguardar, abrir). Para imprimir
+           alcanza con IMG_MAX_PX de lado; se reescala y se pasa a WebP (conserva transparencia). */
+        var IMG_MAX_PX = 1200, COVER_MAX_PX = 2480, IMG_QUALITY = 0.88;
+
+        function optimizeImage(dataUrl, maxPx) {
+            return new Promise(resolve => {
+                if (!/^data:image\/(png|jpe?g|webp|bmp);/i.test(dataUrl || '')) { resolve(dataUrl); return; }
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const k = Math.min(1, maxPx / Math.max(img.naturalWidth, img.naturalHeight));
+                        const w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+                        const cv = document.createElement('canvas');
+                        cv.width = w; cv.height = h;
+                        const ctx = cv.getContext('2d');
+                        ctx.imageSmoothingQuality = 'high';
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const out = cv.toDataURL('image/webp', IMG_QUALITY);
+                        // Si el navegador no sabe generar WebP, o no se gana al menos un 10 %, queda la original
+                        resolve(out.indexOf('data:image/webp') === 0 && out.length < dataUrl.length * 0.9 ? out : dataUrl);
+                    } catch (e) { resolve(dataUrl); }
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
+        }
+
+        function _mb(n) { return (n / 1048576).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' MB'; }
+
+        /* Optimiza todas las fotos ya cargadas en el proyecto (botón "Optimizar fotos") */
+        async function optimizeAllImages() {
+            const jobs = [];
+            catalogPages.forEach(pg => {
+                if (pg.coverImage && pg.coverImage.indexOf('data:') === 0) jobs.push({ obj: pg, key: 'coverImage', max: COVER_MAX_PX });
+                (pg.products || []).forEach(p => { if (p.image && p.image.indexOf('data:') === 0) jobs.push({ obj: p, key: 'image', max: IMG_MAX_PX }); });
+            });
+            if (!jobs.length) { showToast('No hay fotos subidas para optimizar.', '#d97706'); return; }
+            const prev = JSON.stringify(collectState());
+            let before = 0, after = 0, changed = 0;
+            for (let i = 0; i < jobs.length; i++) {
+                const j = jobs[i], old = j.obj[j.key];
+                showToast(`Optimizando fotos… ${i + 1} de ${jobs.length}`, '#334155');
+                const nu = await optimizeImage(old, j.max);
+                before += old.length; after += nu.length;
+                if (nu !== old) { j.obj[j.key] = nu; changed++; }
+            }
+            if (!changed) { showToast('Las fotos ya estaban optimizadas.', '#10b981'); return; }
+            renderAll();
+            scheduleSave();
+            showToast(`✅ ${changed} foto${changed !== 1 ? 's' : ''} optimizada${changed !== 1 ? 's' : ''}: ${_mb(before)} → ${_mb(after)}.`, '#10b981', {
+                label: 'Deshacer', fn: () => applyState(JSON.parse(prev))
+            });
+        }
+
         function handleLocalImageUpload(inputEl, pIndex) {
             const file = inputEl.files[0];
             if (!file) return;
+            const pgIdx = activePageIndex;
             const reader = new FileReader();
-            reader.onload = e => {
-                catalogPages[activePageIndex].products[pIndex].image = e.target.result;
+            reader.onload = async e => {
+                const img = await optimizeImage(e.target.result, IMG_MAX_PX);
+                const prod = catalogPages[pgIdx] && catalogPages[pgIdx].products[pIndex];
+                if (!prod) return;
+                prod.image = img;
                 renderEditors();
                 renderPreview();
             };
@@ -1550,9 +1611,9 @@
             const file = inputEl.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = e => {
+            reader.onload = async e => {
                 if (pendingCoverPageIndex >= 0) {
-                    catalogPages[pendingCoverPageIndex].coverImage = e.target.result;
+                    catalogPages[pendingCoverPageIndex].coverImage = await optimizeImage(e.target.result, COVER_MAX_PX);
                     renderAll();
                     scrollToPage(pendingCoverPageIndex);
                     pendingCoverPageIndex = -1;
@@ -2249,7 +2310,29 @@
         function renderPreview() {
             const container = document.getElementById('preview-area');
             const keepTop = container.scrollTop, keepLeft = container.scrollLeft;
-            container.innerHTML = '';
+            // Render incremental: cada hoja se arma como texto HTML y solo se reemplaza en el DOM
+            // si cambió respecto del render anterior. Escribir en un producto redibuja su hoja,
+            // no las demás (con muchas fotos, rearmar todo el catálogo por tecla es lo que traba).
+            const prevEls = [...container.children];
+            const finalEls = [];
+            const place = (pageEl, html, pgIdx, withDrop) => {
+                const sig = pageEl.className + '\u0001' + pgIdx + '\u0001' + html;
+                const old = prevEls[pgIdx];
+                if (old && old._sig === sig) { finalEls.push(old); return; }
+                pageEl.innerHTML = html;
+                pageEl._sig = sig;
+                if (withDrop) {
+                    pageEl.addEventListener('dragover', e => { if (_dragSrcIdx > -1) { e.preventDefault(); if (_dragSrcPage !== pgIdx) pageEl.classList.add('drop-target'); } });
+                    pageEl.addEventListener('dragleave', e => { if (!pageEl.contains(e.relatedTarget)) pageEl.classList.remove('drop-target'); });
+                    pageEl.addEventListener('drop', e => {
+                        pageEl.classList.remove('drop-target');
+                        if (_dragSrcIdx === -1 || e.target.closest('.cat-card')) return;
+                        e.preventDefault();
+                        moveProductTo(_dragSrcPage, _dragSrcIdx, pgIdx, catalogPages[pgIdx].products.length);
+                    });
+                }
+                finalEls.push(pageEl);
+            };
             _ioMuteUntil = Math.max(_ioMuteUntil, performance.now() + 350);
             const totalContentPages = catalogPages.filter(p => p.pageType === 'content').length;
             const hasIndex = catalogPages.some(p => p.pageType === 'index');
@@ -2264,10 +2347,9 @@
 
                 if (pg.pageType === 'cover') {
                     pageEl.classList.add('cover-page');
-                    pageEl.innerHTML = pg.coverImage
+                    place(pageEl, pg.coverImage
                         ? `<div class="cover-image-wrapper"><img src="${pg.coverImage}"></div>`
-                        : `<div class="cover-drop-zone" onclick="triggerCoverUpload(${pgIdx})"><span class="text-3xl">🖼️</span><span class="font-bold text-sm uppercase">Cargar Carátula A4</span></div>`;
-                    container.appendChild(pageEl);
+                        : `<div class="cover-drop-zone" onclick="triggerCoverUpload(${pgIdx})"><span class="text-3xl">🖼️</span><span class="font-bold text-sm uppercase">Cargar Carátula A4</span></div>`, pgIdx, false);
                     return;
                 }
 
@@ -2289,7 +2371,7 @@
                         </a>`).join('') : '';
                         return `<div class="idx-section">${head}${subs}</div>`;
                     }).join('');
-                    pageEl.innerHTML = `
+                    place(pageEl, `
                         <div class="cat-body" style="flex:1;min-height:0;">
                             <div class="cat-header flip-${pg.headerFlip || 'logo-left'}" style="--local-title-sz:${pg.titleSize || '1.2rem'};--local-sub-sz:${pg.subtitleSize || '0.85rem'};">
                                 <div class="cat-logo-box ${catalogLogo ? 'has-logo' : ''}">${logoHTMLi}</div>
@@ -2301,8 +2383,7 @@
                             <div class="idx-list ${pg.indexCols == 2 ? 'idx-cols-2' : ''}">${items || '<div class="idx-empty">Todavía no hay hojas de contenido.</div>'}</div>
                         </div>
                         <div class="cat-footer"></div>
-                    `;
-                    container.appendChild(pageEl);
+                    `, pgIdx, false);
                     return;
                 }
 
@@ -2488,7 +2569,7 @@
                 const headerCls = `cat-header flip-${pg.headerFlip || 'logo-right'}`;
                 const titleCls  = `cat-title-box txt-${pg.titleAlign || 'right'}`;
 
-                pageEl.innerHTML = `
+                place(pageEl, `
                     <div class="cat-body">
                         <div class="${headerCls}" style="--local-title-sz:${pg.titleSize || '1.2rem'};--local-sub-sz:${pg.subtitleSize || '0.85rem'};">
                             <div class="cat-logo-box ${catalogLogo ? 'has-logo' : ''}">${logoHTML}</div>
@@ -2506,17 +2587,14 @@
                     </div>
                     <button type="button" class="no-print overflow-resolve-btn" onclick="event.stopPropagation(); resolveOverflow(${pgIdx});">Resolver →</button>
                     <button type="button" class="no-print gap-resolve-btn" onclick="event.stopPropagation(); resolveGap(${pgIdx});">↕ Ajustar alto para llenar la hoja</button>
-                `;
-                pageEl.addEventListener('dragover', e => { if (_dragSrcIdx > -1) { e.preventDefault(); if (_dragSrcPage !== pgIdx) pageEl.classList.add('drop-target'); } });
-                pageEl.addEventListener('dragleave', e => { if (!pageEl.contains(e.relatedTarget)) pageEl.classList.remove('drop-target'); });
-                pageEl.addEventListener('drop', e => {
-                    pageEl.classList.remove('drop-target');
-                    if (_dragSrcIdx === -1 || e.target.closest('.cat-card')) return;
-                    e.preventDefault();
-                    moveProductTo(_dragSrcPage, _dragSrcIdx, pgIdx, catalogPages[pgIdx].products.length);
-                });
-                container.appendChild(pageEl);
+                `, pgIdx, true);
             });
+
+            // Reconciliar: dejar en el contenedor exactamente finalEls, en orden, sin tocar las que no cambiaron
+            finalEls.forEach((el, i) => {
+                if (container.children[i] !== el) container.insertBefore(el, container.children[i] || null);
+            });
+            while (container.children.length > finalEls.length) container.lastChild.remove();
 
             applyPreviewZoom();
             container.scrollTop = keepTop; container.scrollLeft = keepLeft;
@@ -2637,10 +2715,12 @@
             if (!_saveReady) return;
             clearTimeout(_saveTimer);
             setSaveStatus('Guardando…');
-            _saveTimer = setTimeout(async () => {
+            _saveTimer = setTimeout(async function tick() {
+                // Guardar copia todo el proyecto (fotos incluidas): no hacerlo mientras se escribe
+                if (performance.now() - _lastTyping < 1200) { _saveTimer = setTimeout(tick, 600); return; }
                 try { await idbSet('project', collectState()); setSaveStatus('✓ Guardado', 'ok'); }
                 catch (e) { setSaveStatus('Sin autoguardado', 'warn'); }
-            }, 700);
+            }, 1200);
         }
 
         function idbOpen() {

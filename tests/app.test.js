@@ -386,3 +386,95 @@ test('el título "Precio" de las tablas tiene el mismo tamaño que los demás t�
     assert.strictEqual(r.weights.length, 1, 'pesos distintos: ' + r.weights);
   });
 });
+
+test('render incremental: editar un producto solo redibuja su hoja', async () => {
+  await withApp(async ({ page }) => {
+    await setPages(page, [contentPage([normalProduct(1)]), contentPage([normalProduct(2)]), contentPage([normalProduct(3)])]);
+    const r = await page.evaluate(() => {
+      const before = [...document.querySelectorAll('.a4-page')];
+      catalogPages[1].products[0].title = 'CAMBIADO';
+      renderPreview();
+      const after = [...document.querySelectorAll('.a4-page')];
+      const same = after.map((el, i) => el === before[i]);
+      // Reordenar hojas: el DOM sigue el orden de los datos
+      catalogPages.reverse(); renderPreview();
+      const order = [...document.querySelectorAll('.a4-page')].map(el => el.dataset.pageIndex + ':' + el.querySelector('.cat-card-title').textContent);
+      catalogPages.splice(1, 1); renderPreview();
+      return { same, title: after[1].querySelector('.cat-card-title').textContent, order, n: document.querySelectorAll('.a4-page').length };
+    });
+    assert.deepStrictEqual(r.same, [true, false, true]);
+    assert.strictEqual(r.title, 'CAMBIADO');
+    assert.deepStrictEqual(r.order, ['0:Producto 3', '1:CAMBIADO', '2:Producto 1']);
+    assert.strictEqual(r.n, 2);
+  });
+});
+
+test('render incremental: arrastrar un producto a otra hoja sigue funcionando', async () => {
+  await withApp(async ({ page }) => {
+    await setPages(page, [contentPage([normalProduct(1), normalProduct(2)]), contentPage([normalProduct(3)])]);
+    await page.evaluate(() => { catalogPages[0].products[0].title = 'X'; renderPreview(); }); // hoja 0 reconstruida, hoja 1 reutilizada
+    await page.evaluate(() => {
+      const dt = new DataTransfer();
+      const fire = (el, type) => el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt }));
+      fire(document.querySelector('.a4-page[data-page-index="0"] .cat-card[data-prod-idx="1"]'), 'dragstart');
+      const target = document.querySelector('.a4-page[data-page-index="1"] .cat-footer');
+      fire(target, 'dragover');
+      fire(target, 'drop');
+    });
+    const n = await page.evaluate(() => catalogPages.map(p => p.products.map(x => x.title)));
+    assert.deepStrictEqual(n, [['X'], ['Producto 3', 'Producto 2']]);
+  });
+});
+
+test('fotos: optimizeImage achica, pasa a WebP y conserva la transparencia', async () => {
+  await withApp(async ({ page }) => {
+    const r = await page.evaluate(async () => {
+      const cv = document.createElement('canvas'); cv.width = 2400; cv.height = 1600;
+      const ctx = cv.getContext('2d');
+      const id = ctx.createImageData(2400, 1600);
+      for (let i = 0; i < id.data.length; i += 4) { id.data[i] = Math.random() * 255; id.data[i + 1] = 120; id.data[i + 2] = 200; id.data[i + 3] = 255; }
+      ctx.putImageData(id, 0, 0);
+      ctx.clearRect(0, 0, 200, 200); // esquina transparente
+      const src = cv.toDataURL('image/png');
+      const out = await optimizeImage(src, IMG_MAX_PX);
+      const img = new Image(); img.src = out; await img.decode();
+      const c2 = document.createElement('canvas'); c2.width = img.naturalWidth; c2.height = img.naturalHeight;
+      const x = c2.getContext('2d'); x.drawImage(img, 0, 0);
+      return {
+        type: out.slice(0, 15), w: img.naturalWidth, h: img.naturalHeight, smaller: out.length < src.length / 3,
+        alphaCorner: x.getImageData(10, 10, 1, 1).data[3], alphaMid: x.getImageData(900, 700, 1, 1).data[3],
+        svg: await optimizeImage('data:image/svg+xml;base64,PHN2Zy8+', 100), url: await optimizeImage('https://x/y.png', 100),
+      };
+    });
+    assert.strictEqual(r.type, 'data:image/webp');
+    assert.deepStrictEqual([r.w, r.h], [1200, 800]);
+    assert.ok(r.smaller);
+    assert.strictEqual(r.alphaCorner, 0);
+    assert.strictEqual(r.alphaMid, 255);
+    assert.strictEqual(r.svg, 'data:image/svg+xml;base64,PHN2Zy8+');
+    assert.strictEqual(r.url, 'https://x/y.png');
+  });
+});
+
+test('fotos: al subir una foto se optimiza, y "Optimizar fotos" achica las ya cargadas con Deshacer', async () => {
+  await withApp(async ({ page }) => {
+    const pngB64 = await page.evaluate(() => {
+      const cv = document.createElement('canvas'); cv.width = 2000; cv.height = 2000;
+      const ctx = cv.getContext('2d'); const id = ctx.createImageData(2000, 2000);
+      for (let i = 0; i < id.data.length; i += 4) { id.data[i] = Math.random() * 255; id.data[i + 1] = Math.random() * 255; id.data[i + 2] = 90; id.data[i + 3] = 255; }
+      ctx.putImageData(id, 0, 0); return cv.toDataURL('image/png').split(',')[1];
+    });
+    await setPages(page, [contentPage([normalProduct(1), normalProduct(2, 3, { image: 'data:image/png;base64,' + pngB64 })])]);
+    await page.evaluate(() => { window._pendingProdImgIdx = 0; });
+    await page.setInputFiles('#prod-img-file-input', { name: 'foto.png', mimeType: 'image/png', buffer: Buffer.from(pngB64, 'base64') });
+    await page.waitForFunction(() => (catalogPages[0].products[0].image || '').startsWith('data:image/webp'));
+
+    const before = await page.evaluate(() => catalogPages[0].products[1].image.length);
+    await page.click('button[onclick="optimizeAllImages()"]');
+    await page.waitForFunction(() => /optimizada/.test(document.getElementById('app-toast').textContent));
+    const after = await page.evaluate(() => catalogPages[0].products[1].image);
+    assert.ok(after.startsWith('data:image/webp') && after.length < before / 3);
+    await page.click('#app-toast button');
+    assert.strictEqual(await page.evaluate(() => catalogPages[0].products[1].image.length), before);
+  });
+});
