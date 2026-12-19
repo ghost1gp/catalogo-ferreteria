@@ -195,6 +195,15 @@
         .bolt-matrix-cell-code { font-size: var(--local-bolt-sz-code, var(--font-size-code)); color: #71717a; font-family: monospace; display: block; }
         .bolt-matrix-cell-price { font-size: var(--local-bolt-sz-price, var(--font-size-price)); font-weight: var(--price-font-weight); color: var(--price-color); font-family: var(--price-font-family); display: block; white-space: nowrap; }
 
+        /* ── VERSIÓN SIN PRECIOS: oculta todo precio de las hojas (pantalla e impresión) ── */
+        html.prices-hidden .a4-page .col-price,
+        html.prices-hidden .a4-page .cs-swatch-price,
+        html.prices-hidden .a4-page .cs-pill-price,
+        html.prices-hidden .a4-page .pg-group-price,
+        html.prices-hidden .a4-page .cg-group-price,
+        html.prices-hidden .a4-page .bolt-matrix-cell-price { display: none !important; }
+        .price-toggle-off { background: #fffbeb !important; color: #b45309 !important; border-color: #fcd34d !important; }
+
         /* ── ÍNDICE (se arma solo a partir de las hojas de contenido) ── */
         .idx-list { flex: 1; min-height: 0; padding-top: 4px; column-gap: 10mm; }
         .idx-list.idx-cols-2 { column-count: 2; column-rule: 1px solid #e4e4e7; }
@@ -943,6 +952,9 @@
                     <span>📄</span> <span>+ Hoja</span>
                 </button>
 
+                <button id="price-toggle-btn" onclick="setHidePrices(!hidePrices)" title="Mostrar u ocultar los precios en todas las hojas. Sirve para imprimir un catálogo sin precios para clientes finales." class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 whitespace-nowrap">
+                    <span id="price-toggle-icon">💲</span> <span id="price-toggle-label">Con precios</span>
+                </button>
                 <button onclick="window.print()" title="Imprimir o guardar como PDF (Ctrl+P)" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-navy text-white hover:bg-slate-800 shadow-sm transition flex items-center gap-1.5">
                     <span>🖨️</span> <span>Exportar PDF</span>
                 </button>
@@ -2297,7 +2309,7 @@
                             const packTd = hasPack ? `<td class="col-pack">${i.pack||''}</td>` : '';
                             return `<tr><td class="col-size">${i.size}</td><td class="col-code">${i.code}</td>${packTd}<td class="col-price">${formatCurrency(i.price)}</td></tr>`;
                         }).join('');
-                        contentHTML = `<table class="cat-table"><thead><tr><th>Medida</th><th>Código</th>${packTh}<th style="text-align:right;">Precio</th></tr></thead><tbody>${rows}</tbody></table>`;
+                        contentHTML = `<table class="cat-table"><thead><tr><th>Medida</th><th>Código</th>${packTh}<th class="col-price" style="text-align:right;">Precio</th></tr></thead><tbody>${rows}</tbody></table>`;
                     } else if (p.productType === 'colorswatches') {
                         const csColors = p.csColors || [];
                         const csCols   = p.csCols   || 4;
@@ -2344,7 +2356,7 @@
                                 <div class="paint-card-content">
                                     ${paintSizes.length ? `
                                         <table class="paint-sizes-table">
-                                            <thead><tr><th>Presentación</th><th>Pack</th><th style="text-align:right;">Precio</th></tr></thead>
+                                            <thead><tr><th>Presentación</th><th>Pack</th><th class="col-price" style="text-align:right;">Precio</th></tr></thead>
                                             <tbody>${sizeRows}</tbody>
                                         </table>` : ''}
                                     ${paintSwatches.length
@@ -2542,7 +2554,7 @@
         function collectState() {
             const cfg = {};
             document.querySelectorAll('[id^="cfg-"]').forEach(el => { cfg[el.id] = el.value; });
-            return { app: 'catalogo-avenida', version: 1, catalogPages, brandPalette, catalogLogo, cfg, previewZoom };
+            return { app: 'catalogo-avenida', version: 1, catalogPages, brandPalette, catalogLogo, cfg, previewZoom, hidePrices };
         }
 
         function normalizeState(s) {
@@ -2576,6 +2588,7 @@
             });
             activePageIndex = 0;
             previewZoom = s.previewZoom || 100;
+            setHidePrices(!!s.hidePrices, true);
             updateLogoUI();
             updateGlobalConfig();
             renderAll();
@@ -2650,6 +2663,28 @@
             };
             reader.readAsText(file);
             inputEl.value = '';
+        }
+
+        /* ── Versión sin precios ── */
+        var hidePrices = false;
+        var BASE_DOC_TITLE = document.title;
+        function setHidePrices(v, silent) {
+            hidePrices = !!v;
+            document.documentElement.classList.toggle('prices-hidden', hidePrices);
+            // El título del documento es el nombre que propone el navegador al guardar el PDF
+            document.title = BASE_DOC_TITLE + (hidePrices ? ' (sin precios)' : '');
+            var btn = document.getElementById('price-toggle-btn');
+            if (btn) {
+                btn.classList.toggle('price-toggle-off', hidePrices);
+                btn.setAttribute('aria-pressed', hidePrices ? 'true' : 'false');
+                document.getElementById('price-toggle-icon').textContent = hidePrices ? '🚫' : '💲';
+                document.getElementById('price-toggle-label').textContent = hidePrices ? 'Sin precios' : 'Con precios';
+            }
+            if (silent) return;
+            checkPageOverflow();
+            checkPageGaps();
+            scheduleSave();
+            showToast(hidePrices ? 'Precios ocultos: lo que imprimas sale sin precios.' : 'Precios visibles de nuevo.', hidePrices ? '#b45309' : '#10b981');
         }
 
         function newProject() {
@@ -2926,7 +2961,9 @@
 
         function checkPageGaps() {
             document.querySelectorAll('.a4-page:not(.cover-page)').forEach(pg => {
-                if (pg.classList.contains('is-overflowing')) { pg.classList.remove('has-gap'); return; }
+                // Sin precios las tarjetas quedan más bajas: no proponer agrandarlas, porque
+                // eso haría desbordar la versión con precios, que es la que define el diseño.
+                if (pg.classList.contains('is-overflowing') || hidePrices) { pg.classList.remove('has-gap'); return; }
                 const idx = parseInt(pg.dataset.pageIndex, 10);
                 pg.classList.toggle('has-gap', getPageGap(idx) > 18);
             });

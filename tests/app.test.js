@@ -232,7 +232,7 @@ test('aumento %: sube todos los precios de todos los tipos, redondea y se puede 
       grp: catalogPages[0].products[2].colorGroups[0].price,
       bolt: catalogPages[1].products[0].matrixRows[0].cells[0].price,
       modalHidden: document.getElementById('pct-modal').classList.contains('hidden'),
-      shown: document.querySelector('.a4-page .col-price').textContent,
+      shown: document.querySelector('.a4-page td.col-price').textContent,
     }));
     // 1000→1100, 2345→2579.5→2580 (hacia arriba), 999→1098.9→1100, 50→55→60
     assert.deepStrictEqual(after.a, ['$ 1.100,00', 'consultar']);
@@ -280,5 +280,56 @@ test('aumento %: porcentaje inválido no deja aplicar', async () => {
       await page.fill('#pct-value', v);
       assert.ok(await page.isDisabled('#pct-go'), 'deshabilitado con ' + v);
     }
+  });
+});
+
+test('sin precios: oculta todos los precios en pantalla y PDF, sin tocar los datos', async () => {
+  await withApp(async ({ page, errors }) => {
+    await setPages(page, [
+      contentPage([
+        normalProduct(1, 2),
+        { ...normalProduct(2), productType: 'paint', paintSizes: [{ pres: '1 L', pack: '4', price: '$ 2.345,00' }], paintSwatches: [] },
+        { ...normalProduct(3), productType: 'colorgroups', colorGroups: [{ name: 'G1', price: '$ 999,00', colors: [] }] },
+        { ...normalProduct(4), productType: 'paintgroups', pgGroups: [{ name: 'P1', price: '$ 888,00', colors: [] }] },
+        { ...normalProduct(5), productType: 'colorswatches', csCols: 3, csColors: [{ hex: '#000000', name: 'Negro', code: 'N1', price: '$ 777,00' }] },
+      ]),
+      contentPage([{ ...normalProduct(6), productType: 'boltmatrix', matrixCols: ['1"'], matrixRows: [{ name: 'M6', cells: [{ code: 'B1', price: '$ 50,00' }] }] }]),
+    ]);
+    const visiblePriceText = () => page.evaluate(() => [...document.querySelectorAll('.a4-page *')]
+      .filter(el => el.children.length === 0 && el.offsetParent !== null && /\$\s?\d/.test(el.textContent)).map(el => el.textContent.trim()));
+    const before = await visiblePriceText();
+    assert.ok(before.length >= 7, 'con precios se ven los precios: ' + before.join(' | '));
+
+    await page.click('#price-toggle-btn');
+    assert.deepStrictEqual(await visiblePriceText(), [], 'no queda ningún precio visible');
+    const r = await page.evaluate(() => ({
+      label: document.getElementById('price-toggle-label').textContent,
+      title: document.title,
+      priceHeader: [...document.querySelectorAll('.a4-page th')].filter(th => th.offsetParent !== null).map(th => th.textContent.trim()),
+      data: catalogPages[0].products[0].items[0].price,
+      saved: collectState().hidePrices,
+    }));
+    assert.strictEqual(r.label, 'Sin precios');
+    assert.match(r.title, /sin precios/);
+    assert.ok(!r.priceHeader.includes('Precio'), 'tampoco se ve el título de la columna Precio');
+    assert.strictEqual(r.data, '100', 'los datos no cambian');
+    assert.strictEqual(r.saved, true);
+    assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.a4-page.has-gap').length), 0, 'sin precios no se propone ajustar alto');
+
+    // En el PDF tampoco aparecen
+    await page.emulateMedia({ media: 'print' });
+    const pdfVisible = await visiblePriceText();
+    await page.emulateMedia({ media: 'screen' });
+    assert.deepStrictEqual(pdfVisible, []);
+    const out = ensureOutput();
+    await page.pdf({ preferCSSPageSize: true, printBackground: true, path: path.join(out, 'sin-precios.pdf') });
+
+    // Se recuerda al abrir el proyecto, y se puede volver atrás
+    await page.evaluate(() => applyState(JSON.parse(JSON.stringify(collectState()))));
+    assert.ok(await page.evaluate(() => document.documentElement.classList.contains('prices-hidden')));
+    await page.click('#price-toggle-btn');
+    assert.ok((await visiblePriceText()).length >= 7);
+    assert.ok(!(await page.evaluate(() => document.title)).includes('sin precios'));
+    assert.deepStrictEqual(errors, []);
   });
 });

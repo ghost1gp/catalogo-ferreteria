@@ -51,6 +51,7 @@ Un generador de catálogos A4 "web-to-print" para una ferretería (Ferretería A
 
 8. **Aumento / descuento por porcentaje** (botón "📈 Aumento %", modal `#pct-modal`) — A diferencia de "Actualizar precios", toca **todos** los campos de precio, tengan código o no (normal, boltmatrix, colorswatches, paint, paintgroups, colorgroups; no spacer), vía `forEachPricedEntry(cb)`. Alcance: todo el catálogo, una hoja o una marca. Redondeo a centavos/$1/$10/$50/$100, hacia arriba (por defecto) o al más cercano. Precios vacíos o no numéricos ("consultar") se dejan igual y se informan. Vista previa con ejemplos y Deshacer. `parsePrice()` entiende "$ 16.529,00", "16529,5", "16.529" y "16529.50"; `priceToText()` escribe siempre "$ 1.234,00".
 9. **Índice** — ver modelo de datos.
+10. **Versión sin precios** (botón "💲 Con precios / 🚫 Sin precios", `setHidePrices()`) — Solo visual: pone la clase `prices-hidden` en `<html>` y el CSS oculta `.col-price` (celdas y títulos de columna), `.cs-swatch-price`, `.pg-group-price`, `.cg-group-price`, `.bolt-matrix-cell-price` dentro de `.a4-page`. Los datos no cambian. Se guarda en el proyecto (`hidePrices` en `collectState()`), cambia `document.title` (nombre sugerido del PDF) y desactiva el aviso de hueco mientras está activo. Si se agrega un tipo de producto nuevo con precio, sumar su clase a esa regla CSS (hay un test que busca precios visibles).
 
 ## Funcionalidad preexistente (no tocada en esta conversación, pero relevante)
 
