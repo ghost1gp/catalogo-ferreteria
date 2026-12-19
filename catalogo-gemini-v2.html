@@ -792,6 +792,55 @@
         </div>
     </div>
 
+    <!-- ══ MODAL: AUMENTO / DESCUENTO POR PORCENTAJE ══ -->
+    <div id="pct-modal" class="no-print modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pct-title">
+        <div class="modal-card" style="max-width:640px;">
+            <header>
+                <div>
+                    <h2 id="pct-title">Aumento por porcentaje</h2>
+                    <p>Cambia solo los precios. Para bajar, usá un número negativo (ej. −5).</p>
+                </div>
+                <button class="modal-close" onclick="closePctUpdate()" title="Cerrar (Esc)">&times;</button>
+            </header>
+            <div class="modal-body flex flex-col gap-4">
+                <div class="grid grid-cols-3 gap-3 text-xs">
+                    <div>
+                        <label class="text-[11px] text-slate-500 font-semibold block mb-1">Porcentaje</label>
+                        <div class="flex items-center gap-1">
+                            <input id="pct-value" type="text" inputmode="decimal" value="10" class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1.5 text-sm font-bold" oninput="pctPreview()">
+                            <span class="font-bold text-slate-500">%</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[11px] text-slate-500 font-semibold block mb-1">Aplicar a</label>
+                        <select id="pct-scope" class="w-full bg-slate-50 border border-slate-200 rounded p-1.5 text-xs" onchange="pctScopeChanged()"></select>
+                    </div>
+                    <div>
+                        <label class="text-[11px] text-slate-500 font-semibold block mb-1">Redondear a</label>
+                        <select id="pct-round" class="w-full bg-slate-50 border border-slate-200 rounded p-1.5 text-xs" onchange="pctPreview()">
+                            <option value="0">Sin redondeo (centavos)</option>
+                            <option value="1">$ 1</option>
+                            <option value="10" selected>$ 10</option>
+                            <option value="50">$ 50</option>
+                            <option value="100">$ 100</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="pct-sub-wrap" class="hidden text-xs">
+                    <label class="text-[11px] text-slate-500 font-semibold block mb-1" id="pct-sub-label"></label>
+                    <select id="pct-sub" class="w-full bg-slate-50 border border-slate-200 rounded p-1.5 text-xs" onchange="pctPreview()"></select>
+                </div>
+                <label class="flex items-center gap-2 text-xs text-slate-600"><input type="checkbox" id="pct-up" checked onchange="pctPreview()"> Redondear siempre hacia arriba</label>
+                <div id="pct-summary" style="font-size:12.5px;color:#334155;line-height:1.5;"></div>
+                <table class="imp-table" id="pct-sample"></table>
+            </div>
+            <footer>
+                <button class="btn-ghost" onclick="closePctUpdate()">Cancelar</button>
+                <button class="btn-primary" id="pct-go" onclick="confirmPctUpdate()">Aplicar</button>
+            </footer>
+        </div>
+    </div>
+
     <div id="price-update-modal" class="no-print modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pu-title">
         <div class="modal-card">
             <header>
@@ -877,6 +926,9 @@
                 </button>
                 <button onclick="openPriceUpdate()" title="Actualizar precios por código desde un Excel o CSV, sin tocar el resto del diseño" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition flex items-center gap-1.5">
                     <span>💲</span> <span class="hidden sm:inline">Actualizar precios</span>
+                </button>
+                <button onclick="openPctUpdate()" title="Subir o bajar precios por porcentaje (todo el catálogo, una hoja o una marca)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition flex items-center gap-1.5">
+                    <span>📈</span> <span class="hidden sm:inline">Aumento %</span>
                 </button>
                 <button onclick="openSR()" title="Buscar y reemplazar texto en todo el catálogo" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition flex items-center gap-1.5">
                     <span>🔎</span> <span class="hidden sm:inline">Buscar y reemplazar</span>
@@ -3792,6 +3844,160 @@
                 label: 'Deshacer', fn: function () { applyState(JSON.parse(prev)); }
             });
         }
+
+        /* ── Aumento / descuento por porcentaje ── */
+
+        /* Precio en texto ("$ 16.529,00", "16529,5", "16.529", "16529.50") → número, o null si no se entiende */
+        function parsePrice(v) {
+            var t = String(v == null ? '' : v).replace(/\$/g, '').replace(/\s/g, '').trim();
+            if (!t) return null;
+            if (t.indexOf(',') >= 0) t = t.replace(/\./g, '').replace(',', '.');
+            else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
+            if (!/^-?\d+(\.\d+)?$/.test(t)) return null;
+            var n = parseFloat(t);
+            return isFinite(n) ? n : null;
+        }
+
+        function priceToText(n) {
+            return '$ ' + n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        /* Recorre TODO campo de precio del catálogo (con o sin código): cb(entry, info) */
+        function forEachPricedEntry(cb) {
+            catalogPages.forEach(function (pg, pgIdx) {
+                if (pg.pageType !== 'content' || !pg.products) return;
+                pg.products.forEach(function (p) {
+                    var info = { pgIdx: pgIdx, product: p };
+                    var list;
+                    if (p.productType === 'spacer') return;
+                    if (p.productType === 'boltmatrix') {
+                        (p.matrixRows || []).forEach(function (row) { (row.cells || []).forEach(function (c) { cb(c, info); }); });
+                        return;
+                    }
+                    if (p.productType === 'colorswatches') list = p.csColors;
+                    else if (p.productType === 'paint') list = p.paintSizes;
+                    else if (p.productType === 'paintgroups') list = p.pgGroups;
+                    else if (p.productType === 'colorgroups') list = p.colorGroups;
+                    else list = p.items;
+                    (list || []).forEach(function (e) { cb(e, info); });
+                });
+            });
+        }
+
+        function pctNewPrice(old, pct, step, up) {
+            var n = old * (1 + pct / 100);
+            if (step > 0) n = (up ? Math.ceil(n / step - 1e-9) : Math.round(n / step)) * step;
+            else n = (up ? Math.ceil(n * 100 - 1e-6) : Math.round(n * 100)) / 100;
+            return Math.max(0, n);
+        }
+
+        function pctOptions() {
+            var pct = parseFloat(String(document.getElementById('pct-value').value).replace(/[−–]/g, '-').replace(',', '.'));
+            return {
+                pct: pct,
+                scope: document.getElementById('pct-scope').value,
+                sub: document.getElementById('pct-sub').value,
+                step: parseFloat(document.getElementById('pct-round').value) || 0,
+                up: document.getElementById('pct-up').checked
+            };
+        }
+
+        function pctInScope(o, info) {
+            if (o.scope === 'page') return String(info.pgIdx) === o.sub;
+            if (o.scope === 'brand') return String(info.product.brand || '').trim().toUpperCase() === o.sub;
+            return true;
+        }
+
+        /* Calcula los cambios sin aplicarlos */
+        function pctPlan(o) {
+            var changes = [], skipped = 0;
+            forEachPricedEntry(function (entry, info) {
+                if (!pctInScope(o, info)) return;
+                var old = parsePrice(entry.price);
+                if (old == null || old === 0) { skipped++; return; }
+                changes.push({ entry: entry, product: info.product, old: old, now: pctNewPrice(old, o.pct, o.step, o.up) });
+            });
+            return { changes: changes, skipped: skipped };
+        }
+
+        function openPctUpdate() {
+            var scope = document.getElementById('pct-scope');
+            scope.innerHTML = '<option value="all">Todo el catálogo</option>' +
+                '<option value="page">Una hoja</option>' +
+                '<option value="brand">Una marca</option>';
+            scope.value = 'all';
+            pctScopeChanged();
+            document.getElementById('pct-modal').classList.remove('hidden');
+            setTimeout(function () { var v = document.getElementById('pct-value'); v.focus(); v.select(); }, 30);
+        }
+        function closePctUpdate() { document.getElementById('pct-modal').classList.add('hidden'); }
+
+        function pctScopeChanged() {
+            var scope = document.getElementById('pct-scope').value;
+            var wrap = document.getElementById('pct-sub-wrap'), sub = document.getElementById('pct-sub');
+            var nums = contentPageNumbers();
+            if (scope === 'page') {
+                sub.innerHTML = catalogPages.map(function (pg, i) {
+                    return pg.pageType === 'content' ? '<option value="' + i + '">Hoja ' + nums[i] + ' — ' + esc(pg.title || '') + '</option>' : '';
+                }).join('');
+                if (catalogPages[activePageIndex] && catalogPages[activePageIndex].pageType === 'content') sub.value = String(activePageIndex);
+                document.getElementById('pct-sub-label').textContent = 'Hoja';
+            } else if (scope === 'brand') {
+                var brands = {};
+                forEachPricedEntry(function (e, info) { var b = String(info.product.brand || '').trim().toUpperCase(); if (b) brands[b] = true; });
+                sub.innerHTML = Object.keys(brands).sort().map(function (b) { return '<option value="' + esc(b) + '">' + esc(b) + '</option>'; }).join('');
+                document.getElementById('pct-sub-label').textContent = 'Marca';
+            }
+            wrap.classList.toggle('hidden', scope === 'all');
+            pctPreview();
+        }
+
+        function pctPreview() {
+            var o = pctOptions();
+            var sum = document.getElementById('pct-summary'), tbl = document.getElementById('pct-sample'), go = document.getElementById('pct-go');
+            if (!isFinite(o.pct) || o.pct === 0 || o.pct <= -100) {
+                sum.innerHTML = '<span style="color:#b45309">Escribí un porcentaje distinto de 0 (mayor que −100).</span>';
+                tbl.innerHTML = ''; go.disabled = true; go.textContent = 'Aplicar'; return;
+            }
+            var plan = pctPlan(o);
+            var n = plan.changes.length;
+            sum.innerHTML = (o.pct > 0 ? 'Sube' : 'Baja') + ' <b>' + Math.abs(o.pct).toLocaleString('es-AR') + ' %</b> en <b>' + n + '</b> precio' + (n !== 1 ? 's' : '') + '.' +
+                (plan.skipped ? ' <span style="color:#b45309">' + plan.skipped + ' sin precio o con un precio que no entiendo quedan igual.</span>' : '');
+            tbl.innerHTML = n ? '<thead><tr><th>Producto</th><th style="text-align:right">Antes</th><th style="text-align:right">Después</th></tr></thead><tbody>' +
+                plan.changes.slice(0, 6).map(function (c) {
+                    var label = (c.product.title || '') + (c.entry.size ? ' · ' + c.entry.size : c.entry.name ? ' · ' + c.entry.name : c.entry.pres ? ' · ' + c.entry.pres : '');
+                    return '<tr><td>' + esc(label) + '</td><td style="text-align:right">' + priceToText(c.old) + '</td><td style="text-align:right;font-weight:700">' + priceToText(c.now) + '</td></tr>';
+                }).join('') + '</tbody>' : '';
+            go.disabled = !n;
+            go.textContent = n ? 'Aplicar a ' + n + ' precio' + (n !== 1 ? 's' : '') : 'No hay precios para cambiar';
+        }
+
+        function confirmPctUpdate() {
+            var o = pctOptions();
+            if (!isFinite(o.pct) || o.pct === 0 || o.pct <= -100) return;
+            var plan = pctPlan(o);
+            if (!plan.changes.length) return;
+            var prev = JSON.stringify(collectState());
+            plan.changes.forEach(function (c) { c.entry.price = priceToText(c.now); });
+            closePctUpdate();
+            renderAll();
+            scheduleSave();
+            var n = plan.changes.length;
+            showToast('✅ ' + n + ' precio' + (n === 1 ? '' : 's') + ' ' + (o.pct > 0 ? 'aumentado' : 'rebajado') + (n === 1 ? '' : 's') + ' ' + Math.abs(o.pct).toLocaleString('es-AR') + ' %.', '#10b981', {
+                label: 'Deshacer', fn: function () { applyState(JSON.parse(prev)); }
+            });
+        }
+
+        (function () {
+            var modal = document.getElementById('pct-modal');
+            if (!modal) return;
+            modal.addEventListener('mousedown', function (e) { if (e.target === modal) closePctUpdate(); });
+            document.addEventListener('keydown', function (e) {
+                if (modal.classList.contains('hidden')) return;
+                if (e.key === 'Escape') closePctUpdate();
+                if (e.key === 'Enter' && e.target && e.target.id === 'pct-value') confirmPctUpdate();
+            });
+        })();
 
         /* ── Arrastrar el archivo sobre el modal ── */
         (function () {

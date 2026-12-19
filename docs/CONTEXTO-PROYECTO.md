@@ -49,6 +49,9 @@ Un generador de catálogos A4 "web-to-print" para una ferretería (Ferretería A
    - Con undo vía toast (`showToast(..., {label:'Deshacer', fn: ...})`).
    - Funciones clave: `getPageGap()`, `countGridRows()`, `pageIsOverflowing()`, `checkPageGaps()`, `resolveGap()`.
 
+8. **Aumento / descuento por porcentaje** (botón "📈 Aumento %", modal `#pct-modal`) — A diferencia de "Actualizar precios", toca **todos** los campos de precio, tengan código o no (normal, boltmatrix, colorswatches, paint, paintgroups, colorgroups; no spacer), vía `forEachPricedEntry(cb)`. Alcance: todo el catálogo, una hoja o una marca. Redondeo a centavos/$1/$10/$50/$100, hacia arriba (por defecto) o al más cercano. Precios vacíos o no numéricos ("consultar") se dejan igual y se informan. Vista previa con ejemplos y Deshacer. `parsePrice()` entiende "$ 16.529,00", "16529,5", "16.529" y "16529.50"; `priceToText()` escribe siempre "$ 1.234,00".
+9. **Índice** — ver modelo de datos.
+
 ## Funcionalidad preexistente (no tocada en esta conversación, pero relevante)
 
 - **Resolver desborde** (lo opuesto al punto 7): cuando una hoja tiene *demasiado* contenido y se pasa del pie, se detecta (`checkPageOverflow()`), se marca `.is-overflowing`, y aparece un botón "Resolver →" que mueve el exceso a una hoja nueva o rellena con un spacer. Funciones: `resolveOverflow()`, `fillSpacerHeights()`.

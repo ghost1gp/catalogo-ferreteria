@@ -200,3 +200,85 @@ test('índice: el PDF incluye la hoja del índice y sus enlaces internos', async
     await page.locator('.index-page').screenshot({ path: path.join(out, 'indice.png') });
   });
 });
+
+test('aumento %: parsePrice entiende los formatos habituales', async () => {
+  await withApp(async ({ page }) => {
+    const r = await page.evaluate(() => ['$ 16.529,00', '16529,5', '16.529', '16529.50', '$1.234.567,89', '', 'consultar', '$ 0,00'].map(parsePrice));
+    assert.deepStrictEqual(r, [16529, 16529.5, 16529, 16529.5, 1234567.89, null, null, 0]);
+  });
+});
+
+test('aumento %: sube todos los precios de todos los tipos, redondea y se puede deshacer', async () => {
+  await withApp(async ({ page }) => {
+    await setPages(page, [
+      contentPage([
+        normalProduct(1, 2, { brand: 'BREMEN', items: [{ size: 'A', code: 'X1', pack: '', price: '$ 1.000,00' }, { size: 'B', code: 'X2', pack: '', price: 'consultar' }] }),
+        { ...normalProduct(2), productType: 'paint', brand: 'PETRILAC', paintSizes: [{ pres: '1 L', pack: '', price: '$ 2.345,00' }], paintSwatches: [] },
+        { ...normalProduct(3), productType: 'colorgroups', brand: 'PETRILAC', colorGroups: [{ name: 'G1', price: '$ 999,00', colors: [] }] },
+      ]),
+      contentPage([{ ...normalProduct(4), brand: 'BREMEN', productType: 'boltmatrix', matrixCols: ['1"'], matrixRows: [{ name: 'M6', cells: [{ code: 'B1', price: '$ 50,00' }] }] }]),
+    ]);
+    await page.click('button[onclick="openPctUpdate()"]');
+    await page.fill('#pct-value', '10');
+    await page.selectOption('#pct-round', '10');
+    await page.evaluate(() => pctPreview());
+    const summary = await page.textContent('#pct-summary');
+    assert.match(summary, /4 precios/);
+    assert.match(summary, /1 sin precio/);
+    await page.click('#pct-go');
+    const after = await page.evaluate(() => ({
+      a: catalogPages[0].products[0].items.map(i => i.price),
+      paint: catalogPages[0].products[1].paintSizes[0].price,
+      grp: catalogPages[0].products[2].colorGroups[0].price,
+      bolt: catalogPages[1].products[0].matrixRows[0].cells[0].price,
+      modalHidden: document.getElementById('pct-modal').classList.contains('hidden'),
+      shown: document.querySelector('.a4-page .col-price').textContent,
+    }));
+    // 1000→1100, 2345→2579.5→2580 (hacia arriba), 999→1098.9→1100, 50→55→60
+    assert.deepStrictEqual(after.a, ['$ 1.100,00', 'consultar']);
+    assert.strictEqual(after.paint, '$ 2.580,00');
+    assert.strictEqual(after.grp, '$ 1.100,00');
+    assert.strictEqual(after.bolt, '$ 60,00');
+    assert.ok(after.modalHidden);
+    assert.strictEqual(after.shown, '$ 1.100,00');
+    await page.click('#app-toast button');
+    assert.strictEqual(await page.evaluate(() => catalogPages[0].products[0].items[0].price), '$ 1.000,00');
+  });
+});
+
+test('aumento %: por marca o por hoja, descuento con redondeo al más cercano', async () => {
+  await withApp(async ({ page }) => {
+    await setPages(page, [
+      contentPage([normalProduct(1, 1, { brand: 'BREMEN', items: [{ size: 'A', code: 'X1', pack: '', price: '$ 1.000,00' }] }),
+                   normalProduct(2, 1, { brand: 'GAMMA', items: [{ size: 'A', code: 'X2', pack: '', price: '$ 1.000,00' }] })]),
+      contentPage([normalProduct(3, 1, { brand: 'BREMEN', items: [{ size: 'A', code: 'X3', pack: '', price: '$ 1.000,00' }] })]),
+    ]);
+    const prices = () => page.evaluate(() => catalogPages.flatMap(pg => pg.products.map(p => p.items[0].price)));
+    await page.click('button[onclick="openPctUpdate()"]');
+    await page.selectOption('#pct-scope', 'brand');
+    await page.selectOption('#pct-sub', 'BREMEN');
+    await page.fill('#pct-value', '-7,5');
+    await page.selectOption('#pct-round', '0');
+    await page.uncheck('#pct-up');
+    await page.click('#pct-go');
+    assert.deepStrictEqual(await prices(), ['$ 925,00', '$ 1.000,00', '$ 925,00']);
+
+    await page.click('button[onclick="openPctUpdate()"]');
+    await page.selectOption('#pct-scope', 'page');
+    await page.selectOption('#pct-sub', '1');
+    await page.fill('#pct-value', '20');
+    await page.selectOption('#pct-round', '100');
+    await page.click('#pct-go');
+    assert.deepStrictEqual(await prices(), ['$ 925,00', '$ 1.000,00', '$ 1.100,00']);
+  });
+});
+
+test('aumento %: porcentaje inválido no deja aplicar', async () => {
+  await withApp(async ({ page }) => {
+    await page.click('button[onclick="openPctUpdate()"]');
+    for (const v of ['0', 'abc', '-100']) {
+      await page.fill('#pct-value', v);
+      assert.ok(await page.isDisabled('#pct-go'), 'deshabilitado con ' + v);
+    }
+  });
+});
