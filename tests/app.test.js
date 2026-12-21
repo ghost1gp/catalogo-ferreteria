@@ -554,3 +554,135 @@ test('índice alfabético: entradas sueltas A–Z con letras, sin grupos, acento
     assert.strictEqual(await page.evaluate(() => document.querySelector('.index-page .idx-title')), null, 'sin títulos de grupo');
   });
 });
+
+test('contratapa: va al final, las hojas nuevas quedan antes y no cambia la numeración', async () => {
+  await withApp(async ({ page, errors }) => {
+    await setPages(page, [contentPage([normalProduct(1)]), contentPage([normalProduct(2)])]);
+    await page.click('button[onclick="addBackPage()"]');
+    await page.evaluate(() => { addBackPage(); addNewPage(); });
+    const r = await page.evaluate(() => ({
+      types: catalogPages.map(p => p.pageType),
+      nums: [...document.querySelectorAll('.pg-num')].map(n => n.textContent.replace('|', '').trim()),
+      thumb: [...document.querySelectorAll('.carousel-thumb-label')].pop().textContent,
+      ovf: document.querySelector('.back-page').classList.contains('is-overflowing'),
+    }));
+    assert.deepStrictEqual(r.types, ['content', 'content', 'content', 'back']);
+    assert.deepStrictEqual(r.nums, ['1', '2', '3']);
+    assert.strictEqual(r.thumb, 'CONTRATAPA');
+    assert.strictEqual(r.ovf, false);
+    assert.deepStrictEqual(errors, []);
+  });
+});
+
+test('contratapa: solo muestra los datos cargados y el QR se lee', async () => {
+  const jsQR = require('jsqr');
+  await withApp(async ({ page }) => {
+    await page.evaluate(() => addBackPage());
+    const i = await page.evaluate(() => catalogPages.length - 1);
+    // Cargar datos desde el panel, como el usuario
+    await page.fill('#product-editors input[placeholder="(011) 4444-5555"]', '(011) 1234-5678');
+    await page.fill('#product-editors input[placeholder^="https://"]', 'https://wa.me/5491155556666?text=Hola%20catálogo');
+    await page.check('#product-editors input[type="checkbox"]');
+    const r = await page.evaluate(() => ({
+      labels: [...document.querySelectorAll('.back-page .bk-label')].map(l => l.textContent),
+      phone: document.querySelector('.back-page .bk-value').textContent,
+      name: document.querySelector('.back-page .bk-name').textContent,
+      note: document.querySelector('.back-page .bk-note').textContent,
+    }));
+    assert.deepStrictEqual(r.labels, ['Teléfono']);
+    assert.strictEqual(r.phone, '(011) 1234-5678');
+    assert.strictEqual(r.name, 'FERRETERÍA AVENIDA');
+    assert.match(r.note, /sujetos a modificación/);
+    const img = await page.evaluate(async () => {
+      const svg = document.querySelector('.back-page .bk-qr svg').outerHTML;
+      const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await im.decode();
+      const cv = document.createElement('canvas'); cv.width = cv.height = 400;
+      const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 400, 400);
+      return Array.from(x.getImageData(0, 0, 400, 400).data);
+    });
+    const code = jsQR(Uint8ClampedArray.from(img), 400, 400);
+    assert.ok(code, 'el QR se puede leer');
+    assert.strictEqual(code.data, 'https://wa.me/5491155556666?text=Hola%20catálogo');
+    // Sin QR
+    await page.uncheck('#product-editors input[type="checkbox"]');
+    assert.strictEqual(await page.evaluate(() => document.querySelector('.back-page .bk-qr')), null);
+  });
+});
+
+test('contratapa: modo imagen propia y PDF con todas las hojas', async () => {
+  await withApp(async ({ page }) => {
+    await page.evaluate(() => { addCoverPage(); addIndexPage(); addBackPage(); });
+    await page.selectOption('#active-page-config-box select', 'image');
+    assert.ok(await page.isVisible('.back-page .cover-drop-zone'));
+    const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 600; c.height = 848; const x = c.getContext('2d'); x.fillStyle = '#c00'; x.fillRect(0, 0, 600, 848); return c.toDataURL('image/png').split(',')[1]; });
+    await page.evaluate(() => { pendingCoverPageIndex = catalogPages.length - 1; });
+    await page.setInputFiles('#cover-file-input', { name: 'contratapa.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+    await page.waitForSelector('.back-page .cover-image-wrapper img');
+    const n = await page.evaluate(() => catalogPages.length);
+    await page.emulateMedia({ media: 'print' });
+    const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true, path: path.join(ensureOutput(), 'con-contratapa.pdf') });
+    assert.strictEqual((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length, n);
+  });
+});
+
+const snaps = page => page.evaluate(async () => (await idbGet('snaps')) || []);
+// waitForFunction no espera promesas: se consulta IndexedDB en un bucle
+async function until(page, fn, arg, ms = 10000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) { if (await page.evaluate(fn, arg)) return; await page.waitForTimeout(150); }
+  throw new Error('timeout esperando: ' + fn.toString().slice(0, 120));
+}
+
+test('copias: se guarda una copia automática al editar, no más de una cada 20 min, y se puede restaurar', async () => {
+  await withApp(async ({ page }) => {
+    await page.evaluate(() => { catalogPages[0].products[0].title = 'EDITADO 1'; renderPreview(); });
+    await until(page, async () => ((await idbGet('snaps')) || []).length === 1);
+    await page.evaluate(() => { catalogPages[0].products[0].title = 'EDITADO 2'; renderPreview(); });
+    await until(page, async () => ((await idbGet('project')) || {}).catalogPages?.[0].products[0].title === 'EDITADO 2');
+    assert.strictEqual((await snaps(page)).length, 1, 'dentro de los 20 min no hace otra');
+
+    // "Nuevo" guarda antes una copia forzada
+    page.once('dialog', d => d.accept());
+    await page.click('button[onclick="newProject()"]');
+    await until(page, async () => ((await idbGet('snaps')) || []).length === 2);
+    const list = await snaps(page);
+    assert.strictEqual(list[0].reason, 'antes de empezar uno nuevo');
+    assert.ok(list[0].products >= 1);
+
+    // Restaurar desde el modal
+    await page.click('#backup-btn');
+    await page.waitForSelector('#bk-list button:has-text("Restaurar")');
+    page.once('dialog', d => d.accept());
+    await page.locator('#bk-list button:has-text("Restaurar")').first().click();
+    await page.waitForFunction(() => catalogPages[0].products[0] && catalogPages[0].products[0].title === 'EDITADO 2');
+    assert.ok(await page.evaluate(() => document.getElementById('backup-modal').classList.contains('hidden')));
+    assert.strictEqual((await snaps(page))[0].reason, 'antes de restaurar');
+  });
+});
+
+test('copias: se limitan a las últimas 15', async () => {
+  await withApp(async ({ page }) => {
+    const n = await page.evaluate(async () => {
+      for (let k = 0; k < 18; k++) { catalogPages[0].title = 'V' + k; await takeSnapshot('prueba', true); }
+      const list = await idbGet('snaps');
+      const oldest = await idbGet('snap:' + list[list.length - 1].id);
+      return { n: list.length, newest: (await idbGet('snap:' + list[0].id)).catalogPages[0].title, oldest: oldest.catalogPages[0].title };
+    });
+    assert.deepStrictEqual(n, { n: 15, newest: 'V17', oldest: 'V3' });
+  });
+});
+
+test('copias: recordatorio si nunca se guardó en archivo; desaparece al guardar', async () => {
+  await withApp(async ({ page }) => {
+    await page.evaluate(async () => { _restoredFromBrowser = true; await checkBackupReminder(); });
+    assert.match(await page.textContent('#app-toast'), /no guardaste una copia/);
+    assert.ok(await page.isVisible('#backup-warn'));
+    const dl = page.waitForEvent('download');
+    await page.click('#app-toast button');
+    const file = await dl;
+    assert.match(file.suggestedFilename(), /^catalogo-2027-.*\.json$/);
+    await page.waitForFunction(() => document.getElementById('backup-warn').classList.contains('hidden'));
+    await page.click('#backup-btn');
+    await page.waitForFunction(() => /Última copia en archivo/.test(document.getElementById('bk-file-status').textContent));
+  });
+});
