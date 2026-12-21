@@ -2426,7 +2426,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
         function backPageHTML(pg) {
             const b = pg.back || {};
-            const logo = catalogLogo ? `<img src="${catalogLogo}" alt="">` : `<div class="cat-logo-box">AVENIDA</div>`;
+            const logo = catalogLogo ? `<img src="${imgSrc(catalogLogo)}" alt="">` : `<div class="cat-logo-box">AVENIDA</div>`;
             const items = BK_FIELDS.filter(([k]) => String(b[k] || '').trim()).map(([k, label]) => `
                 <div class="bk-item"><div class="bk-ico">${BK_ICONS[k]}</div><div><div class="bk-label">${label}</div><div class="bk-value">${esc(b[k])}</div></div></div>`).join('');
             const nItems = BK_FIELDS.filter(([k]) => String(b[k] || '').trim()).length;
@@ -3009,6 +3009,30 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             showToast(n ? `${n} precio${n === 1 ? '' : 's'} anterior${n === 1 ? '' : 'es'} tachado${n === 1 ? '' : 's'} (solo donde el precio bajó).` : 'Ningún precio bajó desde esa foto: no hay nada para tachar.', n ? '#10b981' : '#334155', n ? { label: 'Deshacer', fn: histUndo } : null);
         }
 
+        /* ── Fotos en las hojas por referencia corta ──
+           Las fotos subidas son textos "data:" de cientos de KB. Si se meten tal
+           cual en el HTML de cada hoja, cada tecla copia y compara megas de texto.
+           Se convierten una vez en un Blob y en las hojas va solo su dirección
+           corta (blob:...). Al exportar la página para clientes se vuelven a poner
+           los datos originales. */
+        var _blobOf = new Map(), _dataOf = new Map();
+        function imgSrc(u) {
+            if (typeof u !== 'string' || u.length < 2048 || u.charCodeAt(0) !== 100 || !u.startsWith('data:')) return esc(u || '');
+            let b = _blobOf.get(u);
+            if (b) return b;
+            try {
+                const comma = u.indexOf(','), meta = u.slice(5, comma), isB64 = /;base64/i.test(meta);
+                const mime = meta.split(';')[0] || 'application/octet-stream';
+                let bytes;
+                if (isB64) { const bin = atob(u.slice(comma + 1)); bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); }
+                else bytes = new TextEncoder().encode(decodeURIComponent(u.slice(comma + 1)));
+                b = URL.createObjectURL(new Blob([bytes], { type: mime }));
+            } catch (e) { return esc(u); }
+            _blobOf.set(u, b); _dataOf.set(b, u);
+            return b;
+        }
+        function blobsToData(html) { return html.replace(/blob:[^"'\s)]+/g, m => _dataOf.get(m) || m); }
+
         /* ── Datos para el pedido del catálogo online ── */
         function orderAttrs(code, desc, price) {
             const c = String(code == null ? '' : code).trim();
@@ -3185,7 +3209,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 });
                 c.classList.remove('is-overflowing', 'has-gap', 'active-page');
                 c.style.zoom = '';
-                return '<div class="cl-wrap">' + c.outerHTML + '</div>';
+                return '<div class="cl-wrap">' + blobsToData(c.outerHTML) + '</div>';
             }).join('\n');
             const css = [...document.querySelectorAll('style')].map(st => st.textContent).join('\n');
             const fonts = document.querySelector('link[href*="fonts.googleapis.com/css2"]');
@@ -4513,7 +4537,7 @@ ${pages}
                 if (pg.pageType === 'cover') {
                     pageEl.classList.add('cover-page');
                     place(pageEl, pg.coverImage
-                        ? `<div class="cover-image-wrapper"><img src="${pg.coverImage}"></div>`
+                        ? `<div class="cover-image-wrapper"><img src="${imgSrc(pg.coverImage)}"></div>`
                         : `<div class="cover-drop-zone" onclick="triggerCoverUpload(${pgIdx})"><span class="cdz-ico">${ico('image')}</span><span class="font-bold text-sm uppercase">Cargar Carátula A4</span></div>`, pgIdx, false);
                     return;
                 }
@@ -4537,7 +4561,7 @@ ${pages}
                     pageEl.className = 'a4-page portrait back-page' + (imageMode ? ' cover-page' : '');
                     place(pageEl, imageMode
                         ? (pg.coverImage
-                            ? `<div class="cover-image-wrapper"><img src="${pg.coverImage}"></div>`
+                            ? `<div class="cover-image-wrapper"><img src="${imgSrc(pg.coverImage)}"></div>`
                             : `<div class="cover-drop-zone" onclick="triggerCoverUpload(${pgIdx})"><span class="cdz-ico">${ico('book')}</span><span class="font-bold text-sm uppercase">Cargar contratapa A4</span></div>`)
                         : backPageHTML(pg), pgIdx, false);
                     return;
@@ -4545,7 +4569,7 @@ ${pages}
 
                 if (pg.pageType === 'index') {
                     pageEl.className = 'a4-page portrait index-page';
-                    const logoHTMLi = catalogLogo ? `<img src="${catalogLogo}" style="max-height:44px;">` : `AVENIDA`;
+                    const logoHTMLi = catalogLogo ? `<img src="${imgSrc(catalogLogo)}" style="max-height:44px;">` : `AVENIDA`;
                     const range = x => x.firstNum === x.lastNum ? x.firstNum : `${x.firstNum}–${x.lastNum}`;
                     const prodsHTML = list => pg.indexShowProducts && list.length ? `<div class="idx-prods">${list.map(esc).join(' · ')}</div>` : '';
                     const go = idx => `href="#pagina-${idx}" onclick="event.preventDefault(); scrollToPage(${idx});"`;
@@ -4609,7 +4633,7 @@ ${pages}
                                 ondragend="onProdDragEnd(event)">
                                 <div class="cat-card-drag-handle" draggable="false">⠿ arrastrar</div>
                                 ${p.image
-                                    ? `<img src="${esc(p.image)}" alt="" decoding="async" draggable="false" onerror="this.parentNode.classList.add('img-missing'); this.remove();">`
+                                    ? `<img src="${imgSrc(p.image)}" alt="" decoding="async" draggable="false" onerror="this.parentNode.classList.add('img-missing'); this.remove();">`
                                     : `<div class="spacer-placeholder-label no-print">Espacio en blanco</div>`}
                             </div>
                         `;
@@ -4754,7 +4778,7 @@ ${pages}
                             ${p.badge && BADGES[p.badge] ? `<span class="cat-badge">${BADGES[p.badge]}</span>` : ''}
                             <div class="cat-card-top">
                                 <div class="cat-card-img ${p.image ? '' : 'img-missing'}" style="height:${p.imgHeight||75}px; width:${p.imgHeight||75}px; overflow:hidden;">
-                                    ${p.image ? `<img src="${esc(p.image)}" alt="" decoding="async" draggable="false" onerror="this.parentNode.classList.add('img-missing'); this.remove();" style="width:100%;height:100%;object-fit:cover;display:block;transform:scale(${(p.imgScale||100)/100});transform-origin:center;">` : ''}
+                                    ${p.image ? `<img src="${imgSrc(p.image)}" alt="" decoding="async" draggable="false" onerror="this.parentNode.classList.add('img-missing'); this.remove();" style="width:100%;height:100%;object-fit:cover;display:block;transform:scale(${(p.imgScale||100)/100});transform-origin:center;">` : ''}
                                 </div>
                                 <div class="cat-card-header-info" style="width:${p.titleMaxWidth||62}%;">
                                     <div class="cat-card-brand-wrapper">
@@ -4769,7 +4793,7 @@ ${pages}
                     `;
                 }).join('');
 
-                const logoHTML = catalogLogo ? `<img src="${catalogLogo}" style="max-height:44px;">` : `AVENIDA`;
+                const logoHTML = catalogLogo ? `<img src="${imgSrc(catalogLogo)}" style="max-height:44px;">` : `AVENIDA`;
                 // Número de hoja del mismo lado que el logo. En horizontal el pie es una franja
                 // vertical y el logo de "izquierda" queda abajo, así que se invierte.
                 const numAtStart = (pg.headerFlip === 'logo-left') !== (pg.orientation === 'landscape');
