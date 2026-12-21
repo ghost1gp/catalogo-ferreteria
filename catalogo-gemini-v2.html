@@ -554,7 +554,12 @@
         .add-tile-ico { width: 38px; height: 38px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #fff; border: 1px solid #E2E8F0; font-size: 18px; }
         .add-tile b { display: block; font-size: 0.75rem; color: #1E293B; }
         .add-tile small { display: block; font-size: 0.62rem; color: #94A3B8; line-height: 1.25; }
-        .thumb-note { position: absolute; right: 2px; bottom: 2px; font-size: 9px; line-height: 1; }
+        .thumb-note { position: absolute; right: 2px; bottom: 2px; width: 14px; height: 14px; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: #FEF3C7; color: #B45309; }
+        .thumb-note .i { width: 10px; height: 10px; }
+        .cdz-ico { display: flex; color: inherit; opacity: 0.7; }
+        .cdz-ico .i { width: 40px; height: 40px; stroke-width: 1.5; }
+        .thumb-type { color: #94A3B8; display: flex; }
+        .thumb-type .i { width: 20px; height: 20px; }
 
         /* ── Barra inferior del visor ── */
         #preview-wrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
@@ -740,6 +745,7 @@
         /* Toast */
         #app-toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); padding: 9px 14px; border-radius: 10px; font: 600 12px 'Inter', sans-serif; color: #fff; z-index: 9999; box-shadow: 0 8px 24px rgba(0,0,0,0.25); transition: opacity .25s; display: flex; align-items: center; gap: 12px; opacity: 0; pointer-events: none; }
         #app-toast.show { opacity: 1; pointer-events: auto; }
+        #app-toast .toast-ico { width: 17px; height: 17px; margin-right: -4px; opacity: 0.95; }
         #app-toast button { background: rgba(255,255,255,0.22); border-radius: 6px; padding: 3px 9px; font-weight: 700; color: #fff; }
         #app-toast button:hover { background: rgba(255,255,255,0.35); }
 
@@ -759,6 +765,15 @@
         .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; }
         .btn-ghost { padding: 8px 14px; border-radius: 9px; font: 600 12.5px 'Inter', sans-serif; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; transition: background .15s; }
         .btn-ghost:hover { background: #e2e8f0; }
+        .drop-ico { width: 46px; height: 46px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #fff; border: 1px solid #E2E8F0; color: var(--navy-accent); box-shadow: 0 1px 3px rgba(15,23,42,0.06); }
+        .drop-ico .i { width: 22px; height: 22px; }
+        .modal-card header > div:first-child { display: flex; align-items: center; gap: 12px; }
+        .mh-ico { width: 36px; height: 36px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(0,51,102,0.08); color: var(--navy-accent); }
+        .mh-ico .i { width: 19px; height: 19px; }
+        .mh-ico.warn { background: #FFF7ED; color: #C2410C; }
+        .bk-h { display: flex; align-items: center; gap: 6px; }
+        .bk-h .i { width: 15px; height: 15px; color: #64748B; }
+        .inl-ico .i { width: 15px; height: 15px; vertical-align: -3px; margin-right: 3px; }
         .imp-drop { border: 2px dashed #cbd5e1; border-radius: 14px; padding: 22px; text-align: center; transition: border-color .15s, background .15s; background: #fafafa; }
         .imp-drop.is-over { border-color: #003366; background: #eff6ff; }
         #imp-paste { width: 100%; height: 108px; border: 1px solid #e4e4e7; border-radius: 10px; padding: 9px 11px; font: 400 11.5px 'JetBrains Mono', monospace; resize: vertical; background: #fff; color: #334155; }
@@ -839,10 +854,10 @@
     <div id="sr-modal" class="no-print modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sr-title">
         <div class="modal-card">
             <header>
-                <div>
+                <div><span class="mh-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><div>
                     <h2 id="sr-title">Buscar y reemplazar</h2>
                     <p>Revisá en títulos, marcas, códigos, medidas y precios de todo el catálogo</p>
-                </div>
+                </div></div>
                 <button class="modal-close" onclick="closeSR()" title="Cerrar (Esc)">&times;</button>
             </header>
 
@@ -887,10 +902,10 @@
     <div id="import-modal" class="no-print modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="imp-title">
         <div class="modal-card">
             <header>
-                <div>
+                <div><span class="mh-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg></span><div>
                     <h2 id="imp-title">Importar productos</h2>
                     <p id="imp-sub">Desde una planilla de Excel, Google Sheets o un archivo CSV</p>
-                </div>
+                </div></div>
                 <button class="modal-close" onclick="closeImport()" title="Cerrar (Esc)">&times;</button>
             </header>
 
@@ -898,7 +913,7 @@
                 <!-- ── PASO 1: elegir el origen ── -->
                 <div id="imp-step1" class="flex flex-col gap-4">
                     <div id="imp-drop" class="imp-drop">
-                        <div class="text-3xl mb-1">📄</div>
+                        <div class="drop-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg></div>
                         <p class="text-[12.5px] font-bold text-slate-800">Arrastrá acá tu planilla</p>
                         <p class="text-[11px] text-slate-500 mt-0.5 mb-3">Acepta <b>.xlsx</b>, <b>.xls</b> y <b>.csv</b> <span class="text-slate-400">· el Excel necesita conexión la primera vez</span></p>
                         <div class="flex items-center justify-center gap-2">
@@ -965,10 +980,10 @@
     <div id="overflow-modal" class="no-print modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ovf-title">
         <div class="modal-card" style="max-width:480px;">
             <header>
-                <div>
+                <div><span class="mh-ico warn"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 2.8 19.5a1 1 0 0 0 .9 1.5h16.6a1 1 0 0 0 .9-1.5z"/><path d="M12 10v4.5M12 17.6v.1"/></svg></span><div>
                     <h2 id="ovf-title">Contenido que no entra en la hoja</h2>
                     <p id="ovf-sub">Se puede mover a la hoja siguiente</p>
-                </div>
+                </div></div>
                 <button class="modal-close" onclick="closeOverflowModal()" title="Cerrar (Esc)">&times;</button>
             </header>
             <div class="modal-body">
@@ -989,10 +1004,10 @@
     <div id="export-modal" class="no-print modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exp-title">
         <div class="modal-card" style="max-width:460px;">
             <header>
-                <div>
+                <div><span class="mh-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></span><div>
                     <h2 id="exp-title">Exportar lista de precios</h2>
                     <p>Todos los productos del catálogo, en el mismo formato que la plantilla de importación</p>
-                </div>
+                </div></div>
                 <button class="modal-close" onclick="closeExportPrices()" title="Cerrar (Esc)">&times;</button>
             </header>
             <div class="modal-body">
@@ -1014,15 +1029,15 @@
     <div id="backup-modal" class="no-print modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bk-title">
         <div class="modal-card" style="max-width:640px;">
             <header>
-                <div>
+                <div><span class="mh-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="m5.6 5.6 3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg></span><div>
                     <h2 id="bk-title">Copias de seguridad</h2>
                     <p>El catálogo se guarda solo en este navegador. Acá te cubrís de perderlo.</p>
-                </div>
+                </div></div>
                 <button class="modal-close" onclick="closeBackups()" title="Cerrar (Esc)">&times;</button>
             </header>
             <div class="modal-body flex flex-col gap-4 text-xs text-slate-600">
                 <section class="border border-slate-200 rounded-xl p-3">
-                    <div class="font-bold text-slate-800 text-[12.5px] mb-1">💾 Copia en archivo</div>
+                    <div class="bk-h font-bold text-slate-800 text-[12.5px] mb-1"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3"/><rect x="7" y="13" width="10" height="8" rx="1"/></svg>Copia en archivo</div>
                     <p id="bk-file-status" class="mb-2"></p>
                     <div class="flex items-center gap-2 flex-wrap">
                         <button class="btn-primary" onclick="saveProjectFile(); renderBackups();">Guardar copia ahora</button>
@@ -1030,7 +1045,7 @@
                     </div>
                 </section>
                 <section class="border border-slate-200 rounded-xl p-3">
-                    <div class="font-bold text-slate-800 text-[12.5px] mb-1">🕒 Copias automáticas en este navegador</div>
+                    <div class="bk-h font-bold text-slate-800 text-[12.5px] mb-1"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Copias automáticas en este navegador</div>
                     <p class="mb-2 text-[11px] text-slate-500">Mientras trabajás se guarda una copia cada 20 minutos (las últimas <span class="bk-snapmax">15</span>), y otra antes de abrir un archivo, empezar uno nuevo o restaurar. Sirven si algo salió mal, pero se pierden si se borran los datos del navegador o cambiás de computadora.</p>
                     <table class="imp-table" id="bk-list"></table>
                 </section>
@@ -1046,10 +1061,10 @@
     <div id="pct-modal" class="no-print modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pct-title">
         <div class="modal-card" style="max-width:640px;">
             <header>
-                <div>
+                <div><span class="mh-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><div>
                     <h2 id="pct-title">Aumento por porcentaje</h2>
                     <p>Cambia solo los precios. Para bajar, usá un número negativo (ej. −5).</p>
-                </div>
+                </div></div>
                 <button class="modal-close" onclick="closePctUpdate()" title="Cerrar (Esc)">&times;</button>
             </header>
             <div class="modal-body flex flex-col gap-4">
@@ -1094,10 +1109,10 @@
     <div id="price-update-modal" class="no-print modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pu-title">
         <div class="modal-card">
             <header>
-                <div>
+                <div><span class="mh-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M4 4v4h4M20 20v-4h-4"/></svg></span><div>
                     <h2 id="pu-title">Actualizar precios por código</h2>
                     <p id="pu-sub">Solo <b>código</b> y <b>precio</b> — no toca nada más del diseño</p>
-                </div>
+                </div></div>
                 <button class="modal-close" onclick="closePriceUpdate()" title="Cerrar (Esc)">&times;</button>
             </header>
 
@@ -1105,7 +1120,7 @@
                 <!-- ── PASO 1: elegir el origen ── -->
                 <div id="pu-step1" class="flex flex-col gap-4">
                     <div id="pu-drop" class="imp-drop">
-                        <div class="text-3xl mb-1">💲</div>
+                        <div class="drop-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M16.5 7.5C16.5 5.8 14.5 5 12 5s-4.5 1-4.5 3c0 4.5 9 2.5 9 7 0 2-2 3-4.5 3s-4.5-1-4.5-3"/></svg></div>
                         <p class="text-[12.5px] font-bold text-slate-800">Arrastrá acá tu planilla de precios</p>
                         <p class="text-[11px] text-slate-500 mt-0.5 mb-3">Solo necesita dos columnas: <b>código</b> y <b>precio</b> <span class="text-slate-400">· acepta .xlsx, .xls y .csv</span></p>
                         <div class="flex items-center justify-center gap-2">
@@ -1814,7 +1829,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             });
             renderEditors();
             renderPreview();
-            showToast(count > 0 ? `✅ Estilo aplicado a ${count} productos.` : `⚠️ Sin coincidencias.`, count > 0 ? '#10b981' : '#f59e0b');
+            showToast(count > 0 ? `Estilo aplicado a ${count} productos.` : `Sin coincidencias.`, count > 0 ? '#10b981' : '#f59e0b');
         }
 
         function applyAllBrandStyles() {
@@ -1834,7 +1849,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             });
             renderEditors();
             renderPreview();
-            showToast(`✅ ${total} productos actualizados.`, '#10b981');
+            showToast(`${total} productos actualizados.`, '#10b981');
         }
 
         function showToast(msg, color = '#10b981', action) {
@@ -1847,7 +1862,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 document.body.appendChild(toast);
             }
             toast.style.background = color;
-            toast.textContent = msg;
+            toast.textContent = '';
+            const kind = /^#(10b981|059669|16a34a)$/i.test(color) ? 'check' : /^#(d97706|f59e0b|dc2626|ef4444)$/i.test(color) ? 'alert' : 'info';
+            toast.insertAdjacentHTML('afterbegin', ico(kind, 'i toast-ico'));
+            const txt = document.createElement('span');
+            txt.textContent = String(msg).replace(/^\s*(?:✅|⚠️?|❌|ℹ️?)\s*/u, '');
+            toast.appendChild(txt);
             if (action) {
                 const btn = document.createElement('button');
                 btn.textContent = action.label;
@@ -1910,7 +1930,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (!changed) { showToast('Las fotos ya estaban optimizadas.', '#10b981'); return; }
             renderAll();
             scheduleSave();
-            showToast(`✅ ${changed} foto${changed !== 1 ? 's' : ''} optimizada${changed !== 1 ? 's' : ''}: ${_mb(before)} → ${_mb(after)}.`, '#10b981', {
+            showToast(`${changed} foto${changed !== 1 ? 's' : ''} optimizada${changed !== 1 ? 's' : ''}: ${_mb(before)} → ${_mb(after)}.`, '#10b981', {
                 label: 'Deshacer', fn: () => applyState(JSON.parse(prev))
             });
         }
@@ -2457,7 +2477,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             trash: '<path d="M4 7h16M10 11v6M14 11v6"/><path d="m6 7 1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/>',
             fold: '<path d="m7 4 5 5 5-5M7 20l5-5 5 5"/>',
             unfold: '<path d="m7 9 5-5 5 5M7 15l5 5 5-5"/>',
-            settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
+            settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+            check: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16.5 9.5"/>',
+            alert: '<path d="M12 4 2.8 19.5a1 1 0 0 0 .9 1.5h16.6a1 1 0 0 0 .9-1.5z"/><path d="M12 10v4.5M12 17.6v.1"/>',
+            info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>',
+            clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+            lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+            note: '<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8.5 9h7M8.5 12.5h4"/>',
+            bucket: '<path d="M5 8h14l-1.5 11a2 2 0 0 1-2 1.7h-7a2 2 0 0 1-2-1.7z"/><path d="M5 8a7 3 0 0 1 14 0"/>',
+            swatch: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+            square: '<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2.5"/>'
         };
         function ico(n, cls) {
             return `<svg class="${cls || 'i'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
@@ -2577,7 +2606,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const box = th && th.querySelector('.carousel-thumb-preview');
             if (box) {
                 let mk = box.querySelector('.thumb-note');
-                if (val.trim() && !mk) box.insertAdjacentHTML('beforeend', '<span class="thumb-note" title="Tiene notas">📝</span>');
+                if (val.trim() && !mk) box.insertAdjacentHTML('beforeend', '<span class="thumb-note" title="Tiene notas">' + ico('note') + '</span>');
                 if (!val.trim() && mk) mk.remove();
             }
             _lastTyping = performance.now();
@@ -2803,11 +2832,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 if (isCover) {
                     previewInner = pg.coverImage 
                         ? `<img src="${pg.coverImage}" class="w-full h-full object-contain">`
-                        : `<span class="text-xs">🖼️</span>`;
+                        : `<span class="thumb-type">${ico('image')}</span>`;
                 } else if (isIndex) {
-                    previewInner = `<span class="text-xs">📑</span>`;
+                    previewInner = `<span class="thumb-type">${ico('list')}</span>`;
                 } else if (isBack) {
-                    previewInner = `<span class="text-xs">🔚</span>`;
+                    previewInner = `<span class="thumb-type">${ico('book')}</span>`;
                 } else {
                     previewInner = `
                         <div class="thumb-mini-header"></div>
@@ -2824,7 +2853,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 const label = esc(tl.label);
                 thumb.title = tl.tip;
 
-                if (String(pg.notes || '').trim()) previewInner += '<span class="thumb-note" title="Tiene notas">📝</span>';
+                if (String(pg.notes || '').trim()) previewInner += '<span class="thumb-note" title="Tiene notas">' + ico('note') + '</span>';
                 thumb.innerHTML = `
                     <div class="${previewClass}">${previewInner}</div>
                     <div class="carousel-thumb-label">${label}</div>
@@ -2857,7 +2886,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 const lbl = t => `<label class="text-[10px] text-slate-500 font-semibold block mt-2 mb-0.5">${t}</label>`;
                 container.innerHTML = `
                     <div class="flex justify-between items-center mb-2">
-                        <span class="text-xs font-bold text-navy">🔚 Contratapa</span>
+                        <span class="text-xs font-bold text-navy inline-flex items-center gap-1.5">${ico('book')}Contratapa</span>
                         <button class="text-[10px] font-bold text-red-600 hover:underline" onclick="removePage(${i})">Borrar</button>
                     </div>
                     <label class="text-[10px] text-slate-500 font-semibold">Diseño</label>
@@ -2902,7 +2931,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 const i = activePageIndex;
                 container.innerHTML = `
                     <div class="flex justify-between items-center mb-2">
-                        <span class="text-xs font-bold text-navy">📑 Índice</span>
+                        <span class="text-xs font-bold text-navy inline-flex items-center gap-1.5">${ico('list')}Índice</span>
                         <button class="text-[10px] font-bold text-red-600 hover:underline" onclick="removePage(${i})">Borrar</button>
                     </div>
                     <div class="space-y-1">
@@ -3010,11 +3039,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                                         <select class="w-full bg-white border border-slate-200 rounded px-1 py-0.5 text-xs" onchange="catalogPages[activePageIndex].products[${index}].productType=this.value; renderEditors(); renderPreview();">
                                             <option value="normal">Normal (Tabla)</option>
                                             <option value="boltmatrix">Bulonería (Matriz)</option>
-                                            <option value="colorswatches">🎨 Color Swatches (precio x color)</option>
-                                            <option value="paint">🖌️ Pintura (muestrario s/precio)</option>
-                                            <option value="colorgroups">🎨 Color Grupos (precio x grupo)</option>
-                                            <option value="paintgroups">🎨 Pintura Grupos (precio x grupo)</option>
-                                            <option value="spacer" selected>⬜ Espacio en blanco / imagen</option>
+                                            <option value="colorswatches">Colores con precio por color</option>
+                                            <option value="paint">Pintura (muestrario sin precio)</option>
+                                            <option value="colorgroups">Colores en grupos (precio por grupo)</option>
+                                            <option value="paintgroups">Pintura en grupos (precio por grupo)</option>
+                                            <option value="spacer" selected>Espacio en blanco / imagen</option>
                                         </select>
                                     </div>
                                     <label class="text-[10px] flex items-center gap-1 self-end pb-0.5"><input type="checkbox" ${p.fullWidth ? 'checked' : ''} onchange="catalogPages[activePageIndex].products[${index}].fullWidth=this.checked; renderPreview();"> Ancho Total</label>
@@ -3073,7 +3102,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
                     paintEditorHTML = `
                         <div class="space-y-2 pt-1">
-                            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">🪣 Presentaciones (con precio general)</div>
+                            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide inline-flex items-center gap-1">${ico('bucket')}Presentaciones (con precio general)</div>
                             <div class="text-[9px] text-slate-400 flex gap-2 px-1 font-semibold">
                                 <span style="width:22%">Pres.</span><span style="width:28%">Pack</span><span style="width:33%">Precio</span>
                             </div>
@@ -3081,7 +3110,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             <button class="w-full py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[11px] font-semibold" onclick="if(!catalogPages[activePageIndex].products[${index}].paintSizes) catalogPages[activePageIndex].products[${index}].paintSizes=[]; catalogPages[activePageIndex].products[${index}].paintSizes.push({pres:'1 L',pack:'',price:'$ 0,00'}); renderEditors(); renderPreview();">+ Presentación</button>
                             <div class="border-t border-slate-200 pt-2 mt-1">
                                 <div class="flex items-center justify-between mb-1">
-                                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">🎨 Colores (sin precio propio)</span>
+                                    <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide inline-flex items-center gap-1">${ico('swatch')}Colores (sin precio propio)</span>
                                     <div class="flex items-center gap-1">
                                         <span class="text-[9px] text-slate-400">Columnas:</span>
                                         <input type="range" min="2" max="8" value="${esc(p.paintCols || 5)}" style="width:60px;" oninput="catalogPages[activePageIndex].products[${index}].paintCols=parseInt(this.value); this.nextElementSibling.textContent=this.value+' col'; renderPreview();">
@@ -3129,7 +3158,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
                     pgEditorHTML = `
                         <div class="space-y-1 pt-1">
-                            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-2">🎨 Grupos de Color</div>
+                            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-2 flex items-center gap-1">${ico('swatch')}Grupos de color</div>
                             ${groupsHTML}
                             <button class="w-full py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded text-[11px] font-semibold" onclick="if(!catalogPages[activePageIndex].products[${index}].pgGroups) catalogPages[activePageIndex].products[${index}].pgGroups=[]; catalogPages[activePageIndex].products[${index}].pgGroups.push({name:'GRUPO '+(catalogPages[activePageIndex].products[${index}].pgGroups.length+1),price:'$ 0,00',colors:[]}); renderEditors(); renderPreview();">+ Grupo</button>
                         </div>
@@ -3255,7 +3284,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     swatchEditorHTML = `
                         <div class="space-y-2 pt-1">
                             <div class="flex items-center justify-between">
-                                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">🎨 Columnas en grilla:</span>
+                                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide inline-flex items-center gap-1">${ico('swatch')}Columnas en grilla:</span>
                                 <div class="flex items-center gap-1">
                                     <input type="range" min="2" max="6" value="${esc(csCols)}" style="width:70px;" oninput="catalogPages[activePageIndex].products[${index}].csCols=parseInt(this.value); this.nextElementSibling.textContent=this.value+' col'; renderPreview();">
                                     <span class="text-[10px] font-bold text-navy">${csCols} col</span>
@@ -3280,11 +3309,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                                     <select class="w-full bg-white border border-slate-200 rounded px-1 py-0.5 text-xs" onchange="catalogPages[activePageIndex].products[${index}].productType=this.value; renderEditors(); renderPreview();">
                                         <option value="normal" ${p.productType==='normal'?'selected':''}>Normal (Tabla)</option>
                                         <option value="boltmatrix" ${p.productType==='boltmatrix'?'selected':''}>Bulonería (Matriz)</option>
-                                        <option value="colorswatches" ${p.productType==='colorswatches'?'selected':''}>🎨 Color Swatches (precio x color)</option>
-                                        <option value="paint" ${p.productType==='paint'?'selected':''}>🖌️ Pintura (muestrario s/precio)</option>
-                                        <option value="colorgroups" ${p.productType==='colorgroups'?'selected':''}>🎨 Color Grupos (precio x grupo)</option>
-                                        <option value="paintgroups" ${p.productType==='paintgroups'?'selected':''}>🎨 Pintura Grupos (precio x grupo)</option>
-                                        <option value="spacer" ${p.productType==='spacer'?'selected':''}>⬜ Espacio en blanco / imagen</option>
+                                        <option value="colorswatches" ${p.productType==='colorswatches'?'selected':''}>Colores con precio por color</option>
+                                        <option value="paint" ${p.productType==='paint'?'selected':''}>Pintura (muestrario sin precio)</option>
+                                        <option value="colorgroups" ${p.productType==='colorgroups'?'selected':''}>Colores en grupos (precio por grupo)</option>
+                                        <option value="paintgroups" ${p.productType==='paintgroups'?'selected':''}>Pintura en grupos (precio por grupo)</option>
+                                        <option value="spacer" ${p.productType==='spacer'?'selected':''}>Espacio en blanco / imagen</option>
                                     </select>
                                 </div>
                                 <label class="text-[10px] flex items-center gap-1 self-end pb-0.5"><input type="checkbox" ${p.fullWidth ? 'checked' : ''} onchange="catalogPages[activePageIndex].products[${index}].fullWidth=this.checked; renderPreview();"> Ancho Total</label>
@@ -3371,7 +3400,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     pageEl.classList.add('cover-page');
                     place(pageEl, pg.coverImage
                         ? `<div class="cover-image-wrapper"><img src="${pg.coverImage}"></div>`
-                        : `<div class="cover-drop-zone" onclick="triggerCoverUpload(${pgIdx})"><span class="text-3xl">🖼️</span><span class="font-bold text-sm uppercase">Cargar Carátula A4</span></div>`, pgIdx, false);
+                        : `<div class="cover-drop-zone" onclick="triggerCoverUpload(${pgIdx})"><span class="cdz-ico">${ico('image')}</span><span class="font-bold text-sm uppercase">Cargar Carátula A4</span></div>`, pgIdx, false);
                     return;
                 }
 
@@ -3381,7 +3410,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     place(pageEl, imageMode
                         ? (pg.coverImage
                             ? `<div class="cover-image-wrapper"><img src="${pg.coverImage}"></div>`
-                            : `<div class="cover-drop-zone" onclick="triggerCoverUpload(${pgIdx})"><span class="text-3xl">🔚</span><span class="font-bold text-sm uppercase">Cargar contratapa A4</span></div>`)
+                            : `<div class="cover-drop-zone" onclick="triggerCoverUpload(${pgIdx})"><span class="cdz-ico">${ico('book')}</span><span class="font-bold text-sm uppercase">Cargar contratapa A4</span></div>`)
                         : backPageHTML(pg), pgIdx, false);
                     return;
                 }
@@ -3907,7 +3936,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         <td>${x.pages} hoja${x.pages !== 1 ? 's' : ''} · ${x.products} prod. · ${_mb(x.bytes)}</td>
                         <td style="white-space:nowrap;text-align:right">
                             <button class="btn-ghost" style="padding:3px 8px" onclick="restoreSnapshot('${x.id}')">Restaurar</button>
-                            <button class="btn-ghost" style="padding:3px 8px" onclick="downloadSnapshot('${x.id}')" title="Descargar esta copia como archivo">⬇</button>
+                            <button class="btn-ghost" style="padding:3px 8px" onclick="downloadSnapshot('${x.id}')" title="Descargar esta copia como archivo"><span class="inl-ico">${ico('download')}</span></button>
                         </td>
                     </tr>`).join('') + '</tbody>'
                 : '<tbody><tr><td class="text-slate-400">Todavía no hay copias automáticas. Se hace la primera cuando empezás a editar.</td></tr></tbody>';
@@ -3915,8 +3944,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (navigator.storage && navigator.storage.persisted) {
                 const ok = await navigator.storage.persisted();
                 ps.innerHTML = ok
-                    ? '🔒 El navegador tiene marcado este sitio para no borrar sus datos solo.'
-                    : '⚠️ El navegador podría borrar estos datos si se queda sin espacio. <button class="btn-ghost" style="padding:2px 8px" onclick="askPersist()">Pedir que no los borre</button>';
+                    ? '<span class="inl-ico">' + ico('lock') + '</span>El navegador tiene marcado este sitio para no borrar sus datos solo.'
+                    : '<span class="inl-ico">' + ico('alert') + '</span>El navegador podría borrar estos datos si se queda sin espacio. <button class="btn-ghost" style="padding:2px 8px" onclick="askPersist()">Pedir que no los borre</button>';
             } else ps.textContent = '';
             refreshBackupWarn();
         }
@@ -4187,7 +4216,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const moving = pg.products.slice(firstBad);
             if (!moving.length) return;
             _ovfPgIdx = pgIdx; _ovfFirstBad = firstBad;
-            const names = moving.map(p => p.productType === 'spacer' ? '⬜ Espacio en blanco' : (p.title && p.title.trim() ? p.title : 'Producto sin nombre'));
+            const names = moving.map(p => p.productType === 'spacer' ? 'Espacio en blanco' : (p.title && p.title.trim() ? p.title : 'Producto sin nombre'));
             document.getElementById('ovf-list').innerHTML = '<ul style="padding-left:16px;list-style:disc;">' + names.map(n => `<li>${esc(n)}</li>`).join('') + '</ul>';
             document.getElementById('ovf-sub').textContent = `${moving.length} producto${moving.length !== 1 ? 's' : ''} no entra${moving.length !== 1 ? 'n' : ''} en esta hoja`;
             document.getElementById('overflow-modal').classList.remove('hidden');
@@ -4916,7 +4945,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             renderAll();
             scheduleSave();
             var n = groups.length;
-            showToast('✅ ' + n + ' producto' + (n === 1 ? '' : 's') + ' importado' + (n === 1 ? '' : 's') + '.', '#10b981', {
+            showToast(n + ' producto' + (n === 1 ? '' : 's') + ' importado' + (n === 1 ? '' : 's') + '.', '#10b981', {
                 label: 'Deshacer', fn: function () { applyState(JSON.parse(prev)); }
             });
         }
@@ -5215,7 +5244,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 'Coinciden con <b>' + matched + '</b> ítem' + (matched !== 1 ? 's' : '') + ' del catálogo.';
             var nf = document.getElementById('pu-notfound');
             nf.innerHTML = notFound.length
-                ? '⚠️ ' + notFound.length + ' código' + (notFound.length !== 1 ? 's' : '') + ' no se encontraron en el catálogo: ' + esc(notFound.slice(0, 12).join(', ')) + (notFound.length > 12 ? '…' : '')
+                ? ico('alert') + ' ' + notFound.length + ' código' + (notFound.length !== 1 ? 's' : '') + ' no se encontraron en el catálogo: ' + esc(notFound.slice(0, 12).join(', ')) + (notFound.length > 12 ? '…' : '')
                 : '';
 
             document.getElementById('pu-step1').classList.add('hidden');
@@ -5246,7 +5275,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             closePriceUpdate();
             renderAll();
             scheduleSave();
-            showToast('✅ ' + n + ' precio' + (n === 1 ? '' : 's') + ' actualizado' + (n === 1 ? '' : 's') + '.', '#10b981', {
+            showToast(n + ' precio' + (n === 1 ? '' : 's') + ' actualizado' + (n === 1 ? '' : 's') + '.', '#10b981', {
                 label: 'Deshacer', fn: function () { applyState(JSON.parse(prev)); }
             });
         }
@@ -5389,7 +5418,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             renderAll();
             scheduleSave();
             var n = plan.changes.length;
-            showToast('✅ ' + n + ' precio' + (n === 1 ? '' : 's') + ' ' + (o.pct > 0 ? 'aumentado' : 'rebajado') + (n === 1 ? '' : 's') + ' ' + Math.abs(o.pct).toLocaleString('es-AR') + ' %.', '#10b981', {
+            showToast(n + ' precio' + (n === 1 ? '' : 's') + ' ' + (o.pct > 0 ? 'aumentado' : 'rebajado') + (n === 1 ? '' : 's') + ' ' + Math.abs(o.pct).toLocaleString('es-AR') + ' %.', '#10b981', {
                 label: 'Deshacer', fn: function () { applyState(JSON.parse(prev)); }
             });
         }
@@ -5642,7 +5671,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             renderAll();
             scheduleSave();
             var n = sel.length;
-            showToast('✅ ' + n + ' cambio' + (n === 1 ? '' : 's') + ' aplicado' + (n === 1 ? '' : 's') + '.', '#10b981', {
+            showToast(n + ' cambio' + (n === 1 ? '' : 's') + ' aplicado' + (n === 1 ? '' : 's') + '.', '#10b981', {
                 label: 'Deshacer', fn: function () { applyState(JSON.parse(prev)); }
             });
         }
