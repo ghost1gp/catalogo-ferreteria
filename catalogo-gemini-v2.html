@@ -554,6 +554,16 @@
         .add-tile-ico { width: 38px; height: 38px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #fff; border: 1px solid #E2E8F0; font-size: 18px; }
         .add-tile b { display: block; font-size: 0.75rem; color: #1E293B; }
         .add-tile small { display: block; font-size: 0.62rem; color: #94A3B8; line-height: 1.25; }
+        .pg-dragging { opacity: 0.4; }
+        .pg-drop-before { box-shadow: -4px 0 0 -1px var(--navy-accent); border-radius: 4px; }
+        .pg-drop-after { box-shadow: 4px 0 0 -1px var(--navy-accent); border-radius: 4px; }
+        .pthumb.pg-drop-before .pthumb-frame { box-shadow: -6px 0 0 -2px #A5B4FC; }
+        .pthumb.pg-drop-after .pthumb-frame { box-shadow: 6px 0 0 -2px #A5B4FC; }
+        .pg-move { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 10.5px; color: #64748B; font-weight: 600; }
+        .pg-move button { width: 26px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #E2E8F0; border-radius: 7px; color: #475569; background: #fff; }
+        .pg-move button:hover:not(:disabled) { border-color: var(--navy-accent); color: var(--navy-accent); }
+        .pg-move button:disabled { opacity: 0.35; }
+        .pg-move .i { width: 14px; height: 14px; }
         .thumb-note { position: absolute; right: 2px; bottom: 2px; width: 14px; height: 14px; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: #FEF3C7; color: #B45309; }
         .thumb-note .i { width: 10px; height: 10px; }
         .blank-hint { position: absolute; inset: 14mm; border: 2px dashed #E2E8F0; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #94A3B8; font: 500 12px 'Inter', sans-serif; text-align: center; }
@@ -687,6 +697,21 @@
         }
         .no-print button:focus-visible { outline: 2px solid rgba(0,51,102,0.5); outline-offset: 1px; }
         .no-print button:disabled { opacity: 0.35; cursor: default; }
+        .hist-btns { display: flex; gap: 2px; margin-left: 4px; }
+        .hist-btn { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; color: #334155; }
+        .hist-btn:hover:not(:disabled) { background: #F1F5F9; color: #0F172A; }
+        .hist-btn:disabled { color: #CBD5E1; cursor: default; }
+        .hist-btn .i { width: 18px; height: 18px; }
+        .rv-chips { display: flex; gap: 8px; margin-bottom: 14px; }
+        .rv-chip { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+        .rv-chip.error { background: #FEF2F2; color: #B91C1C; } .rv-chip.warn { background: #FFFBEB; color: #B45309; } .rv-chip.info { background: #EFF6FF; color: #1D4ED8; }
+        .rv-list { display: flex; flex-direction: column; gap: 6px; }
+        .rv-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #E2E8F0; border-radius: 10px; }
+        .rv-item.error .rv-ico { color: #DC2626; } .rv-item.warn .rv-ico { color: #D97706; } .rv-item.info .rv-ico { color: #2563EB; }
+        .rv-ico { display: flex; } .rv-ico .i { width: 18px; height: 18px; }
+        .rv-txt { flex: 1; min-width: 0; } .rv-txt b { display: block; font-size: 12.5px; color: #1E293B; font-weight: 600; } .rv-txt small { font-size: 11px; color: #94A3B8; }
+        .rv-go { padding: 4px 12px !important; }
+        .rv-ok { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 28px; color: #059669; } .rv-ok .i { width: 34px; height: 34px; } .rv-ok span { color: #64748B; font-size: 12px; }
         #save-status { font-size: 11px; font-weight: 600; color: #94a3b8; min-width: 88px; text-align: right; }
         #save-status.ok { color: #059669; }
         #save-status.warn { color: #d97706; }
@@ -1182,6 +1207,10 @@
                     <span class="font-extrabold text-slate-900 text-sm tracking-tight">CATÁLOGO</span>
                     <span class="text-[10px] text-slate-400 font-medium whitespace-nowrap hidden xl:inline">Ferretería Avenida</span>
                 </div>
+                <div class="hist-btns">
+                    <button type="button" id="undo-btn" class="hist-btn" onclick="histUndo()" title="Deshacer (Ctrl+Z)" disabled><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+                    <button type="button" id="redo-btn" class="hist-btn" onclick="histRedo()" title="Rehacer (Ctrl+Y)" disabled><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+                </div>
                 <span id="save-status" title="Tu trabajo se guarda solo en este navegador"></span>
             </div>
 
@@ -1218,7 +1247,8 @@
                 <button id="price-toggle-btn" onclick="setHidePrices(!hidePrices)" title="Mostrar u ocultar los precios en todas las hojas. Sirve para imprimir un catálogo sin precios para clientes finales." class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 whitespace-nowrap">
                     <span id="price-toggle-icon" class="btn-ico inline-flex"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M16.5 7.5C16.5 5.8 14.5 5 12 5s-4.5 1-4.5 3c0 4.5 9 2.5 9 7 0 2-2 3-4.5 3s-4.5-1-4.5-3"/></svg></span> <span id="price-toggle-label">Con precios</span>
                 </button>
-                <button onclick="window.print()" title="Imprimir o guardar como PDF (Ctrl+P)" class="px-4 py-2 rounded-lg text-xs font-bold bg-navy text-white hover:bg-slate-800 shadow-sm transition flex items-center gap-1.5 whitespace-nowrap">
+                <button type="button" onclick="openReview()" title="Buscar problemas antes de imprimir" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5 whitespace-nowrap"><span class="btn-ico inline-flex"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/></svg></span>Revisar</button>
+                <button id="export-pdf-btn" onclick="exportPDF()" title="Imprimir o guardar como PDF (Ctrl+P)" class="px-4 py-2 rounded-lg text-xs font-bold bg-navy text-white hover:bg-slate-800 shadow-sm transition flex items-center gap-1.5 whitespace-nowrap">
                     <span class="btn-ico inline-flex"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg></span> <span>Exportar PDF</span>
                 </button>
             </div>
@@ -2299,6 +2329,53 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             selectPage(i);
         }
 
+        /* Mover una hoja. La carátula queda siempre primera y la contratapa última. */
+        function movePage(from, to) {
+            if (from === to || from < 0 || from >= catalogPages.length) return;
+            to = Math.max(0, Math.min(catalogPages.length - 1, to));
+            const pg = catalogPages.splice(from, 1)[0];
+            catalogPages.splice(to, 0, pg);
+            const covers = catalogPages.filter(p => p.pageType === 'cover'), backs = catalogPages.filter(p => p.pageType === 'back');
+            const rest = catalogPages.filter(p => p.pageType !== 'cover' && p.pageType !== 'back');
+            catalogPages.splice(0, catalogPages.length, ...covers, ...rest, ...backs);
+            const at = catalogPages.indexOf(pg);
+            if (at !== to) showToast(pg.pageType === 'cover' ? 'La carátula va siempre primera.' : pg.pageType === 'back' ? 'La contratapa va siempre al final.' : 'La carátula va primera y la contratapa al final.', '#d97706');
+            activePageIndex = at;
+            _ioMuteUntil = performance.now() + 900;
+            renderAll();
+            scrollToPage(at, 'auto');
+        }
+        // Arrastrar miniaturas (panel de hojas, tira y cuadrícula) para reordenar
+        var _pgDrag = -1;
+        function pageDragStart(e, idx) { _pgDrag = idx; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', 'hoja:' + idx); } catch (x) {} e.currentTarget.classList.add('pg-dragging'); }
+        function _pgDropAfter(e) { const r = e.currentTarget.getBoundingClientRect(); return e.clientX > r.left + r.width / 2; }
+        function pageDragOver(e) {
+            if (_pgDrag < 0) return;
+            e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+            const after = _pgDropAfter(e);
+            e.currentTarget.classList.toggle('pg-drop-before', !after);
+            e.currentTarget.classList.toggle('pg-drop-after', after);
+        }
+        function pageDragLeave(e) { e.currentTarget.classList.remove('pg-drop-before', 'pg-drop-after'); }
+        function pageDrop(e, idx) {
+            if (_pgDrag < 0) return;
+            e.preventDefault();
+            let to = idx + (_pgDropAfter(e) ? 1 : 0);
+            if (_pgDrag < to) to--;
+            const from = _pgDrag; _pgDrag = -1;
+            document.querySelectorAll('.pg-drop-before, .pg-drop-after, .pg-dragging').forEach(x => x.classList.remove('pg-drop-before', 'pg-drop-after', 'pg-dragging'));
+            if (from !== to) movePage(from, to);
+        }
+        function pageDragEnd() { _pgDrag = -1; document.querySelectorAll('.pg-drop-before, .pg-drop-after, .pg-dragging').forEach(x => x.classList.remove('pg-drop-before', 'pg-drop-after', 'pg-dragging')); }
+        function wirePageDrag(el, idx) {
+            el.draggable = true;
+            el.addEventListener('dragstart', e => pageDragStart(e, idx));
+            el.addEventListener('dragover', pageDragOver);
+            el.addEventListener('dragleave', pageDragLeave);
+            el.addEventListener('drop', e => pageDrop(e, idx));
+            el.addEventListener('dragend', pageDragEnd);
+        }
+
         function removePage(pIndex) {
             if (catalogPages.length <= 1) {
                 showToast('El catálogo necesita al menos una hoja.', '#d97706');
@@ -2521,10 +2598,123 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             note: '<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8.5 9h7M8.5 12.5h4"/>',
             bucket: '<path d="M5 8h14l-1.5 11a2 2 0 0 1-2 1.7h-7a2 2 0 0 1-2-1.7z"/><path d="M5 8a7 3 0 0 1 14 0"/>',
             swatch: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
-            square: '<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2.5"/>'
+            square: '<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2.5"/>',
+            undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+            redo: '<path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>',
+            clipboardCheck: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/>',
+            arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+            arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+            grip: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>'
         };
         function ico(n, cls) {
             return `<svg class="${cls || 'i'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+        }
+
+        /* ── Ventanas emergentes creadas desde JS ── */
+        function makeModal(id, icon, title, sub, maxW) {
+            let m = document.getElementById(id);
+            if (m) return m;
+            m = document.createElement('div');
+            m.id = id; m.className = 'no-print modal-backdrop js-modal hidden';
+            m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+            m.innerHTML = `<div class="modal-card" style="max-width:${maxW || 720}px;">
+                <header><div><span class="mh-ico">${ico(icon)}</span><div><h2>${title}</h2><p class="mm-sub">${sub || ''}</p></div></div>
+                <button class="modal-close" title="Cerrar (Esc)">&times;</button></header>
+                <div class="modal-body"></div><footer></footer></div>`;
+            m.querySelector('.modal-close').onclick = () => closeModal(id);
+            m.addEventListener('mousedown', e => { if (e.target === m) closeModal(id); });
+            document.body.appendChild(m);
+            return m;
+        }
+        function openModal(id) { const m = document.getElementById(id); if (m) m.classList.remove('hidden'); }
+        function closeModal(id) { const m = document.getElementById(id); if (m) m.classList.add('hidden'); }
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            document.querySelectorAll('.modal-backdrop.js-modal:not(.hidden)').forEach(m => m.classList.add('hidden'));
+        });
+
+        /* ── Revisión antes de imprimir ── */
+        function collectIssues() {
+            checkPageOverflow(); checkPageGaps();
+            const els = document.querySelectorAll('#preview-area > .a4-page');
+            const issues = [], codes = new Map();
+            const add = (sev, pg, prod, text) => issues.push({ sev, pg, prod, text });
+            catalogPages.forEach((pg, i) => {
+                const el = els[i];
+                if (el && el.classList.contains('is-overflowing')) add('error', i, -1, 'El contenido no entra en la hoja: lo que sobra no se imprime');
+                if (el && el.classList.contains('has-gap')) add('info', i, -1, 'Queda espacio libre abajo (se puede ajustar el alto)');
+                if (pg.pageType === 'cover' && !pg.coverImage) add('warn', i, -1, 'Carátula sin imagen');
+                if (pg.pageType === 'back' && pg.back && pg.back.showQR && !String(pg.back.qrUrl || '').trim()) add('warn', i, -1, 'Contratapa: el código QR no tiene dirección');
+                if (pg.pageType !== 'content') return;
+                if (!String(pg.title || '').trim()) add('warn', i, -1, 'Hoja sin título');
+                if (!pg.products.length) add('warn', i, -1, 'Hoja sin productos');
+                pg.products.forEach((p, j) => {
+                    if (p.productType === 'spacer') return;
+                    const name = String(p.title || '').trim();
+                    if (!name) add('warn', i, j, 'Producto sin nombre');
+                    if (!p.image) add('warn', i, j, `${name || 'Producto'}: sin foto`);
+                    if (p.brand && !findBrand(p.brand)) add('info', i, j, `${name || 'Producto'}: la marca "${p.brand}" no está en Marcas`);
+                    let bad = 0;
+                    pricedEntriesOf(p).forEach(e => {
+                        const raw = String(e.price == null ? '' : e.price).trim();
+                        const n = parsePrice(raw);
+                        if (!raw || n === 0) bad++;
+                        const c = String(e.code || '').trim();
+                        if (c && c !== '-') { if (!codes.has(c)) codes.set(c, []); codes.get(c).push({ i, j, name }); }
+                    });
+                    if (bad) add('error', i, j, `${name || 'Producto'}: ${bad} precio${bad === 1 ? '' : 's'} vacío${bad === 1 ? '' : 's'} o en $ 0`);
+                });
+            });
+            codes.forEach((list, c) => {
+                if (list.length < 2) return;
+                const where = [...new Set(list.map(x => 'hoja ' + (x.i + 1)))].join(', ');
+                add('error', list[0].i, list[0].j, `Código ${c} repetido ${list.length} veces (${where})`);
+            });
+            const order = { error: 0, warn: 1, info: 2 };
+            return issues.sort((a, b) => order[a.sev] - order[b.sev] || a.pg - b.pg || a.prod - b.prod);
+        }
+        var _reviewThenPrint = null;
+        function openReview(thenPrint) {
+            _reviewThenPrint = thenPrint || null;
+            const m = makeModal('review-modal', 'clipboardCheck', 'Revisión antes de imprimir', 'Lo que conviene corregir antes de exportar el PDF', 720);
+            renderReview();
+            openModal('review-modal');
+        }
+        function renderReview() {
+            const m = document.getElementById('review-modal');
+            const list = collectIssues();
+            const cnt = s => list.filter(x => x.sev === s).length;
+            const lbl = { error: 'Error', warn: 'Aviso', info: 'Sugerencia' };
+            const pgName = i => { const pg = catalogPages[i]; return `Hoja ${i + 1}` + (pg ? ' · ' + thumbLabel(pg, i).label : ''); };
+            m.querySelector('.modal-body').innerHTML = `
+                <div class="rv-chips">
+                    <span class="rv-chip error">${cnt('error')} error${cnt('error') === 1 ? '' : 'es'}</span>
+                    <span class="rv-chip warn">${cnt('warn')} aviso${cnt('warn') === 1 ? '' : 's'}</span>
+                    <span class="rv-chip info">${cnt('info')} sugerencia${cnt('info') === 1 ? '' : 's'}</span>
+                </div>
+                ${list.length ? `<div class="rv-list">${list.map((x, k) => `
+                    <div class="rv-item ${x.sev}">
+                        <span class="rv-ico">${ico(x.sev === 'error' ? 'alert' : x.sev === 'warn' ? 'alert' : 'info')}</span>
+                        <div class="rv-txt"><b>${esc(x.text)}</b><small>${esc(pgName(x.pg))} · ${lbl[x.sev]}</small></div>
+                        <button class="btn-ghost rv-go" onclick="reviewGo(${x.pg}, ${x.prod})">Ir</button>
+                    </div>`).join('')}</div>`
+                : `<div class="rv-ok">${ico('check')}<b>Todo en orden</b><span>No encontré nada para corregir.</span></div>`}`;
+            m.querySelector('footer').innerHTML = `
+                <button class="btn-ghost mr-auto" onclick="renderReview()">Volver a revisar</button>
+                <button class="btn-ghost" onclick="closeModal('review-modal')">Cerrar</button>
+                ${_reviewThenPrint ? `<button class="btn-primary" onclick="closeModal('review-modal'); const f = _reviewThenPrint; _reviewThenPrint = null; f();">${cnt('error') ? 'Exportar igual' : 'Exportar PDF'}</button>` : ''}`;
+        }
+        function reviewGo(pg, prod) {
+            closeModal('review-modal');
+            goToPage(pg);
+            if (prod > -1) setTimeout(() => focusProductFromPreview(prod, pg), 60);
+        }
+        // Exportar PDF: si hay errores, primero se muestran
+        function exportPDF(doPrint) {
+            const go = doPrint || (() => window.print());
+            const errs = collectIssues().filter(x => x.sev === 'error').length;
+            if (errs) { openReview(go); return; }
+            go();
         }
 
         /* ── Preferencias de pantalla (no van en el proyecto) ── */
@@ -2704,6 +2894,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 if (b.closest('#grid-view')) toggleGridView(false);
                 goToPage(idx);
             };
+            wirePageDrag(b, idx);
             return b;
         }
         function renderPageStrip() {
@@ -2857,6 +3048,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 const thumb = document.createElement('div');
                 thumb.className = `carousel-page-thumb ${idx === activePageIndex ? 'active' : ''}`;
                 thumb.onclick = () => goToPage(idx);
+                wirePageDrag(thumb, idx);
 
                 const isLandscape = pg.orientation === 'landscape';
                 const isCover = pg.pageType === 'cover';
@@ -2902,6 +3094,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
 
         function renderActivePageConfig() {
+            _renderActivePageConfig();
+            const i = activePageIndex, pg = catalogPages[i], n = catalogPages.length;
+            if (!pg || pg.pageType === 'cover' || pg.pageType === 'back') return;
+            const minI = catalogPages.findIndex(p => p.pageType !== 'cover');
+            let maxI = n - 1; while (maxI > 0 && catalogPages[maxI].pageType === 'back') maxI--;
+            document.getElementById('active-page-config-box').insertAdjacentHTML('afterbegin', `<div class="pg-move" title="También podés arrastrar las miniaturas">
+                <span>Posición ${i + 1} de ${n}</span>
+                <button type="button" onclick="movePage(${i}, ${i - 1})" title="Mover antes" ${i <= minI ? 'disabled' : ''}>${ico('arrowLeft')}</button>
+                <button type="button" onclick="movePage(${i}, ${i + 1})" title="Mover después" ${i >= maxI ? 'disabled' : ''}>${ico('arrowRight')}</button>
+            </div>`);
+        }
+        function _renderActivePageConfig() {
             const container = document.getElementById('active-page-config-box');
             const pg = catalogPages[activePageIndex];
 
@@ -3808,6 +4012,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (!restored) { updateGlobalConfig(); renderAll(); }
             setSaveStatus(restored ? 'Proyecto recuperado' : '', 'ok');
             setTimeout(checkBackupReminder, 2500);
+            histReset();
             if (document.fonts && document.fonts.ready) document.fonts.ready.then(checkPageOverflow);
         };
 
@@ -3864,8 +4069,94 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             el.textContent = txt; el.className = cls || '';
         }
 
+        /* ── Historial para deshacer/rehacer ──
+           Cada estado se guarda como texto JSON. Las fotos (textos "data:" largos) se
+           guardan una sola vez en un depósito compartido y en el historial solo queda
+           una referencia: así 60 pasos no multiplican el peso de las fotos. */
+        var HIST_MAX = 60;
+        var _hist = { stack: [], idx: -1, pool: new Map(), rev: new Map(), timer: null, muted: false };
+        function _histSerialize() {
+            const st = Object.assign({}, collectState());
+            delete st.previewZoom;
+            return JSON.stringify(st, (k, v) => {
+                if (typeof v === 'string' && v.length > 1500 && v.charCodeAt(0) === 100 && v.startsWith('data:')) {
+                    let id = _hist.rev.get(v);
+                    if (!id) { id = 'i' + _hist.pool.size; _hist.pool.set(id, v); _hist.rev.set(v, id); }
+                    return '\u0001img:' + id;
+                }
+                return v;
+            });
+        }
+        function _histParse(str) {
+            return JSON.parse(str, (k, v) => (typeof v === 'string' && v.startsWith('\u0001img:')) ? _hist.pool.get(v.slice(5)) : v);
+        }
+        function histCapture() {
+            clearTimeout(_hist.timer); _hist.timer = null;
+            if (_hist.muted || !_saveReady) return;
+            const cur = _histSerialize();
+            if (cur === _hist.stack[_hist.idx]) return;
+            _hist.stack.length = _hist.idx + 1;
+            _hist.stack.push(cur);
+            if (_hist.stack.length > HIST_MAX) _hist.stack.shift();
+            _hist.idx = _hist.stack.length - 1;
+            histButtons();
+        }
+        function histMark() {
+            if (_hist.muted) return;
+            clearTimeout(_hist.timer);
+            // Mientras se escribe se agrupa todo en un solo paso
+            _hist.timer = setTimeout(function tick() {
+                if (performance.now() - _lastTyping < 700) { _hist.timer = setTimeout(tick, 400); return; }
+                histCapture();
+            }, 450);
+        }
+        function histReset() {
+            _hist.stack = []; _hist.idx = -1; _hist.pool.clear(); _hist.rev.clear();
+            histCapture();
+        }
+        function histButtons() {
+            const u = document.getElementById('undo-btn'), r = document.getElementById('redo-btn');
+            if (u) u.disabled = _hist.idx <= 0;
+            if (r) r.disabled = _hist.idx >= _hist.stack.length - 1;
+        }
+        function _histRestore(str) {
+            const keep = activePageIndex, zoom = previewZoom;
+            _hist.muted = true;
+            try {
+                const st = _histParse(str);
+                st.previewZoom = zoom;
+                applyState(st);
+                activePageIndex = Math.max(0, Math.min(keep, catalogPages.length - 1));
+                highlightCarousel(activePageIndex);
+                refreshSidePanels(true);
+            } finally { _hist.muted = false; }
+            histButtons();
+            scheduleSave();
+        }
+        function histUndo() {
+            if (_hist.timer) histCapture();          // lo último que se hizo cuenta como un paso
+            if (_hist.idx <= 0) return;
+            _hist.idx--; _histRestore(_hist.stack[_hist.idx]);
+            showToast('Deshecho.', '#334155');
+        }
+        function histRedo() {
+            if (_hist.idx >= _hist.stack.length - 1) return;
+            _hist.idx++; _histRestore(_hist.stack[_hist.idx]);
+            showToast('Rehecho.', '#334155');
+        }
+        document.addEventListener('keydown', e => {
+            if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+            const k = e.key.toLowerCase();
+            if (k !== 'z' && k !== 'y') return;
+            // En un campo de texto, Ctrl+Z deshace lo escrito en ese campo (lo del navegador)
+            if (e.target.closest && e.target.closest('input[type="text"], input:not([type]), textarea, [contenteditable="true"]')) return;
+            e.preventDefault();
+            if (k === 'y' || (k === 'z' && e.shiftKey)) histRedo(); else histUndo();
+        });
+
         function scheduleSave() {
             if (!_saveReady) return;
+            histMark();
             clearTimeout(_saveTimer);
             setSaveStatus('Guardando…');
             _saveTimer = setTimeout(async function tick() {
@@ -5368,6 +5659,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
 
         /* Recorre TODO campo de precio del catálogo (con o sin código): cb(entry, info) */
+        // Entradas con precio de un producto (filas, celdas, colores, presentaciones, grupos)
+        function pricedEntriesOf(p) {
+            if (!p || p.productType === 'spacer') return [];
+            if (p.productType === 'boltmatrix') { const out = []; (p.matrixRows || []).forEach(r => (r.cells || []).forEach(c => out.push(c))); return out; }
+            if (p.productType === 'colorswatches') return p.csColors || [];
+            if (p.productType === 'paint') return p.paintSizes || [];
+            if (p.productType === 'paintgroups') return p.pgGroups || [];
+            if (p.productType === 'colorgroups') return p.colorGroups || [];
+            return p.items || [];
+        }
+
         function forEachPricedEntry(cb) {
             catalogPages.forEach(function (pg, pgIdx) {
                 if (pg.pageType !== 'content' || !pg.products) return;

@@ -702,10 +702,10 @@ test('barra superior: menús agrupados que se abren, se cierran y se manejan con
   await withApp(async ({ page }) => {
     const r = await page.evaluate(() => ({
       menus: [...document.querySelectorAll('.tb-trigger')].map(b => b.textContent.replace(/[▾\s]+/g, ' ').trim()),
-      visibleButtons: [...document.querySelectorAll('header button')].filter(b => b.offsetParent !== null).length,
+      visibleButtons: [...document.querySelectorAll('header button:not(.hist-btn)')].filter(b => b.offsetParent !== null).length,
     }));
     assert.deepStrictEqual(r.menus, ['Archivo', 'Productos', 'Precios'], 'agregar hojas vive en la barra lateral');
-    assert.ok(r.visibleButtons <= 6, 'a la vista quedan pocos botones: ' + r.visibleButtons);
+    assert.ok(r.visibleButtons <= 7, 'a la vista quedan pocos botones: ' + r.visibleButtons);
     assert.strictEqual(await page.locator('#bento-root > header').evaluate(h => /[\u{1F300}-\u{1FAFF}]/u.test(h.textContent)), false, 'sin emojis en la barra');
     assert.ok(!(await page.isVisible('.tb-menu button[onclick="openPctUpdate()"]')), 'las opciones están escondidas hasta abrir el menú');
 
@@ -1072,5 +1072,82 @@ test('hoja en blanco: sin encabezado ni número, no corre la numeración y se co
     // Se guarda y se vuelve a abrir como hoja en blanco
     await page.evaluate(() => { addBlankPage(); applyState(JSON.parse(JSON.stringify(collectState()))); });
     assert.ok(await page.evaluate(() => catalogPages.some(p => p.pageType === 'blank')));
+  });
+});
+
+
+test('deshacer y rehacer: Ctrl+Z / Ctrl+Y y botones, agrupando lo escrito', async () => {
+  await withApp(async ({ page }) => {
+    await setPages(page, [contentPage([normalProduct(1), normalProduct(2)])]);
+    await page.evaluate(() => histReset());
+    const n0 = await page.evaluate(() => catalogPages.length);
+    assert.strictEqual(await page.$eval('#undo-btn', b => b.disabled), true);
+    await page.evaluate(() => { addNewPage(); histCapture(); });
+    assert.strictEqual(await page.evaluate(() => catalogPages.length), n0 + 1);
+    await page.evaluate(() => { catalogPages[0].title = 'UNO'; scheduleSave(); catalogPages[0].title = 'UNO DOS'; scheduleSave(); histCapture(); });
+    await page.click('body');
+    await page.keyboard.press('Control+z');
+    assert.strictEqual(await page.evaluate(() => catalogPages[0].title), 'HOJA DE PRUEBA', 'lo escrito seguido se deshace en un solo paso');
+    await page.keyboard.press('Control+z');
+    assert.strictEqual(await page.evaluate(() => catalogPages.length), n0, 'deshace la hoja agregada');
+    await page.click('#redo-btn');
+    await page.keyboard.press('Control+y');
+    assert.strictEqual(await page.evaluate(() => catalogPages[0].title), 'UNO DOS');
+    assert.strictEqual(await page.evaluate(() => catalogPages.length), n0 + 1);
+    // Las fotos no se duplican en cada paso
+    const pool = await page.evaluate(() => { catalogPages[0].products[0].image = 'data:image/png;base64,' + 'A'.repeat(5000); histCapture(); catalogPages[0].title = 'X'; histCapture(); return { pool: _hist.pool.size, len: _hist.stack[_hist.stack.length - 1].length }; });
+    assert.ok(pool.pool >= 1 && pool.len < 5000, JSON.stringify(pool));
+  });
+});
+
+test('revisión antes de imprimir: encuentra problemas, va al lugar y frena el PDF', async () => {
+  await withApp(async ({ page }) => {
+    await setPages(page, [contentPage([normalProduct(1), normalProduct(2)])]);
+    await page.evaluate(() => {
+      const p = catalogPages[0].products;
+      p[0].image = ''; p[0].items[0].price = ''; p[1].items[0].code = p[0].items[1].code = 'DUP-1'; p[1].brand = 'MARCA INEXISTENTE';
+      renderAll();
+    });
+    await page.click('button[onclick="openReview()"]');
+    const items = await page.$$eval('#review-modal .rv-item', els => els.map(e => e.className + ' | ' + e.textContent.replace(/\s+/g, ' ')));
+    const has = re => items.some(t => re.test(t));
+    assert.ok(has(/error.*precio vacío/), items.join('\n'));
+    assert.ok(has(/error.*DUP-1 repetido 2/), 'código repetido');
+    assert.ok(has(/warn.*sin foto/), 'sin foto');
+    assert.ok(has(/info.*MARCA INEXISTENTE/), 'marca');
+    await page.click('#review-modal .rv-item.error .rv-go');
+    assert.ok(await page.$eval('#review-modal', m => m.classList.contains('hidden')));
+    // Exportar PDF con errores abre la revisión con "Exportar igual"
+    await page.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
+    await page.click('#export-pdf-btn');
+    assert.strictEqual(await page.evaluate(() => window.__printed), 0);
+    assert.match(await page.textContent('#review-modal footer'), /Exportar igual/);
+    await page.click('#review-modal footer .btn-primary');
+    assert.strictEqual(await page.evaluate(() => window.__printed), 1);
+  });
+});
+
+test('reordenar hojas: botones, arrastre y carátula/contratapa fijas', async () => {
+  await withApp(async ({ page }) => {
+    await setPages(page, [contentPage([normalProduct(1), normalProduct(2)])]);
+    await page.evaluate(() => {
+      catalogPages[0].subtitle = 'A'; addNewPage(); catalogPages[1].subtitle = 'B'; addNewPage(); catalogPages[2].subtitle = 'C';
+      addCoverPage(); addBackPage(); renderAll();
+    });
+    const order = () => page.evaluate(() => catalogPages.map(p => p.pageType === 'content' ? p.subtitle : p.pageType));
+    assert.deepStrictEqual(await order(), ['cover', 'A', 'B', 'C', 'back']);
+    await page.evaluate(() => goToPage(3));
+    await page.click('.pg-move button[title="Mover antes"]');
+    assert.deepStrictEqual(await order(), ['cover', 'A', 'C', 'B', 'back']);
+    assert.strictEqual(await page.evaluate(() => activePageIndex), 2, 'la hoja movida queda activa');
+    // Arrastre en el panel de hojas: A después de B
+    const thumbs = page.locator('#page-carousel .carousel-page-thumb');
+    await thumbs.nth(1).dragTo(thumbs.nth(3), { targetPosition: { x: 50, y: 20 } });
+    assert.deepStrictEqual(await order(), ['cover', 'C', 'B', 'A', 'back']);
+    // La contratapa no se puede mover al medio
+    await page.evaluate(() => movePage(4, 1));
+    assert.deepStrictEqual(await order(), ['cover', 'C', 'B', 'A', 'back']);
+    const nums = await page.$$eval('#preview-area > .a4-page .cat-footer', els => els.map(e => e.textContent.replace(/[^0-9]/g, '')));
+    assert.deepStrictEqual(nums, ['1', '2', '3'], 'la numeración sigue el nuevo orden');
   });
 });
