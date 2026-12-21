@@ -175,6 +175,35 @@
         .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; flex: 1; align-content: start; overflow: hidden; }
         .cat-card { background: #fff; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; break-inside: avoid; overflow: hidden; }
         .cat-card.full-width { grid-column: span 2; }
+        /* Grilla fija: la hoja se divide en columnas × filas iguales y cada tarjeta llena su celda */
+        .a4-page.grid-fixed .cat-body { flex: 1; min-height: 0; }
+        .a4-page.grid-fixed .cat-grid { grid-template-columns: repeat(var(--gc, 2), minmax(0, 1fr)); grid-template-rows: repeat(var(--gr, 3), minmax(0, 1fr)); align-content: stretch; min-height: 0; }
+        .a4-page.grid-fixed .cat-card { min-height: 0; overflow: hidden; }
+        .a4-page.grid-fixed .cat-card.full-width { grid-column: 1 / -1; }
+        .a4-page.grid-fixed .cat-card-top { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+        .a4-page.grid-fixed .cat-card-img { height: 100% !important; width: auto !important; max-width: 62%; aspect-ratio: 1; min-height: 0; }
+        .a4-page.grid-fixed .cat-card.cs-featured .cat-card-img { max-width: 40%; max-height: none; }
+        /* 3 columnas (experimental): todo un poco más chico */
+        .a4-page.grid-3col .cat-grid { gap: 7px; }
+        .a4-page.grid-3col .cat-card { padding: 7px; }
+        .a4-page.grid-3col .cat-card-title { font-size: calc(var(--font-size-title, 0.85rem) * 0.82); }
+        .a4-page.grid-3col .cat-card:not(.full-width) .cat-card-top { display: flex; flex-direction: column; gap: 4px; }
+        .a4-page.grid-3col .cat-card:not(.full-width) .cat-card-header-info { order: -1; width: 100% !important; align-self: stretch; }
+        .a4-page.grid-3col .cat-card:not(.full-width) .cat-card-img { flex: 1; min-height: 0; height: auto !important; width: 100% !important; max-width: none; aspect-ratio: auto; align-self: center; background: transparent; }
+        .a4-page.grid-3col .cat-card:not(.full-width) .cat-card-img img { object-fit: contain !important; }
+        .a4-page.grid-3col .spec-pill { font-size: 0.45rem; padding: 1px 4px; }
+        .a4-page.grid-3col .cat-table { font-size: 0.62rem; }
+        .a4-page.grid-3col .cat-table td { padding: 2px 1px; }
+        .cat-table-narrow td { white-space: nowrap; }
+        /* En 3 columnas la tabla se achica un 12 % respecto de los tamaños elegidos en Textos */
+        .a4-page.grid-3col .cat-table-narrow .col-size { font-size: calc(var(--font-size-size) * 0.88); }
+        .a4-page.grid-3col .cat-table-narrow .col-pack { font-size: calc(var(--font-size-pack) * 0.88); }
+        .a4-page.grid-3col .cat-table-narrow .col-price { font-size: calc(var(--font-size-price) * 0.88); }
+        .a4-page.grid-3col .cat-table-narrow .col-price-code { font-size: calc(var(--font-size-code) * 0.88); }
+        .cat-table-narrow .col-pack { padding-left: 4px !important; padding-right: 4px !important; }
+        .cat-table .col-code-alt, .cat-table .th-code-alt { display: none; }
+        html.prices-hidden .a4-page .cat-table .col-code-alt, html.prices-hidden .a4-page .cat-table .th-code-alt { display: table-cell; }
+        .cat-table .col-price-code { font-family: var(--code-font-family, monospace); font-weight: 500 !important; color: #71717a !important; font-size: 0.9em; }
         /* Etiquetas */
         .cat-badge { position: absolute; top: 0; left: 0; z-index: 4; font-family: 'Poppins', sans-serif; font-size: 0.52rem; font-weight: 800; letter-spacing: 0.06em; color: #fff; padding: 3px 8px 3px 7px; border-radius: 7px 0 7px 0; line-height: 1.2; }
         .badge-nuevo .cat-badge { background: #059669; }
@@ -794,6 +823,10 @@
         .ie-progress > div { height: 100%; width: 0; background: var(--navy-accent); transition: width .2s; }
         #ce-size .i { width: 14px; height: 14px; display: inline; vertical-align: -2px; color: #D97706; }
         .bk-link { color: inherit; text-decoration: none; }
+        .grid-cfg { margin-top: 8px; }
+        .grid-info { font-size: 10px; color: #64748B; margin-top: 4px; line-height: 1.4; }
+        .grid-info.warn { color: #B45309; }
+        .grid-info button { display: block; margin-top: 4px; font-weight: 700; color: var(--navy-accent); text-decoration: underline; }
         .rv-chips { display: flex; gap: 8px; margin-bottom: 14px; }
         .rv-chip { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
         .rv-chip.error { background: #FEF2F2; color: #B91C1C; } .rv-chip.warn { background: #FFFBEB; color: #B45309; } .rv-chip.info { background: #EFF6FF; color: #1D4ED8; }
@@ -3542,6 +3575,65 @@ ${pages}
             el.value = v; setFooterNote(v);
         }
 
+        /* ── Grilla fija por hoja (columnas × filas) ──
+           Cada tarjeta ocupa una celda y se estira para llenarla. 3 columnas es
+           EXPERIMENTAL: las tablas quedan angostas, así que se saca la columna
+           Código y, si una fila no tiene precio, en su lugar va el código. */
+        var GRID_OPTS = [['', 'Libre (como hasta ahora)'], ['2x2', '2 × 2'], ['2x3', '2 × 3'], ['2x4', '2 × 4'], ['3x3', '3 × 3 (experimental)'], ['3x4', '3 × 4 (experimental)']];
+        function gridOf(pg) {
+            const m = pg && pg.pageType === 'content' && /^(\d)x(\d)$/.exec(pg.grid || '');
+            return m ? { c: +m[1], r: +m[2] } : null;
+        }
+        function pageGridCls(pg) { const g = gridOf(pg); return g ? ` grid-fixed${g.c >= 3 ? ' grid-3col' : ''}` : ''; }
+        function gridSlots(pg) {
+            const g = gridOf(pg); if (!g) return 0;
+            return g.c * g.r;
+        }
+        function gridUsed(pg) {
+            const g = gridOf(pg); if (!g) return 0;
+            return (pg.products || []).reduce((a, p) => a + (p.fullWidth || p.cardStyle === 'featured' ? g.c : 1), 0);
+        }
+        function gridConfigHTML(pg, i) {
+            const g = gridOf(pg), slots = gridSlots(pg), used = gridUsed(pg);
+            const extra = g && used > slots;
+            return `<div class="grid-cfg">
+                <label class="text-[10px] text-slate-500 font-semibold">Grilla (columnas × filas)</label>
+                <select class="w-full bg-slate-50 border border-slate-200 rounded p-1 text-xs" onchange="setPageGrid(${i}, this.value)">
+                    ${GRID_OPTS.map(([v, l]) => `<option value="${v}" ${(pg.grid || '') === v ? 'selected' : ''}>${l}</option>`).join('')}
+                </select>
+                ${g ? `<div class="grid-info ${extra ? 'warn' : ''}">${extra
+                    ? `Hay ${used} lugares ocupados y la grilla tiene ${slots}: no entra todo. <button type="button" onclick="splitPageToGrid(${i})">Pasar lo que sobra a hojas nuevas</button>`
+                    : `${used} de ${slots} lugares ocupados.${g.c >= 3 ? ' En 3 columnas no se muestra el código si la fila tiene precio.' : ''}`}</div>` : ''}
+            </div>`;
+        }
+        function setPageGrid(i, v) {
+            catalogPages[i].grid = v;
+            renderActivePageConfig();
+            renderPreview();
+            scheduleSave();
+        }
+        // Lo que no entra en la grilla pasa a hojas nuevas a continuación, con el mismo título y grilla
+        function splitPageToGrid(i) {
+            const pg = catalogPages[i], g = gridOf(pg); if (!g) return;
+            const slots = g.c * g.r, chunks = [[]];
+            let used = 0;
+            pg.products.forEach(p => {
+                const w = p.fullWidth || p.cardStyle === 'featured' ? g.c : 1;
+                if (used + w > slots && chunks[chunks.length - 1].length) { chunks.push([]); used = 0; }
+                chunks[chunks.length - 1].push(p); used += w;
+            });
+            if (chunks.length < 2) return;
+            pg.products = chunks[0];
+            let flip = pg.headerFlip;
+            const fresh = chunks.slice(1).map(list => {
+                flip = flip === 'logo-left' ? 'logo-right' : 'logo-left';
+                return Object.assign(JSON.parse(JSON.stringify(Object.assign({}, pg, { products: [], notes: '' }))), { products: list, headerFlip: flip, titleAlign: flip === 'logo-left' ? 'left' : 'right' });
+            });
+            catalogPages.splice(i + 1, 0, ...fresh);
+            renderAll();
+            showToast(`Se agregaron ${fresh.length} hoja${fresh.length === 1 ? '' : 's'} con los productos que sobraban.`, '#10b981', { label: 'Deshacer', fn: histUndo });
+        }
+
         /* ── Ventanas emergentes creadas desde JS ── */
         function makeModal(id, icon, title, sub, maxW) {
             let m = document.getElementById(id);
@@ -4224,6 +4316,7 @@ ${pages}
                         <input type="range" min="0.8" max="2.2" step="0.05" value="${parseFloat(pg.titleSize || 1.2)}" class="w-full" oninput="var pg=catalogPages[activePageIndex]; pg.titleSize=this.value+'rem'; pg.subtitleSize=(this.value*0.7).toFixed(2)+'rem'; this.previousElementSibling.lastElementChild.textContent=this.value; renderPreview();">
                     </div>
                 </div>
+                ${gridConfigHTML(pg, activePageIndex)}
                 <div class="mt-2 space-y-1">
                     <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs font-bold" value="${esc(pg.title)}" oninput="catalogPages[${activePageIndex}].title=this.value; updateThumbLabel(${activePageIndex}); renderPreview();" placeholder="Título Sección">
                     <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs" value="${esc(pg.subtitle)}" oninput="catalogPages[${activePageIndex}].subtitle=this.value; updateThumbLabel(${activePageIndex}); renderPreview();" placeholder="Subtítulo">
@@ -4624,7 +4717,7 @@ ${pages}
 
             catalogPages.forEach((pg, pgIdx) => {
                 const pageEl = document.createElement('div');
-                pageEl.className = `a4-page ${pg.orientation}`;
+                pageEl.className = `a4-page ${pg.orientation}${pageGridCls(pg)}`;
                 pageEl.dataset.pageIndex = pgIdx;
                 pageEl.id = 'pagina-' + pgIdx;
 
@@ -4738,11 +4831,21 @@ ${pages}
                     if (p.productType === 'normal') {
                         const hasPack = p.items.some(i => i.pack && i.pack.trim() !== '');
                         const packTh  = hasPack ? '<th>Pack</th>' : '';
+                        const narrow = gridOf(pg) && gridOf(pg).c >= 3 && !p.fullWidth && p.cardStyle !== 'featured';
                         const rows = p.items.map(i => {
                             const packTd = hasPack ? `<td class="col-pack">${i.pack||''}</td>` : '';
+                            if (narrow) {
+                                const noPrice = parsePrice(i.price) == null || parsePrice(i.price) === 0;
+                                const priceTd = noPrice
+                                    ? `<td class="col-price col-price-code">${i.code || ''}</td>`
+                                    : `<td class="col-price">${oldPriceHTML(p, i)}${showPrice(i.price)}</td>`;
+                                return `<tr${orderAttrs(i.code, [p.title, i.size].filter(Boolean).join(' · '), i.price)}><td class="col-size">${i.size}</td><td class="col-code col-code-alt">${i.code || ''}</td>${packTd}${priceTd}</tr>`;
+                            }
                             return `<tr${orderAttrs(i.code, [p.title, i.size].filter(Boolean).join(' · '), i.price)}><td class="col-size">${i.size}</td><td class="col-code">${i.code}</td>${packTd}<td class="col-price">${oldPriceHTML(p, i)}${showPrice(i.price)}</td></tr>`;
                         }).join('');
-                        contentHTML = `<table class="cat-table"><thead><tr><th>Medida</th><th>Código</th>${packTh}<th class="th-price" style="text-align:right;">Precio</th></tr></thead><tbody>${rows}</tbody></table>`;
+                        contentHTML = narrow
+                            ? `<table class="cat-table cat-table-narrow"><thead><tr><th>Medida</th><th class="th-code-alt">Código</th>${packTh}<th class="th-price" style="text-align:right;">Precio</th></tr></thead><tbody>${rows}</tbody></table>`
+                            : `<table class="cat-table"><thead><tr><th>Medida</th><th>Código</th>${packTh}<th class="th-price" style="text-align:right;">Precio</th></tr></thead><tbody>${rows}</tbody></table>`;
                     } else if (p.productType === 'colorswatches') {
                         const csColors = p.csColors || [];
                         const csCols   = p.csCols   || 4;
@@ -4903,7 +5006,7 @@ ${pages}
                                 <p>${esc(pg.subtitle)}</p>
                             </div>
                         </div>
-                        <div class="cat-grid">${productsHTML}</div>
+                        <div class="cat-grid" ${gridOf(pg) ? `style="--gc:${gridOf(pg).c};--gr:${gridOf(pg).r};"` : ''}>${productsHTML}</div>
                     </div>
                     <div class="cat-footer ${numAtStart ? 'pgnum-left' : 'pgnum-right'} ${footerNote ? 'has-note' : ''}">
                         ${numAtStart
@@ -5702,7 +5805,7 @@ ${pages}
             document.querySelectorAll('#preview-area > .a4-page:not(.cover-page)').forEach(pg => {
                 // Sin precios las tarjetas quedan más bajas: no proponer agrandarlas, porque
                 // eso haría desbordar la versión con precios, que es la que define el diseño.
-                if (pg.classList.contains('is-overflowing') || hidePrices) { pg.classList.remove('has-gap'); return; }
+                if (pg.classList.contains('is-overflowing') || hidePrices || pg.classList.contains('grid-fixed')) { pg.classList.remove('has-gap'); return; }
                 const idx = parseInt(pg.dataset.pageIndex, 10);
                 pg.classList.toggle('has-gap', getPageGap(idx) > 18);
             });

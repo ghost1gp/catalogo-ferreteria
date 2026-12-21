@@ -1343,3 +1343,40 @@ test('PDF complemento: leyenda del pie, enlaces de la contratapa y aviso de peso
     assert.deepStrictEqual(errors, []);
   });
 });
+
+test('grilla fija por hoja: 2×3 llena la hoja, 3×3 saca el código si hay precio y reparte lo que sobra', async () => {
+  await withApp(async ({ page, errors }) => {
+    const prods = [1, 2, 3, 4, 5, 6, 7, 8].map(i => normalProduct(i, 2));
+    prods[1].items[0].price = '';
+    await setPages(page, [contentPage(prods)]);
+    await page.evaluate(() => setPageGrid(0, '2x3'));
+    let r = await page.evaluate(() => {
+      const pg = document.querySelector('#preview-area > .a4-page'), cards = [...pg.querySelectorAll('.cat-card')];
+      const g = pg.querySelector('.cat-grid').getBoundingClientRect();
+      return { cls: pg.className, rows: new Set(cards.slice(0, 6).map(c => Math.round(c.getBoundingClientRect().top))).size, info: document.querySelector('.grid-info').textContent, fill: Math.round(cards[5].getBoundingClientRect().bottom - g.bottom) };
+    });
+    assert.match(r.cls, /grid-fixed/);
+    assert.strictEqual(r.rows, 3, 'seis tarjetas en tres filas');
+    assert.match(r.info, /8 lugares ocupados y la grilla tiene 6/);
+    // Repartir: 6 quedan, 2 pasan a una hoja nueva con el mismo título y grilla
+    await page.click('.grid-info button');
+    r = await page.evaluate(() => catalogPages.map(p => [p.products.length, p.grid, p.title]));
+    assert.deepStrictEqual(r, [[6, '2x3', 'HOJA DE PRUEBA'], [2, '2x3', 'HOJA DE PRUEBA']]);
+    const fill = await page.evaluate(() => { const pg = document.querySelector('#preview-area > .a4-page'); const cards = pg.querySelectorAll('.cat-card'); return Math.round(cards[5].getBoundingClientRect().bottom - pg.querySelector('.cat-grid').getBoundingClientRect().bottom); });
+    assert.ok(Math.abs(fill) <= 2, 'la última fila llega al final de la grilla: ' + fill);
+    // 3×3: sin columna Código; la fila sin precio muestra el código
+    await page.evaluate(() => { goToPage(0); setPageGrid(0, '3x3'); });
+    r = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll('#preview-area > .a4-page:first-child .cat-card')];
+      const vis = el => getComputedStyle(el).display !== 'none';
+      return { heads: [...cards[0].querySelectorAll('th')].filter(vis).map(t => t.textContent), row0: [...cards[1].querySelectorAll('tbody tr')[0].cells].filter(vis).map(c => c.textContent.trim()), row1: [...cards[1].querySelectorAll('tbody tr')[1].cells].filter(vis).map(c => c.textContent.trim()) };
+    });
+    assert.deepStrictEqual(r.heads, ['Medida', 'Pack', 'Precio']);
+    assert.deepStrictEqual(r.row0, ['1 mm', 'x10', 'C2-0'], 'sin precio va el código');
+    assert.deepStrictEqual(r.row1, ['2 mm', 'x10', '$ 101,00']);
+    // Sin precios: vuelve la columna Código
+    await page.evaluate(() => setHidePrices(true, true));
+    assert.ok(await page.evaluate(() => getComputedStyle(document.querySelector('#preview-area .cat-table-narrow .th-code-alt')).display !== 'none'));
+    assert.deepStrictEqual(errors, []);
+  });
+});
