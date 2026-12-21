@@ -447,20 +447,39 @@
         .reorder-btn:disabled { opacity: 0.25; cursor: default; }
 
         /* CARRUSEL DE THUMBNAILS BENTO */
-        .carousel-page-thumb { flex-shrink: 0; width: 72px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: all 0.2s ease; }
+        .carousel-page-thumb { min-width: 0; width: auto; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: all 0.2s ease; }
         .carousel-page-thumb:hover { transform: translateY(-2px); }
-        .carousel-thumb-preview { width: 56px; height: 78px; background: #fff; border: 2px solid #E4E4E7; border-radius: 6px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; transition: all 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
+        .carousel-thumb-preview { width: 46px; height: 64px; flex-shrink: 0; background: #fff; border: 2px solid #E4E4E7; border-radius: 6px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; transition: all 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
         .carousel-page-thumb.active .carousel-thumb-preview { border-color: var(--navy-accent); box-shadow: 0 0 0 3px rgba(0,51,102,0.15); }
-        .carousel-thumb-preview.landscape-thumb { width: 78px; height: 56px; }
+        .carousel-thumb-preview.landscape-thumb { width: 62px; height: 44px; margin: 10px 0; }
         .carousel-thumb-cover { background: linear-gradient(135deg, #121212 0%, #1e1e24 100%); }
         .thumb-mini-header { width: 100%; height: 6px; background: var(--brand-color); position: absolute; top: 0; }
         .thumb-mini-lines { padding: 8px 3px 3px 3px; display: flex; flex-direction: column; gap: 2px; width: 100%; }
         .thumb-mini-line { height: 3px; background: #e4e4e7; border-radius: 1px; }
         .thumb-mini-line.short { width: 60%; }
-        .carousel-thumb-label { font-size: 0.62rem; font-weight: 700; color: #64748B; text-align: center; max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .carousel-thumb-label { font-size: 0.62rem; font-weight: 700; color: #64748B; text-align: center; max-width: 100%; line-height: 1.2; min-height: 2.4em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
         .carousel-page-thumb.active .carousel-thumb-label { color: var(--navy-accent); }
         .carousel-thumb-badge { font-size: 0.52rem; font-weight: 800; background: #F1F5F9; color: #64748B; padding: 1px 6px; border-radius: 10px; }
         .carousel-page-thumb.active .carousel-thumb-badge { background: var(--navy-accent); color: #fff; }
+        /* ── Panel izquierdo: cuadrícula de hojas y secciones plegables ── */
+        #page-carousel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; max-height: 330px; overflow-y: auto; padding: 4px 2px 4px; }
+        .pn-head { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; cursor: pointer; }
+        .pn-title { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #64748B; white-space: nowrap; }
+        .pn-sum { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 5px; font-size: 0.62rem; font-weight: 600; color: #94A3B8; overflow: hidden; white-space: nowrap; }
+        .pn-chev, .st-chev { flex-shrink: 0; color: #94A3B8; font-size: 0.9rem; line-height: 1; transition: transform 0.15s; transform: rotate(90deg); }
+        .pn-sec.collapsed .pn-chev, .st-blk.collapsed .st-chev { transform: rotate(0deg); }
+        .pn-sec.collapsed > :not(.pn-head) { display: none !important; }
+        .pn-sec:not(.collapsed) > .pn-head { margin-bottom: 10px; }
+        .st-blk { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 6px 8px; }
+        .st-blk:not(.collapsed) { background: #fff; border-color: #CBD5E1; box-shadow: 0 1px 3px rgba(15,23,42,0.06); }
+        .st-blk > * + * { margin-top: 6px; }
+        .st-blk.collapsed > :not(.st-head) { display: none !important; }
+        .st-head { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; cursor: pointer; }
+        .st-name { font-size: 0.66rem; font-weight: 700; color: #475569; white-space: nowrap; }
+        .st-sum { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 0.6rem; color: #94A3B8; white-space: nowrap; overflow: hidden; }
+        .sum-txt { overflow: hidden; text-overflow: ellipsis; }
+        .sum-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.15); flex-shrink: 0; }
+        .pn-head:focus-visible, .st-head:focus-visible { outline: 2px solid var(--navy-accent); outline-offset: 2px; border-radius: 4px; }
 
         /* TARJETAS DE EDICION DENTRO DE SIDEBAR */
         .item-card-editor { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 10px; margin-bottom: 10px; transition: border-color 0.15s; }
@@ -1077,44 +1096,49 @@
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-500">📋 Hojas del Documento</span>
                         <span id="page-count-label" class="text-[11px] font-bold text-navy bg-blue-50 px-2 py-0.5 rounded-full"></span>
                     </div>
-                    <div id="page-carousel" class="flex gap-2.5 overflow-x-auto pb-2"></div>
+                    <div id="page-carousel"></div>
                     <div id="active-page-config-box" class="mt-3 pt-3 border-t border-slate-100"></div>
                 </div>
 
                 <!-- TARJETA BENTO: LOGO CORPORATIVO -->
-                <div class="bg-bentoCard border border-bentoBorder rounded-2xl p-4 shadow-bento">
-                    <div class="flex justify-between items-center mb-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">🏷️ Logo Marca</span>
-                        <button class="text-[11px] font-semibold text-navy hover:underline" onclick="document.getElementById('logo-file-input').click()">📂 Subir</button>
-                    </div>
+                <div id="panel-marca" class="pn-sec collapsed bg-bentoCard border border-bentoBorder rounded-2xl p-4 shadow-bento" data-panel="marca">
+                    <button type="button" class="pn-head" onclick="togglePanel('marca')" aria-expanded="false">
+                        <span class="pn-title">🎨 Logo y color</span>
+                        <span class="pn-sum" id="sum-marca"></span>
+                        <span class="pn-chev">›</span>
+                    </button>
                     <div class="flex items-center gap-3">
                         <div id="logo-preview-box" class="w-24 h-12 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-center overflow-hidden shrink-0">
                             <span class="text-[10px] text-slate-400">Sin logo</span>
                         </div>
                         <div class="flex-1 flex flex-col gap-1">
                             <p class="text-[10px] text-slate-400 leading-tight">Muestra tu identidad en cabeceras A4.</p>
+                            <button class="text-[11px] font-semibold text-navy hover:underline text-left" onclick="document.getElementById('logo-file-input').click()">📂 Subir logo</button>
                             <button id="logo-remove-btn" class="hidden text-[10px] font-semibold text-red-600 hover:underline text-left" onclick="removeLogo()">🗑️ Quitar Logo</button>
+                        </div>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-slate-100">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wide block mb-1">Color principal (cabeceras y franjas)</label>
+                        <div class="hex-picker-wrap" style="width:max-content">
+                            <input type="color" id="cfg-color" value="#CF2929" onchange="this.nextElementSibling.value=this.value; updateGlobalConfig();">
+                            <input type="text" class="hex-text" value="#CF2929" maxlength="7" oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value)){this.previousElementSibling.value=this.value; updateGlobalConfig();}">
                         </div>
                     </div>
                 </div>
 
                 <!-- TARJETA BENTO: AJUSTES DE TIPOGRAFÍA & COLORES GLOBALES -->
-                <div class="bg-bentoCard border border-bentoBorder rounded-2xl p-4 shadow-bento flex flex-col gap-3">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">⚙️ Estilos Globales</span>
-
-                    <div>
-                        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wide block mb-1">🎨 Color Principal (marca)</label>
-                        <div class="hex-picker-wrap">
-                            <input type="color" id="cfg-color" value="#CF2929" onchange="this.nextElementSibling.value=this.value; updateGlobalConfig();">
-                            <input type="text" class="hex-text" value="#CF2929" maxlength="7" oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value)){this.previousElementSibling.value=this.value; updateGlobalConfig();}">
-                        </div>
-                    </div>
-
-                    <div class="border-t border-slate-100 pt-2 space-y-2">
+                <div id="panel-estilos" class="pn-sec collapsed bg-bentoCard border border-bentoBorder rounded-2xl p-4 shadow-bento" data-panel="estilos">
+                    <button type="button" class="pn-head" onclick="togglePanel('estilos')" aria-expanded="false">
+                        <span class="pn-title">🔤 Textos</span>
+                        <span class="pn-sum"><span class="sum-txt">fuentes, tamaños y colores</span></span>
+                        <span class="pn-chev">›</span>
+                    </button>
+                    <p class="text-[10px] text-slate-400 leading-tight mb-2">Se aplican a todas las hojas. Tocá un elemento para editarlo.</p>
+                    <div class="space-y-1.5">
 
                         <!-- TÍTULO -->
-                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 space-y-1.5">
-                            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">🔤 Título Producto</div>
+                        <div class="st-blk collapsed" data-blk="title">
+                            <button type="button" class="st-head" onclick="toggleStyleBlock('title')" aria-expanded="false"><span class="st-name">🔤 Título del producto</span><span class="st-sum" id="sum-title"></span><span class="st-chev">›</span></button>
                             <div class="flex gap-2">
                                 <div class="flex-1">
                                     <div class="text-[9px] text-slate-400 mb-0.5">Font</div>
@@ -1139,8 +1163,8 @@
                         </div>
 
                         <!-- MEDIDA -->
-                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 space-y-1">
-                            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">📐 Medida</div>
+                        <div class="st-blk collapsed" data-blk="size">
+                            <button type="button" class="st-head" onclick="toggleStyleBlock('size')" aria-expanded="false"><span class="st-name">📐 Medida</span><span class="st-sum" id="sum-size"></span><span class="st-chev">›</span></button>
                             <div class="flex gap-2 mb-1">
                                 <div class="flex-1">
                                     <div class="text-[9px] text-slate-400 mb-0.5">Font</div>
@@ -1166,8 +1190,8 @@
                         </div>
 
                         <!-- CÓDIGO -->
-                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 space-y-1">
-                            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">🔢 Código</div>
+                        <div class="st-blk collapsed" data-blk="code">
+                            <button type="button" class="st-head" onclick="toggleStyleBlock('code')" aria-expanded="false"><span class="st-name">🏷️ Código</span><span class="st-sum" id="sum-code"></span><span class="st-chev">›</span></button>
                             <div class="flex gap-2">
                                 <div class="flex-1">
                                     <div class="text-[9px] text-slate-400 mb-0.5">Font</div>
@@ -1193,8 +1217,8 @@
                         </div>
 
                         <!-- PACK -->
-                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 space-y-1">
-                            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">📦 Pack</div>
+                        <div class="st-blk collapsed" data-blk="pack">
+                            <button type="button" class="st-head" onclick="toggleStyleBlock('pack')" aria-expanded="false"><span class="st-name">📦 Pack</span><span class="st-sum" id="sum-pack"></span><span class="st-chev">›</span></button>
                             <div class="flex gap-2 mb-1">
                                 <div class="flex-1">
                                     <div class="text-[9px] text-slate-400 mb-0.5">Font</div>
@@ -1220,8 +1244,8 @@
                         </div>
 
                         <!-- PRECIO -->
-                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 space-y-1">
-                            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">💲 Precio</div>
+                        <div class="st-blk collapsed" data-blk="price">
+                            <button type="button" class="st-head" onclick="toggleStyleBlock('price')" aria-expanded="false"><span class="st-name">💲 Precio</span><span class="st-sum" id="sum-price"></span><span class="st-chev">›</span></button>
                             <div class="flex gap-2">
                                 <div class="flex-1">
                                     <div class="text-[9px] text-slate-400 mb-0.5">Font</div>
@@ -1247,8 +1271,8 @@
                         </div>
 
                         <!-- NÚMERO DE HOJA -->
-                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-2 space-y-1.5">
-                            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">🔢 Número de hoja</div>
+                        <div class="st-blk collapsed" data-blk="pgnum">
+                            <button type="button" class="st-head" onclick="toggleStyleBlock('pgnum')" aria-expanded="false"><span class="st-name">📄 Número de hoja</span><span class="st-sum" id="sum-pgnum"></span><span class="st-chev">›</span></button>
                             <div class="flex gap-2">
                                 <div class="flex-1">
                                     <div class="text-[9px] text-slate-400 mb-0.5">Font</div>
@@ -1291,12 +1315,13 @@
                         </div>
 
                         <!-- BULONERÍA -->
-                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-2">
-                            <div class="flex justify-between text-[10px] font-bold text-slate-500"><span>⚙️ Ancho Col. Bulón</span><span id="lbl-bolt-minw" class="text-navy">75px</span></div>
+                        <div class="st-blk collapsed" data-blk="bolt">
+                            <button type="button" class="st-head" onclick="toggleStyleBlock('bolt')" aria-expanded="false"><span class="st-name">🔩 Bulonería</span><span class="st-sum" id="sum-bolt"></span><span class="st-chev">›</span></button>
+                            <div class="flex justify-between text-[10px] font-bold text-slate-500"><span>Ancho de columna</span><span id="lbl-bolt-minw" class="text-navy">75px</span></div>
                             <input type="range" min="55" max="110" step="5" value="75" id="cfg-bolt-minw" class="w-full accent-navy h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="updateGlobalConfig();">
                         </div>
-
                     </div>
+                    <button type="button" class="mt-3 w-full text-[11px] font-semibold text-slate-500 hover:text-navy border border-dashed border-slate-300 hover:border-navy rounded-lg py-1.5" onclick="resetTextStyles()">↺ Restablecer textos a los valores de fábrica</button>
                 </div>
 
             </div>
@@ -1541,6 +1566,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 box.innerHTML = `<span class="text-[10px] text-slate-400">Sin logo</span>`;
                 removeBtn.classList.add('hidden');
             }
+            updatePanelSummaries();
         }
 
         function toggleBrandPalette() {
@@ -2156,9 +2182,102 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             document.getElementById('lbl-sz-size').innerText = props['--font-size-size'];
             document.getElementById('lbl-sz-pack').innerText = props['--font-size-pack'];
             document.getElementById('lbl-sz-pgnum').innerText = props['--pgnum-size'];
+            updatePanelSummaries();
             checkPageOverflow();
             checkPageGaps();
             scheduleSave();
+        }
+
+        /* ── Panel izquierdo: secciones plegables ── */
+        var UI_PANELS_KEY = 'catalogo-avenida-ui-panels';
+        function _uiPanels() { try { return JSON.parse(localStorage.getItem(UI_PANELS_KEY)) || {}; } catch (e) { return {}; } }
+        function _setUiPanels(o) { try { localStorage.setItem(UI_PANELS_KEY, JSON.stringify(o)); } catch (e) {} }
+        function setPanelOpen(key, open) {
+            const el = document.querySelector(`.pn-sec[data-panel="${key}"]`);
+            if (!el) return;
+            el.classList.toggle('collapsed', !open);
+            el.querySelector('.pn-head').setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+        function togglePanel(key) {
+            const el = document.querySelector(`.pn-sec[data-panel="${key}"]`);
+            const open = el.classList.contains('collapsed');
+            setPanelOpen(key, open);
+            const st = _uiPanels(); st[key] = open; _setUiPanels(st);
+        }
+        // Acordeón: abrir un elemento de "Textos" cierra los demás
+        function openStyleBlock(key, open) {
+            document.querySelectorAll('.st-blk').forEach(b => {
+                const on = b.dataset.blk === key ? open : false;
+                b.classList.toggle('collapsed', !on);
+                b.querySelector('.st-head').setAttribute('aria-expanded', on ? 'true' : 'false');
+            });
+            if (open) setPanelOpen('estilos', true);
+        }
+        function toggleStyleBlock(key) {
+            const b = document.querySelector(`.st-blk[data-blk="${key}"]`);
+            openStyleBlock(key, b.classList.contains('collapsed'));
+        }
+        function restorePanels() {
+            Object.entries(_uiPanels()).forEach(([k, v]) => setPanelOpen(k, !!v));
+        }
+        function _fontName(id) {
+            const sel = document.getElementById(id);
+            return sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent.trim() : '';
+        }
+        function updatePanelSummaries() {
+            const v = id => (document.getElementById(id) || {}).value || '';
+            const dot = c => c ? `<span class="sum-dot" style="background:${esc(c)}"></span>` : '';
+            ['title', 'size', 'code', 'pack', 'price', 'pgnum'].forEach(k => {
+                const el = document.getElementById('sum-' + k);
+                if (!el) return;
+                const sz = String(parseFloat(v(`cfg-sz-${k}`)));
+                el.innerHTML = `<span class="sum-txt">${esc(_fontName(`cfg-${k}-font`))} · ${esc(sz)}</span>${dot(v(`cfg-${k}-color`))}`;
+            });
+            const b = document.getElementById('sum-bolt');
+            if (b) b.innerHTML = `<span class="sum-txt">columnas de ${esc(v('cfg-bolt-minw'))} px</span>`;
+            const m = document.getElementById('sum-marca');
+            if (m) m.innerHTML = `<span class="sum-txt">${catalogLogo ? 'con logo' : 'sin logo'}</span>${dot(v('cfg-color'))}`;
+        }
+        // Vuelve los controles de "Textos" a los valores con que viene la página
+        function resetTextStyles() {
+            const ctrls = [...document.querySelectorAll('#panel-estilos [id^="cfg-"]')];
+            const prev = {};
+            ctrls.forEach(el => { prev[el.id] = el.value; });
+            const setVal = (el, val) => {
+                el.value = val;
+                if (el.type === 'color' && el.nextElementSibling && el.nextElementSibling.classList.contains('hex-text')) el.nextElementSibling.value = val;
+            };
+            let changed = 0;
+            ctrls.forEach(el => {
+                let d;
+                if (el.tagName === 'SELECT') { const o = [...el.options].find(o => o.defaultSelected) || el.options[0]; d = o ? o.value : el.value; }
+                else d = el.defaultValue;
+                if (String(el.value).toLowerCase() !== String(d).toLowerCase()) changed++;
+                setVal(el, d);
+            });
+            updateGlobalConfig();
+            if (!changed) { showToast('Los textos ya tienen los valores de fábrica.', '#334155'); return; }
+            showToast('Textos restablecidos.', '#10b981', { label: 'Deshacer', fn: () => {
+                ctrls.forEach(el => setVal(el, prev[el.id]));
+                updateGlobalConfig();
+            } });
+        }
+
+        // Muchas hojas comparten título (la sección): el subtítulo es lo que las distingue
+        function thumbLabel(pg, idx) {
+            const fixed = { cover: ['CARÁTULA', 'Carátula'], index: ['ÍNDICE', 'Índice'], back: ['CONTRATAPA', 'Contratapa'] }[pg.pageType];
+            if (fixed) return { label: fixed[0], tip: fixed[1] };
+            const t = String(pg.title || '').trim(), sub = String(pg.subtitle || '').trim();
+            return { label: sub || t || `Hoja ${idx + 1}`, tip: [t, sub].filter(Boolean).join(' — ') || `Hoja ${idx + 1}` };
+        }
+        // Al escribir título/subtítulo: solo se cambia el rótulo de esa miniatura
+        function updateThumbLabel(idx) {
+            const th = document.querySelectorAll('#page-carousel .carousel-page-thumb')[idx];
+            if (!th || !catalogPages[idx]) return;
+            const tl = thumbLabel(catalogPages[idx], idx);
+            th.title = tl.tip;
+            const l = th.querySelector('.carousel-thumb-label');
+            if (l) l.textContent = tl.label;
         }
 
         function renderPageCarousel() {
@@ -2197,8 +2316,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 }
 
                 const previewClass = `carousel-thumb-preview ${isLandscape ? 'landscape-thumb' : ''} ${isCover ? 'carousel-thumb-cover' : ''} ${isIndex ? 'carousel-thumb-index' : ''} ${isBack ? 'carousel-thumb-back' : ''}`;
-                const label = isCover ? 'CARÁTULA' : isIndex ? 'ÍNDICE' : isBack ? 'CONTRATAPA' : esc((pg.title || `Hoja ${idx + 1}`).substring(0, 10));
-                thumb.title = isCover ? 'Carátula' : isIndex ? 'Índice' : isBack ? 'Contratapa' : (pg.title || `Hoja ${idx + 1}`);
+                const tl = thumbLabel(pg, idx);
+                const label = esc(tl.label);
+                thumb.title = tl.tip;
 
                 thumb.innerHTML = `
                     <div class="${previewClass}">${previewInner}</div>
@@ -2281,8 +2401,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         <button class="text-[10px] font-bold text-red-600 hover:underline" onclick="removePage(${i})">Borrar</button>
                     </div>
                     <div class="space-y-1">
-                        <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs font-bold" value="${esc(pg.title)}" oninput="catalogPages[${i}].title=this.value; renderPreview();" placeholder="Título">
-                        <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs" value="${esc(pg.subtitle)}" oninput="catalogPages[${i}].subtitle=this.value; renderPreview();" placeholder="Subtítulo">
+                        <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs font-bold" value="${esc(pg.title)}" oninput="catalogPages[${i}].title=this.value; updateThumbLabel(${i}); renderPreview();" placeholder="Título">
+                        <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs" value="${esc(pg.subtitle)}" oninput="catalogPages[${i}].subtitle=this.value; updateThumbLabel(${i}); renderPreview();" placeholder="Subtítulo">
                     </div>
                     <div class="grid grid-cols-2 gap-2 text-xs mt-2">
                         <div>
@@ -2350,8 +2470,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     </div>
                 </div>
                 <div class="mt-2 space-y-1">
-                    <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs font-bold" value="${esc(pg.title)}" oninput="catalogPages[${activePageIndex}].title=this.value; renderPageCarousel(); renderPreview();" placeholder="Título Sección">
-                    <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs" value="${esc(pg.subtitle)}" oninput="catalogPages[${activePageIndex}].subtitle=this.value; renderPreview();" placeholder="Subtítulo">
+                    <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs font-bold" value="${esc(pg.title)}" oninput="catalogPages[${activePageIndex}].title=this.value; updateThumbLabel(${activePageIndex}); renderPreview();" placeholder="Título Sección">
+                    <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs" value="${esc(pg.subtitle)}" oninput="catalogPages[${activePageIndex}].subtitle=this.value; updateThumbLabel(${activePageIndex}); renderPreview();" placeholder="Subtítulo">
                 </div>
             `;
         }
@@ -3085,6 +3205,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         var DEMO_STATE = null;
 
         window.onload = async function() {
+            restorePanels();
             setupResizers();
             DEMO_STATE = JSON.stringify(collectState());
             let restored = false;

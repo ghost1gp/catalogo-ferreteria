@@ -490,6 +490,8 @@ test('fotos: al subir una foto se optimiza, y "Optimizar fotos" achica las ya ca
 test('número de hoja: fuente, color, grosor y tamaño configurables y guardados', async () => {
   await withApp(async ({ page }) => {
     await setPages(page, [contentPage([normalProduct(1)])]);
+    await page.click('#panel-estilos .pn-head');
+    await page.click('.st-blk[data-blk="pgnum"] .st-head');
     await page.selectOption('#cfg-pgnum-font', "'Inter',sans-serif");
     await page.selectOption('#cfg-pgnum-weight', '900');
     await page.fill('#cfg-pgnum-color + .hex-text', '#cf2929');
@@ -734,5 +736,93 @@ test('contratapa: el bloque de contactos queda centrado en la hoja', async () =>
       return { pageMid: (pg.left + pg.right) / 2, blockMid: (left + right) / 2 };
     });
     assert.ok(Math.abs(r.pageMid - r.blockMid) < 3, `centro de la hoja ${r.pageMid.toFixed(1)} vs bloque ${r.blockMid.toFixed(1)}`);
+  });
+});
+
+test('panel izquierdo: secciones plegadas que se abren de a una y recuerdan su estado', async () => {
+  await withApp(async ({ page }) => {
+    const vis = sel => page.locator(sel).isVisible();
+    // De entrada: hojas a la vista, logo/color y textos plegados
+    assert.strictEqual(await vis('#page-carousel'), true);
+    assert.strictEqual(await vis('#cfg-color'), false);
+    assert.strictEqual(await vis('#cfg-sz-title'), false);
+    await page.click('#panel-estilos .pn-head');
+    assert.strictEqual(await vis('.st-blk[data-blk="title"] .st-head'), true);
+    assert.strictEqual(await vis('#cfg-sz-title'), false);
+    // Acordeón: abrir Precio cierra Título
+    await page.click('.st-blk[data-blk="title"] .st-head');
+    assert.strictEqual(await vis('#cfg-sz-title'), true);
+    await page.click('.st-blk[data-blk="price"] .st-head');
+    assert.strictEqual(await vis('#cfg-sz-title'), false);
+    assert.strictEqual(await vis('#cfg-sz-price'), true);
+    // El resumen refleja el valor actual
+    await page.locator('#cfg-sz-price').evaluate(el => { el.value = '0.9'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.selectOption('#cfg-price-font', "'Poppins',sans-serif");
+    assert.strictEqual(await page.textContent('#sum-price .sum-txt'), 'Poppins · 0.9');
+    // Logo y color: el color principal sigue funcionando desde su nueva sección
+    await page.click('#panel-marca .pn-head');
+    await page.fill('#cfg-color + .hex-text', '#123456');
+    assert.strictEqual(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--brand-color').trim()), '#123456');
+    // Recargar: las secciones abiertas siguen abiertas (preferencia de la pantalla, no del proyecto)
+    await page.reload();
+    await page.waitForFunction(() => document.querySelectorAll('.a4-page').length > 0);
+    assert.strictEqual(await vis('#cfg-color'), true);
+    assert.strictEqual(await vis('.st-blk[data-blk="title"] .st-head'), true);
+  });
+});
+
+test('panel izquierdo: restablecer textos vuelve a los valores de fábrica y se puede deshacer', async () => {
+  await withApp(async ({ page }) => {
+    const read = () => page.evaluate(() => ({
+      font: document.getElementById('cfg-title-font').value, sz: document.getElementById('cfg-sz-title').value,
+      color: document.getElementById('cfg-title-color').value, hex: document.querySelector('#cfg-title-color + .hex-text').value,
+      w: document.getElementById('cfg-pgnum-weight').value, brand: document.getElementById('cfg-color').value,
+      css: getComputedStyle(document.documentElement).getPropertyValue('--font-size-title').trim(),
+    }));
+    const factory = await read();
+    await page.evaluate(() => {
+      document.getElementById('cfg-title-font').value = "'Inter',sans-serif";
+      document.getElementById('cfg-sz-title').value = '1.2';
+      document.getElementById('cfg-title-color').value = '#ff0000';
+      document.querySelector('#cfg-title-color + .hex-text').value = '#ff0000';
+      document.getElementById('cfg-pgnum-weight').value = '400';
+      document.getElementById('cfg-color').value = '#00aa00';
+      updateGlobalConfig();
+    });
+    const changed = await read();
+    await page.click('#panel-estilos .pn-head');
+    await page.click('text=Restablecer textos');
+    const reset = await read();
+    assert.deepStrictEqual({ ...reset, brand: undefined }, { ...factory, brand: undefined });
+    assert.strictEqual(reset.brand, '#00aa00', 'el color principal no es un "texto": no se toca');
+    assert.strictEqual(reset.w, '700');
+    await page.click('#app-toast button');
+    assert.deepStrictEqual(await read(), changed);
+  });
+});
+
+test('panel izquierdo: las miniaturas muestran el subtítulo y se actualizan al escribir', async () => {
+  await withApp(async ({ page }) => {
+    await setPages(page, [
+      { ...contentPage([normalProduct(1)]), title: 'HERRAMIENTAS MANUALES', subtitle: 'PINZAS Y ALICATES' },
+      { ...contentPage([normalProduct(2)]), title: 'HERRAMIENTAS MANUALES', subtitle: 'PICO DE LORO' },
+      { ...contentPage([normalProduct(3)]), title: 'BULONERÍA', subtitle: '' },
+    ]);
+    const thumbs = () => page.evaluate(() => [...document.querySelectorAll('.carousel-page-thumb')].map(t => [t.querySelector('.carousel-thumb-label').textContent, t.title]));
+    assert.deepStrictEqual(await thumbs(), [
+      ['PINZAS Y ALICATES', 'HERRAMIENTAS MANUALES — PINZAS Y ALICATES'],
+      ['PICO DE LORO', 'HERRAMIENTAS MANUALES — PICO DE LORO'],
+      ['BULONERÍA', 'BULONERÍA'],
+    ]);
+    await page.evaluate(() => selectPage(1));
+    const sub = page.locator('#active-page-config-box input[placeholder="Subtítulo"]');
+    await sub.fill('TENAZAS');
+    assert.deepStrictEqual((await thumbs())[1], ['TENAZAS', 'HERRAMIENTAS MANUALES — TENAZAS']);
+    // Cuadrícula: varias miniaturas por fila, sin scroll horizontal
+    const g = await page.evaluate(() => {
+      const c = document.getElementById('page-carousel'), t = c.querySelectorAll('.carousel-page-thumb');
+      return { sameRow: Math.abs(t[0].getBoundingClientRect().top - t[2].getBoundingClientRect().top) < 2, hScroll: c.scrollWidth > c.clientWidth + 1 };
+    });
+    assert.deepStrictEqual(g, { sameRow: true, hScroll: false });
   });
 });
