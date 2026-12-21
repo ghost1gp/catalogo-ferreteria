@@ -568,7 +568,8 @@ test('índice alfabético: entradas sueltas A–Z con letras, sin grupos, acento
 test('contratapa: va al final, las hojas nuevas quedan antes y no cambia la numeración', async () => {
   await withApp(async ({ page, errors }) => {
     await setPages(page, [contentPage([normalProduct(1)]), contentPage([normalProduct(2)])]);
-    await menuClick(page, '.tb-menu button[onclick="addBackPage()"]');
+    await page.click('.rail-btn[data-tab="agregar"]');
+    await page.click('.add-tile[onclick="addBackPage()"]');
     await page.evaluate(() => { addBackPage(); addNewPage(); });
     const r = await page.evaluate(() => ({
       types: catalogPages.map(p => p.pageType),
@@ -703,18 +704,19 @@ test('barra superior: menús agrupados que se abren, se cierran y se manejan con
       menus: [...document.querySelectorAll('.tb-trigger')].map(b => b.textContent.replace(/[▾\s]+/g, ' ').trim()),
       visibleButtons: [...document.querySelectorAll('header button')].filter(b => b.offsetParent !== null).length,
     }));
-    assert.deepStrictEqual(r.menus, ['📁 Archivo', '➕ Agregar hoja', '📦 Productos', '💲 Precios']);
-    assert.ok(r.visibleButtons <= 7, 'a la vista quedan pocos botones: ' + r.visibleButtons);
-    assert.ok(!(await page.isVisible('.tb-menu button[onclick="addBackPage()"]')), 'las opciones están escondidas hasta abrir el menú');
+    assert.deepStrictEqual(r.menus, ['Archivo', 'Productos', 'Precios'], 'agregar hojas vive en la barra lateral');
+    assert.ok(r.visibleButtons <= 6, 'a la vista quedan pocos botones: ' + r.visibleButtons);
+    assert.strictEqual(await page.locator('#bento-root > header').evaluate(h => /[\u{1F300}-\u{1FAFF}]/u.test(h.textContent)), false, 'sin emojis en la barra');
+    assert.ok(!(await page.isVisible('.tb-menu button[onclick="openPctUpdate()"]')), 'las opciones están escondidas hasta abrir el menú');
 
-    await page.click('.tb-trigger:has-text("Agregar hoja")');
-    assert.ok(await page.isVisible('.tb-menu button[onclick="addBackPage()"]'));
+    await page.click('.tb-trigger:has-text("Precios")');
+    assert.ok(await page.isVisible('.tb-menu button[onclick="openPctUpdate()"]'));
     // Teclado: flecha abajo y Enter
     await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
-    assert.strictEqual(await page.evaluate(() => catalogPages[0].pageType), 'index', 'Enter eligió "Índice"');
+    assert.ok(await page.isVisible('#pct-modal'), 'Enter eligió "Aumento o descuento %"');
     assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.tb-dd.open').length), 0, 'el menú se cierra al elegir');
+    await page.evaluate(() => closePctUpdate && closePctUpdate());
 
     // Clic afuera y Escape cierran
     await page.click('.tb-trigger:has-text("Precios")');
@@ -955,5 +957,79 @@ test('barra inferior: tira de páginas y cuadrícula con miniaturas reales que l
     // PDF: las miniaturas no se imprimen
     await page.emulateMedia({ media: 'print' });
     assert.strictEqual(await page.locator('#page-strip').isVisible(), false);
+  });
+});
+
+test('marcas: la paleta está en la pestaña Marcas, debajo del logo', async () => {
+  await withApp(async ({ page }) => {
+    assert.strictEqual(await page.locator('#right-panel #brand-palette-list').count(), 0, 'ya no está a la derecha');
+    assert.strictEqual(await page.locator('#brand-palette-list').isVisible(), false);
+    await page.click('.rail-btn[data-tab="marca"]');
+    assert.strictEqual(await page.textContent('.rail-btn[data-tab="marca"]'), 'Marcas');
+    assert.strictEqual(await page.locator('#brand-palette-list').isVisible(), true);
+    const order = await page.evaluate(() => document.getElementById('panel-marca').compareDocumentPosition(document.getElementById('panel-marcas-paleta')) & Node.DOCUMENT_POSITION_FOLLOWING);
+    assert.ok(order, 'debajo de Logo y color');
+    const n0 = await page.evaluate(() => brandPalette.length);
+    await page.click('text=Nueva marca');
+    assert.strictEqual(await page.evaluate(() => brandPalette.length), n0 + 1);
+    await page.click('.rail-btn[data-tab="textos"]');
+    assert.strictEqual(await page.locator('#brand-palette-list').isVisible(), false);
+  });
+});
+
+test('panel de productos: encabezado, plegar sin redibujar y plegar todos', async () => {
+  await withApp(async ({ page }) => {
+    await setPages(page, [{ ...contentPage([normalProduct(1), normalProduct(2), normalProduct(3)]), subtitle: 'PINZAS' }]);
+    assert.strictEqual(await page.textContent('#products-section-title'), 'Productos');
+    assert.strictEqual(await page.textContent('#products-section-sub'), 'Hoja 1 · 3 productos · PINZAS');
+    const title1 = await page.textContent('.item-card-editor[data-prod-idx="1"] .ice-title');
+    assert.ok(title1.length > 0);
+    // Plegar uno: la tarjeta es la misma (no se rearma el panel)
+    await page.evaluate(() => { window._card = document.querySelector('.item-card-editor[data-prod-idx="1"]'); });
+    const wasCollapsed = await page.evaluate(() => catalogPages[0].products[1].collapsed);
+    await page.click('.item-card-editor[data-prod-idx="1"] .item-card-header');
+    assert.strictEqual(await page.evaluate(() => catalogPages[0].products[1].collapsed), !wasCollapsed);
+    assert.strictEqual(await page.evaluate(() => window._card === document.querySelector('.item-card-editor[data-prod-idx="1"]')), true);
+    // Plegar todos / desplegar todos
+    await page.evaluate(() => catalogPages[0].products.forEach(p => p.collapsed = false) || renderEditors());
+    await page.click('#rp-fold');
+    assert.deepStrictEqual(await page.evaluate(() => catalogPages[0].products.map(p => p.collapsed)), [true, true, true]);
+    assert.strictEqual(await page.getAttribute('#rp-fold', 'title'), 'Desplegar todos');
+    await page.click('#rp-fold');
+    assert.deepStrictEqual(await page.evaluate(() => catalogPages[0].products.map(p => p.collapsed)), [false, false, false]);
+    // Botones con íconos de línea, sin emojis
+    assert.strictEqual(await page.locator('#right-panel').evaluate(el => /[\u{1F300}-\u{1FAFF}▲▼⧉►]/u.test(el.querySelector('.rp-head').textContent + [...el.querySelectorAll('.item-card-header')].map(h => h.textContent).join(''))), false);
+    // Editar el nombre actualiza el encabezado de la tarjeta
+    await page.fill('.item-card-editor[data-prod-idx="0"] input[placeholder="Nombre del producto"]', 'PINZA NUEVA');
+    assert.strictEqual(await page.textContent('.item-card-editor[data-prod-idx="0"] .ice-title'), 'PINZA NUEVA');
+    // En el índice, el encabezado cambia y no ofrece "+ Producto"
+    await page.evaluate(() => addIndexPage());
+    assert.strictEqual(await page.textContent('#products-section-title'), 'Entradas del índice');
+    assert.strictEqual(await page.locator('#rp-tools').isVisible(), false);
+  });
+});
+
+test('navegar entre hojas no rearma el visor; en pantalla completa se pasa de hoja con el teclado', async () => {
+  await withApp(async ({ page }) => {
+    await setPages(page, [1, 2, 3, 4].map(k => contentPage([normalProduct(k)])));
+    await page.evaluate(() => { activePageIndex = 0; refreshSidePanels(true); window._pg0 = document.querySelectorAll('#preview-area > .a4-page')[0]; window._rp = 0; const o = renderPreview; window.renderPreview = function () { window._rp++; return o.apply(this, arguments); }; });
+    await page.click('#page-carousel .carousel-page-thumb >> nth=2');
+    await page.fill('#bb-page-input', '4'); await page.press('#bb-page-input', 'Enter');
+    assert.strictEqual(await page.evaluate(() => activePageIndex), 3);
+    assert.strictEqual(await page.evaluate(() => window._rp), 0, 'no se volvió a dibujar ninguna hoja');
+    assert.strictEqual(await page.textContent('#products-section-sub'), 'Hoja 4 · 1 producto · CATEGORÍA');
+    // Pantalla completa (simulada): las teclas cambian de hoja y los paneles se actualizan al salir
+    await page.evaluate(() => { window.isFullscreen = () => true; });
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('PageUp');
+    assert.strictEqual(await page.evaluate(() => activePageIndex), 1);
+    assert.strictEqual(await page.textContent('#products-section-sub'), 'Hoja 4 · 1 producto · CATEGORÍA', 'los paneles esperan');
+    await page.keyboard.press('Home');
+    assert.strictEqual(await page.evaluate(() => activePageIndex), 0);
+    await page.keyboard.press('End');
+    assert.strictEqual(await page.evaluate(() => activePageIndex), 3);
+    await page.evaluate(() => { window.isFullscreen = () => false; refreshSidePanels(true); });
+    assert.strictEqual(await page.textContent('#products-section-sub'), 'Hoja 4 · 1 producto · CATEGORÍA');
+    assert.strictEqual(await page.evaluate(() => window._rp), 0);
   });
 });
