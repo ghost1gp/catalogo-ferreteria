@@ -490,7 +490,7 @@ test('fotos: al subir una foto se optimiza, y "Optimizar fotos" achica las ya ca
 test('número de hoja: fuente, color, grosor y tamaño configurables y guardados', async () => {
   await withApp(async ({ page }) => {
     await setPages(page, [contentPage([normalProduct(1)])]);
-    await page.click('#panel-estilos .pn-head');
+    await page.click('.rail-btn[data-tab="textos"]');
     await page.click('.st-blk[data-blk="pgnum"] .st-head');
     await page.selectOption('#cfg-pgnum-font', "'Inter',sans-serif");
     await page.selectOption('#cfg-pgnum-weight', '900');
@@ -568,7 +568,7 @@ test('índice alfabético: entradas sueltas A–Z con letras, sin grupos, acento
 test('contratapa: va al final, las hojas nuevas quedan antes y no cambia la numeración', async () => {
   await withApp(async ({ page, errors }) => {
     await setPages(page, [contentPage([normalProduct(1)]), contentPage([normalProduct(2)])]);
-    await menuClick(page, 'button[onclick="addBackPage()"]');
+    await menuClick(page, '.tb-menu button[onclick="addBackPage()"]');
     await page.evaluate(() => { addBackPage(); addNewPage(); });
     const r = await page.evaluate(() => ({
       types: catalogPages.map(p => p.pageType),
@@ -705,10 +705,10 @@ test('barra superior: menús agrupados que se abren, se cierran y se manejan con
     }));
     assert.deepStrictEqual(r.menus, ['📁 Archivo', '➕ Agregar hoja', '📦 Productos', '💲 Precios']);
     assert.ok(r.visibleButtons <= 7, 'a la vista quedan pocos botones: ' + r.visibleButtons);
-    assert.ok(!(await page.isVisible('button[onclick="addBackPage()"]')), 'las opciones están escondidas hasta abrir el menú');
+    assert.ok(!(await page.isVisible('.tb-menu button[onclick="addBackPage()"]')), 'las opciones están escondidas hasta abrir el menú');
 
     await page.click('.tb-trigger:has-text("Agregar hoja")');
-    assert.ok(await page.isVisible('button[onclick="addBackPage()"]'));
+    assert.ok(await page.isVisible('.tb-menu button[onclick="addBackPage()"]'));
     // Teclado: flecha abajo y Enter
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowDown');
@@ -739,14 +739,15 @@ test('contratapa: el bloque de contactos queda centrado en la hoja', async () =>
   });
 });
 
-test('panel izquierdo: secciones plegadas que se abren de a una y recuerdan su estado', async () => {
+test('barra lateral: una pestaña a la vez, tocar la activa oculta el panel y se recuerda', async () => {
   await withApp(async ({ page }) => {
     const vis = sel => page.locator(sel).isVisible();
-    // De entrada: hojas a la vista, logo/color y textos plegados
+    // De entrada: Hojas
     assert.strictEqual(await vis('#page-carousel'), true);
     assert.strictEqual(await vis('#cfg-color'), false);
     assert.strictEqual(await vis('#cfg-sz-title'), false);
-    await page.click('#panel-estilos .pn-head');
+    await page.click('.rail-btn[data-tab="textos"]');
+    assert.strictEqual(await vis('#page-carousel'), false);
     assert.strictEqual(await vis('.st-blk[data-blk="title"] .st-head'), true);
     assert.strictEqual(await vis('#cfg-sz-title'), false);
     // Acordeón: abrir Precio cierra Título
@@ -755,19 +756,30 @@ test('panel izquierdo: secciones plegadas que se abren de a una y recuerdan su e
     await page.click('.st-blk[data-blk="price"] .st-head');
     assert.strictEqual(await vis('#cfg-sz-title'), false);
     assert.strictEqual(await vis('#cfg-sz-price'), true);
-    // El resumen refleja el valor actual
     await page.locator('#cfg-sz-price').evaluate(el => { el.value = '0.9'; el.dispatchEvent(new Event('input', { bubbles: true })); });
     await page.selectOption('#cfg-price-font', "'Poppins',sans-serif");
     assert.strictEqual(await page.textContent('#sum-price .sum-txt'), 'Poppins · 0.9');
-    // Logo y color: el color principal sigue funcionando desde su nueva sección
-    await page.click('#panel-marca .pn-head');
+    // Marca: el color principal funciona desde su pestaña
+    await page.click('.rail-btn[data-tab="marca"]');
     await page.fill('#cfg-color + .hex-text', '#123456');
     assert.strictEqual(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--brand-color').trim()), '#123456');
-    // Recargar: las secciones abiertas siguen abiertas (preferencia de la pantalla, no del proyecto)
+    // Agregar: los atajos agregan hojas
+    await page.click('.rail-btn[data-tab="agregar"]');
+    const n0 = await page.evaluate(() => catalogPages.length);
+    await page.click('.add-tile:has-text("Hoja de productos")');
+    assert.strictEqual(await page.evaluate(() => catalogPages.length), n0 + 1);
+    // Tocar la pestaña activa oculta el panel; el visor gana ancho
+    const w0 = await page.evaluate(() => document.getElementById('center-panel').offsetWidth);
+    await page.click('.rail-btn[data-tab="agregar"]');
+    assert.strictEqual(await vis('#left-panel'), false);
+    assert.ok(await page.evaluate(() => document.getElementById('center-panel').offsetWidth) > w0 + 250);
+    assert.strictEqual(await page.locator('.rail-btn.active').count(), 0);
+    // Recargar: sigue igual; tocar otra pestaña lo vuelve a mostrar
     await page.reload();
     await page.waitForFunction(() => document.querySelectorAll('.a4-page').length > 0);
+    assert.strictEqual(await vis('#left-panel'), false);
+    await page.click('.rail-btn[data-tab="marca"]');
     assert.strictEqual(await vis('#cfg-color'), true);
-    assert.strictEqual(await vis('.st-blk[data-blk="title"] .st-head'), true);
   });
 });
 
@@ -790,7 +802,7 @@ test('panel izquierdo: restablecer textos vuelve a los valores de fábrica y se 
       updateGlobalConfig();
     });
     const changed = await read();
-    await page.click('#panel-estilos .pn-head');
+    await page.click('.rail-btn[data-tab="textos"]');
     await page.click('text=Restablecer textos');
     const reset = await read();
     assert.deepStrictEqual({ ...reset, brand: undefined }, { ...factory, brand: undefined });
@@ -824,5 +836,124 @@ test('panel izquierdo: las miniaturas muestran el subtítulo y se actualizan al 
       return { sameRow: Math.abs(t[0].getBoundingClientRect().top - t[2].getBoundingClientRect().top) < 2, hScroll: c.scrollWidth > c.clientWidth + 1 };
     });
     assert.deepStrictEqual(g, { sameRow: true, hScroll: false });
+  });
+});
+
+test('barra inferior: número de hoja editable para ir a una hoja', async () => {
+  await withApp(async ({ page }) => {
+    await setPages(page, [1, 2, 3, 4, 5].map(k => ({ ...contentPage([normalProduct(k)]), subtitle: 'S' + k })));
+    assert.strictEqual(await page.inputValue('#bb-page-input'), '1');
+    assert.strictEqual(await page.textContent('#bb-page-total'), '5');
+    await page.fill('#bb-page-input', '4');
+    await page.press('#bb-page-input', 'Enter');
+    assert.strictEqual(await page.evaluate(() => activePageIndex), 3);
+    await until(page, () => { const r = document.querySelectorAll('#preview-area > .a4-page')[3].getBoundingClientRect(), a = document.getElementById('preview-area').getBoundingClientRect(); return r.top < a.bottom && r.bottom > a.top; });
+    // Fuera de rango: va a la última; texto inválido: vuelve al actual
+    await page.fill('#bb-page-input', '99'); await page.press('#bb-page-input', 'Enter');
+    assert.strictEqual(await page.evaluate(() => activePageIndex), 4);
+    assert.strictEqual(await page.inputValue('#bb-page-input'), '5');
+    await page.fill('#bb-page-input', 'abc'); await page.press('#bb-page-input', 'Enter');
+    assert.strictEqual(await page.inputValue('#bb-page-input'), '5');
+    // Al elegir otra hoja desde el panel, el número se actualiza
+    await page.evaluate(() => selectPage(1));
+    assert.strictEqual(await page.inputValue('#bb-page-input'), '2');
+  });
+});
+
+test('notas: por hoja, se guardan con el proyecto y no salen en la hoja ni en el PDF', async () => {
+  await withApp(async ({ page }) => {
+    await setPages(page, [contentPage([normalProduct(1)]), contentPage([normalProduct(2)])]);
+    const html0 = await page.evaluate(() => document.querySelectorAll('#preview-area > .a4-page')[0].outerHTML);
+    await page.click('#bb-notes');
+    assert.strictEqual(await page.locator('#notes-text').isVisible(), true);
+    await page.fill('#notes-text', 'Confirmar precio de la pinza');
+    await page.evaluate(() => selectPage(1));
+    assert.strictEqual(await page.inputValue('#notes-text'), '');
+    await page.fill('#notes-text', 'Falta foto');
+    await page.evaluate(() => selectPage(0));
+    assert.strictEqual(await page.inputValue('#notes-text'), 'Confirmar precio de la pinza');
+    const r = await page.evaluate(() => ({
+      saved: collectState().catalogPages.map(p => p.notes),
+      dot: !!document.querySelector('#bb-notes .bb-dot'),
+      marks: [...document.querySelectorAll('#page-carousel .carousel-page-thumb')].map(t => !!t.querySelector('.thumb-note')),
+      html: document.querySelectorAll('#preview-area > .a4-page')[0].outerHTML,
+    }));
+    assert.deepStrictEqual(r.saved, ['Confirmar precio de la pinza', 'Falta foto']);
+    assert.strictEqual(r.dot, true);
+    assert.deepStrictEqual(r.marks, [true, true]);
+    assert.strictEqual(r.html, html0, 'la hoja no cambia por tener notas');
+    await page.emulateMedia({ media: 'print' });
+    assert.strictEqual(await page.locator('#notes-panel').isVisible(), false);
+    assert.strictEqual(await page.locator('#bottom-bar').isVisible(), false);
+    await page.emulateMedia({ media: 'screen' });
+    // Al reabrir el proyecto las notas siguen
+    await page.evaluate(() => applyState(JSON.parse(JSON.stringify(collectState()))));
+    assert.strictEqual(await page.evaluate(() => catalogPages[1].notes), 'Falta foto');
+    await page.click('#bb-notes');
+    assert.strictEqual(await page.locator('#notes-panel').isVisible(), false, 'se cierra');
+  });
+});
+
+test('barra inferior: zoom con menú, ajustar a la pantalla y al ancho', async () => {
+  await withApp(async ({ page }) => {
+    await setPages(page, [contentPage([normalProduct(1)])]);
+    await page.click('#preview-zoom-label');
+    await page.click('#zoom-menu button:has-text("150%")');
+    assert.strictEqual(await page.evaluate(() => previewZoom), 150);
+    assert.strictEqual(await page.textContent('#preview-zoom-label'), '150%');
+    assert.strictEqual(await page.locator('#zoom-menu').isVisible(), false);
+    const fits = async mode => {
+      await page.click('#preview-zoom-label');
+      await page.click(`#zoom-menu button:has-text("${mode}")`);
+      return page.evaluate(() => {
+        const a = document.getElementById('preview-area'), p = document.querySelector('#preview-area > .a4-page').getBoundingClientRect();
+        return { w: p.width, h: p.height, aw: a.clientWidth - 64, ah: a.clientHeight - 64 };
+      });
+    };
+    const f = await fits('Ajustar a la pantalla');
+    assert.ok(f.w <= f.aw + 1 && f.h <= f.ah + 1, JSON.stringify(f));
+    assert.ok(f.h > f.ah - 15 || f.w > f.aw - 15, 'ocupa el espacio disponible');
+    const w = await fits('Ajustar al ancho');
+    assert.ok(Math.abs(w.w - w.aw) < 10, JSON.stringify(w));
+  });
+});
+
+test('barra inferior: tira de páginas y cuadrícula con miniaturas reales que llevan a la hoja', async () => {
+  await withApp(async ({ page }) => {
+    await setPages(page, [1, 2, 3, 4].map(k => ({ ...contentPage([normalProduct(k)]), subtitle: 'SECCIÓN ' + k })));
+    const count = () => page.evaluate(() => ({ all: document.querySelectorAll('.a4-page').length, preview: document.querySelectorAll('#preview-area > .a4-page').length }));
+    await page.click('#bb-pages');
+    assert.strictEqual(await page.locator('#page-strip .pthumb').count(), 5, '4 hojas + botón de agregar');
+    assert.strictEqual(await page.locator('#page-strip .pthumb .a4-page').count(), 4);
+    assert.strictEqual(await page.locator('#page-strip [id]').count(), 0, 'las copias no repiten ids');
+    await page.click('#page-strip .pthumb[data-idx="2"]');
+    assert.strictEqual(await page.evaluate(() => activePageIndex), 2);
+    await until(page, () => document.querySelector('#page-strip .pthumb[data-idx="2"]')?.classList.contains('active'));
+    // Editar una hoja actualiza su miniatura
+    await page.evaluate(() => { catalogPages[0].title = 'TÍTULO NUEVO'; renderPreview(); });
+    await until(page, () => (document.querySelector('#page-strip .pthumb[data-idx="0"]')?.textContent || '').includes('TÍTULO NUEVO'));
+    // El "+" agrega una hoja
+    await page.click('#page-strip .pthumb:not([data-idx])');
+    assert.strictEqual(await page.evaluate(() => catalogPages.length), 5);
+    // Se cierra
+    await page.click('#bb-pages');
+    assert.strictEqual(await page.locator('#page-strip').isVisible(), false);
+    await page.click('#bb-pages');
+    // Cuadrícula
+    await page.click('#bb-grid');
+    assert.strictEqual(await page.locator('#gv-grid .pthumb').count(), 5);
+    assert.strictEqual(await page.textContent('#gv-grid .pthumb[data-idx="1"] small'), 'SECCIÓN 2');
+    // Las copias no confunden a la app: la detección de desbordes sigue mirando solo las hojas reales
+    assert.strictEqual((await count()).preview, 5);
+    await page.evaluate(() => checkPageOverflow());
+    await page.click('#gv-grid .pthumb[data-idx="1"]');
+    assert.strictEqual(await page.locator('#grid-view').isVisible(), false);
+    assert.strictEqual(await page.evaluate(() => activePageIndex), 1);
+    await page.click('#bb-grid');
+    await page.keyboard.press('Escape');
+    assert.strictEqual(await page.locator('#grid-view').isVisible(), false);
+    // PDF: las miniaturas no se imprimen
+    await page.emulateMedia({ media: 'print' });
+    assert.strictEqual(await page.locator('#page-strip').isVisible(), false);
   });
 });
