@@ -8,6 +8,14 @@ let browser;
 test.before(async () => { browser = await launch(); });
 test.after(async () => { await browser.close(); });
 
+/* Hace clic en una opción de un menú de la barra superior: primero abre el menú, como una persona */
+async function menuClick(page, selector) {
+  const item = page.locator(selector);
+  const trigger = item.locator('xpath=ancestor::div[contains(@class,"tb-dd")]/button[contains(@class,"tb-trigger")]');
+  if (await trigger.count()) await trigger.click();
+  await item.click();
+}
+
 async function withApp(fn) {
   const app = await openApp(browser);
   try { await fn(app); } finally { await app.context.close(); }
@@ -218,7 +226,7 @@ test('aumento %: sube todos los precios de todos los tipos, redondea y se puede 
       ]),
       contentPage([{ ...normalProduct(4), brand: 'BREMEN', productType: 'boltmatrix', matrixCols: ['1"'], matrixRows: [{ name: 'M6', cells: [{ code: 'B1', price: '$ 50,00' }] }] }]),
     ]);
-    await page.click('button[onclick="openPctUpdate()"]');
+    await menuClick(page, 'button[onclick="openPctUpdate()"]');
     await page.fill('#pct-value', '10');
     await page.selectOption('#pct-round', '10');
     await page.evaluate(() => pctPreview());
@@ -254,7 +262,7 @@ test('aumento %: por marca o por hoja, descuento con redondeo al más cercano', 
       contentPage([normalProduct(3, 1, { brand: 'BREMEN', items: [{ size: 'A', code: 'X3', pack: '', price: '$ 1.000,00' }] })]),
     ]);
     const prices = () => page.evaluate(() => catalogPages.flatMap(pg => pg.products.map(p => p.items[0].price)));
-    await page.click('button[onclick="openPctUpdate()"]');
+    await menuClick(page, 'button[onclick="openPctUpdate()"]');
     await page.selectOption('#pct-scope', 'brand');
     await page.selectOption('#pct-sub', 'BREMEN');
     await page.fill('#pct-value', '-7,5');
@@ -263,7 +271,7 @@ test('aumento %: por marca o por hoja, descuento con redondeo al más cercano', 
     await page.click('#pct-go');
     assert.deepStrictEqual(await prices(), ['$ 925,00', '$ 1.000,00', '$ 925,00']);
 
-    await page.click('button[onclick="openPctUpdate()"]');
+    await menuClick(page, 'button[onclick="openPctUpdate()"]');
     await page.selectOption('#pct-scope', 'page');
     await page.selectOption('#pct-sub', '1');
     await page.fill('#pct-value', '20');
@@ -275,7 +283,7 @@ test('aumento %: por marca o por hoja, descuento con redondeo al más cercano', 
 
 test('aumento %: porcentaje inválido no deja aplicar', async () => {
   await withApp(async ({ page }) => {
-    await page.click('button[onclick="openPctUpdate()"]');
+    await menuClick(page, 'button[onclick="openPctUpdate()"]');
     for (const v of ['0', 'abc', '-100']) {
       await page.fill('#pct-value', v);
       assert.ok(await page.isDisabled('#pct-go'), 'deshabilitado con ' + v);
@@ -470,7 +478,7 @@ test('fotos: al subir una foto se optimiza, y "Optimizar fotos" achica las ya ca
     await page.waitForFunction(() => (catalogPages[0].products[0].image || '').startsWith('data:image/webp'));
 
     const before = await page.evaluate(() => catalogPages[0].products[1].image.length);
-    await page.click('button[onclick="optimizeAllImages()"]');
+    await menuClick(page, 'button[onclick="optimizeAllImages()"]');
     await page.waitForFunction(() => /optimizada/.test(document.getElementById('app-toast').textContent));
     const after = await page.evaluate(() => catalogPages[0].products[1].image);
     assert.ok(after.startsWith('data:image/webp') && after.length < before / 3);
@@ -558,7 +566,7 @@ test('índice alfabético: entradas sueltas A–Z con letras, sin grupos, acento
 test('contratapa: va al final, las hojas nuevas quedan antes y no cambia la numeración', async () => {
   await withApp(async ({ page, errors }) => {
     await setPages(page, [contentPage([normalProduct(1)]), contentPage([normalProduct(2)])]);
-    await page.click('button[onclick="addBackPage()"]');
+    await menuClick(page, 'button[onclick="addBackPage()"]');
     await page.evaluate(() => { addBackPage(); addNewPage(); });
     const r = await page.evaluate(() => ({
       types: catalogPages.map(p => p.pageType),
@@ -643,14 +651,14 @@ test('copias: se guarda una copia automática al editar, no más de una cada 20 
 
     // "Nuevo" guarda antes una copia forzada
     page.once('dialog', d => d.accept());
-    await page.click('button[onclick="newProject()"]');
+    await menuClick(page, 'button[onclick="newProject()"]');
     await until(page, async () => ((await idbGet('snaps')) || []).length === 2);
     const list = await snaps(page);
     assert.strictEqual(list[0].reason, 'antes de empezar uno nuevo');
     assert.ok(list[0].products >= 1);
 
     // Restaurar desde el modal
-    await page.click('#backup-btn');
+    await menuClick(page, '#backup-btn');
     await page.waitForSelector('#bk-list button:has-text("Restaurar")');
     page.once('dialog', d => d.accept());
     await page.locator('#bk-list button:has-text("Restaurar")').first().click();
@@ -676,13 +684,55 @@ test('copias: recordatorio si nunca se guardó en archivo; desaparece al guardar
   await withApp(async ({ page }) => {
     await page.evaluate(async () => { _restoredFromBrowser = true; await checkBackupReminder(); });
     assert.match(await page.textContent('#app-toast'), /no guardaste una copia/);
-    assert.ok(await page.isVisible('#backup-warn'));
+    assert.ok(await page.isVisible('#backup-warn-top'), 'punto naranja en el menú Archivo');
     const dl = page.waitForEvent('download');
     await page.click('#app-toast button');
     const file = await dl;
     assert.match(file.suggestedFilename(), /^catalogo-2027-.*\.json$/);
     await page.waitForFunction(() => document.getElementById('backup-warn').classList.contains('hidden'));
-    await page.click('#backup-btn');
+    await menuClick(page, '#backup-btn');
     await page.waitForFunction(() => /Última copia en archivo/.test(document.getElementById('bk-file-status').textContent));
+  });
+});
+
+test('barra superior: menús agrupados que se abren, se cierran y se manejan con teclado', async () => {
+  await withApp(async ({ page }) => {
+    const r = await page.evaluate(() => ({
+      menus: [...document.querySelectorAll('.tb-trigger')].map(b => b.textContent.replace(/[▾\s]+/g, ' ').trim()),
+      visibleButtons: [...document.querySelectorAll('header button')].filter(b => b.offsetParent !== null).length,
+    }));
+    assert.deepStrictEqual(r.menus, ['📁 Archivo', '➕ Agregar hoja', '📦 Productos', '💲 Precios']);
+    assert.ok(r.visibleButtons <= 7, 'a la vista quedan pocos botones: ' + r.visibleButtons);
+    assert.ok(!(await page.isVisible('button[onclick="addBackPage()"]')), 'las opciones están escondidas hasta abrir el menú');
+
+    await page.click('.tb-trigger:has-text("Agregar hoja")');
+    assert.ok(await page.isVisible('button[onclick="addBackPage()"]'));
+    // Teclado: flecha abajo y Enter
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    assert.strictEqual(await page.evaluate(() => catalogPages[0].pageType), 'index', 'Enter eligió "Índice"');
+    assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.tb-dd.open').length), 0, 'el menú se cierra al elegir');
+
+    // Clic afuera y Escape cierran
+    await page.click('.tb-trigger:has-text("Precios")');
+    await page.mouse.click(5, 600);
+    assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.tb-dd.open').length), 0);
+    await page.click('.tb-trigger:has-text("Productos")');
+    await page.keyboard.press('Escape');
+    assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.tb-dd.open').length), 0);
+  });
+});
+
+test('contratapa: el bloque de contactos queda centrado en la hoja', async () => {
+  await withApp(async ({ page }) => {
+    await page.evaluate(() => { addBackPage(); Object.assign(catalogPages[catalogPages.length - 1].back, { address: 'Av. 33 Esq. Av 2 -Centro-', phone: '+54 3644 433036', whatsapp: '+54 3644 325695', email: 'correo.largo.de.prueba@ejemplo.com', web: 'www.ejemplo.com.ar', social: '@ejemplo' }); renderPreview(); });
+    const r = await page.evaluate(() => {
+      const pg = document.querySelector('.back-page').getBoundingClientRect();
+      const items = [...document.querySelectorAll('.back-page .bk-item')].map(i => i.getBoundingClientRect());
+      const left = Math.min(...items.map(i => i.left)), right = Math.max(...items.map(i => i.right));
+      return { pageMid: (pg.left + pg.right) / 2, blockMid: (left + right) / 2 };
+    });
+    assert.ok(Math.abs(r.pageMid - r.blockMid) < 3, `centro de la hoja ${r.pageMid.toFixed(1)} vs bloque ${r.blockMid.toFixed(1)}`);
   });
 });

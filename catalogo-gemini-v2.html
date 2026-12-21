@@ -222,8 +222,9 @@
         .bk-name { font-size: 1.9rem; font-weight: 900; text-transform: uppercase; line-height: 1.1; color: #121212; }
         .bk-tag { font-size: 0.9rem; font-weight: 600; color: #71717a; text-transform: uppercase; letter-spacing: 0.2em; margin-top: 4px; }
         .bk-rule { width: 60mm; height: 4px; background: var(--header-line-color); border-radius: 2px; flex-shrink: 0; }
-        .bk-contacts { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 10mm; width: 100%; max-width: 165mm; text-align: left; }
-        .bk-contacts.bk-one { grid-template-columns: auto; justify-content: center; }
+        /* Dos columnas del ancho de su contenido, y el bloque centrado en la hoja */
+        .bk-contacts { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); justify-content: center; gap: 6mm 14mm; width: 100%; max-width: 175mm; text-align: left; }
+        .bk-contacts.bk-one { grid-template-columns: minmax(0, max-content); }
         .bk-item { display: flex; gap: 10px; align-items: center; min-width: 0; }
         .bk-ico { width: 34px; height: 34px; border-radius: 50%; background: var(--brand-color); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .bk-ico svg { width: 17px; height: 17px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -533,6 +534,23 @@
         #save-status.warn { color: #d97706; }
         .hdr-btn { padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; display: inline-flex; align-items: center; gap: 6px; transition: background .15s; }
         .hdr-btn:hover { background: #e2e8f0; }
+        /* Menús de la barra superior */
+        .tb-dd { position: relative; }
+        .tb-trigger { display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600; color: #334155; white-space: nowrap; transition: background .15s; }
+        .tb-trigger:hover, .tb-dd.open .tb-trigger { background: #f1f5f9; }
+        .tb-caret { font-size: 10px; color: #94a3b8; margin-left: 1px; }
+        .tb-dot { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; display: inline-block; }
+        .tb-dot.hidden { display: none; }
+        .tb-menu { display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 80; min-width: 290px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 18px 40px -8px rgba(15,23,42,.22), 0 4px 10px rgba(15,23,42,.06); padding: 6px; }
+        .tb-dd.open .tb-menu { display: block; }
+        .tb-item { width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 9px; text-align: left; }
+        .tb-item:hover, .tb-item:focus-visible { background: #f1f5f9; outline: none; }
+        .tb-ico { font-size: 16px; line-height: 20px; width: 20px; text-align: center; flex-shrink: 0; }
+        .tb-txt { display: flex; flex-direction: column; min-width: 0; }
+        .tb-txt b { font-size: 12.5px; font-weight: 600; color: #0f172a; display: flex; align-items: center; gap: 6px; }
+        .tb-txt small { font-size: 11px; color: #64748b; line-height: 1.35; }
+        .tb-txt kbd { margin-left: auto; font: 600 10px 'Inter', sans-serif; color: #64748b; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 5px; padding: 1px 5px; }
+        .tb-sep { height: 1px; background: #e2e8f0; margin: 5px 6px; }
         .hdr-sep { width: 1px; height: 20px; background: #e2e8f0; margin: 0 2px; }
         /* Imagen faltante o rota */
         .cat-card-img.img-missing { background: #f1f5f9; border: 1px dashed #cbd5e1; }
@@ -988,58 +1006,60 @@
     <!-- MAIN BENTO CONTAINER -->
     <div id="bento-root" class="h-full w-full p-4 flex flex-col gap-3">
         
-        <!-- HEADER / NAVBAR BENTO -->
-        <header class="no-print bg-bentoCard border border-bentoBorder rounded-2xl px-5 py-3 shadow-bento flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-3">
+        <!-- HEADER / NAVBAR: menús agrupados para no abrumar -->
+        <header class="no-print bg-bentoCard border border-bentoBorder rounded-2xl px-4 py-2.5 shadow-bento flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
                 <div class="bg-navy text-white text-xs font-black px-2.5 py-1 rounded-md tracking-wider">2027</div>
-                <div class="h-4 w-[1px] bg-slate-200"></div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-col leading-tight min-w-0">
                     <span class="font-extrabold text-slate-900 text-sm tracking-tight">CATÁLOGO</span>
-                    <span class="text-xs text-slate-400 font-medium hidden sm:inline">| Ferretería Avenida Web-to-Print</span>
+                    <span class="text-[10px] text-slate-400 font-medium whitespace-nowrap hidden xl:inline">Ferretería Avenida</span>
                 </div>
+                <span id="save-status" title="Tu trabajo se guarda solo en este navegador"></span>
             </div>
 
-            <!-- BOTONES DE ACCIÓN RÁPIDA -->
-            <div class="flex items-center gap-2">
-                <span id="save-status" title="Tu trabajo se guarda solo en este navegador"></span>
-                <button onclick="newProject()" class="hdr-btn" title="Empezar un catálogo vacío">Nuevo</button>
-                <button onclick="document.getElementById('project-file-input').click()" class="hdr-btn" title="Abrir un proyecto guardado (.json)">Abrir</button>
-                <button onclick="saveProjectFile()" class="hdr-btn" title="Guardar el proyecto en un archivo (Ctrl+S)">Guardar</button>
-                <button id="backup-btn" onclick="openBackups()" class="hdr-btn" title="Copias de seguridad: guardar en archivo y restaurar copias automáticas">🛟 Copias<span id="backup-warn" class="hidden" style="width:7px;height:7px;border-radius:50%;background:#f59e0b;display:inline-block;margin-left:2px"></span></button>
-                <button onclick="optimizeAllImages()" class="hdr-btn" title="Achica las fotos ya cargadas a un tamaño de impresión (WebP): el editor anda más rápido y el proyecto pesa mucho menos">Optimizar fotos</button>
-                <span class="hdr-sep"></span>
-                <button onclick="openImport()" title="Cargar productos desde una planilla de Excel o CSV" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition flex items-center gap-1.5">
-                    <span>📊</span> <span class="hidden sm:inline">Importar</span>
-                </button>
-                <button onclick="openExportPrices()" title="Exportar los productos del catálogo a una lista de precios en Excel o CSV" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition flex items-center gap-1.5">
-                    <span>⬇️</span> <span class="hidden sm:inline">Exportar precios</span>
-                </button>
-                <button onclick="openPriceUpdate()" title="Actualizar precios por código desde un Excel o CSV, sin tocar el resto del diseño" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition flex items-center gap-1.5">
-                    <span>💲</span> <span class="hidden sm:inline">Actualizar precios</span>
-                </button>
-                <button onclick="openPctUpdate()" title="Subir o bajar precios por porcentaje (todo el catálogo, una hoja o una marca)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition flex items-center gap-1.5">
-                    <span>📈</span> <span class="hidden sm:inline">Aumento %</span>
-                </button>
-                <button onclick="openSR()" title="Buscar y reemplazar texto en todo el catálogo" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition flex items-center gap-1.5">
-                    <span>🔎</span> <span class="hidden sm:inline">Buscar y reemplazar</span>
-                </button>
-                <button onclick="addCoverPage()" title="Agregar una carátula al inicio" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100 transition flex items-center gap-1.5">
-                    <span>🖼️</span> <span class="hidden sm:inline">Carátula</span>
-                </button>
-                <button onclick="addIndexPage()" title="Agregar un índice después de la carátula (se arma solo con las secciones)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition flex items-center gap-1.5">
-                    <span>📑</span> <span class="hidden sm:inline">Índice</span>
-                </button>
-                <button onclick="addBackPage()" title="Agregar una contratapa al final, con datos de contacto y un código QR" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition flex items-center gap-1.5">
-                    <span>🔚</span> <span class="hidden sm:inline">Contratapa</span>
-                </button>
-                <button onclick="addNewPage()" title="Agregar una hoja A4 al final" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5">
-                    <span>📄</span> <span>+ Hoja</span>
-                </button>
+            <nav class="flex items-center gap-1" aria-label="Menú principal">
+                <div class="tb-dd">
+                    <button type="button" class="tb-trigger" aria-haspopup="true" aria-expanded="false" onclick="toggleMenu(this)">📁 Archivo<span class="backup-warn tb-dot hidden" id="backup-warn-top" title="Hace tiempo que no guardás una copia"></span><span class="tb-caret">▾</span></button>
+                    <div class="tb-menu" role="menu">
+                        <button type="button" class="tb-item" role="menuitem" onclick="newProject()"><span class="tb-ico">📄</span><span class="tb-txt"><b>Nuevo catálogo</b><small>Empezar uno vacío (conserva logo, marcas y estilos)</small></span></button>
+                        <button type="button" class="tb-item" role="menuitem" onclick="document.getElementById('project-file-input').click()"><span class="tb-ico">📂</span><span class="tb-txt"><b>Abrir…</b><small>Un proyecto guardado en tu compu (.json)</small></span></button>
+                        <button type="button" class="tb-item" role="menuitem" onclick="saveProjectFile()"><span class="tb-ico">💾</span><span class="tb-txt"><b>Guardar copia<kbd>Ctrl+S</kbd></b><small>Descargar el proyecto en un archivo</small></span></button>
+                        <div class="tb-sep"></div>
+                        <button type="button" class="tb-item" role="menuitem" id="backup-btn" onclick="openBackups()"><span class="tb-ico">🛟</span><span class="tb-txt"><b>Copias de seguridad<span class="backup-warn tb-dot hidden" id="backup-warn"></span></b><small>Restaurar una copia automática</small></span></button>
+                        <button type="button" class="tb-item" role="menuitem" onclick="optimizeAllImages()"><span class="tb-ico">🗜️</span><span class="tb-txt"><b>Optimizar fotos</b><small>Achicarlas para que el editor ande más rápido</small></span></button>
+                    </div>
+                </div>
+                <div class="tb-dd">
+                    <button type="button" class="tb-trigger" aria-haspopup="true" aria-expanded="false" onclick="toggleMenu(this)">➕ Agregar hoja<span class="tb-caret">▾</span></button>
+                    <div class="tb-menu" role="menu">
+                        <button type="button" class="tb-item" role="menuitem" onclick="addNewPage()"><span class="tb-ico">📄</span><span class="tb-txt"><b>Hoja de productos</b><small>Una hoja A4 nueva, al final</small></span></button>
+                        <button type="button" class="tb-item" role="menuitem" onclick="addCoverPage()"><span class="tb-ico">🖼️</span><span class="tb-txt"><b>Carátula</b><small>Imagen de tapa, al principio</small></span></button>
+                        <button type="button" class="tb-item" role="menuitem" onclick="addIndexPage()"><span class="tb-ico">📑</span><span class="tb-txt"><b>Índice</b><small>Se arma solo con las secciones</small></span></button>
+                        <button type="button" class="tb-item" role="menuitem" onclick="addBackPage()"><span class="tb-ico">🔚</span><span class="tb-txt"><b>Contratapa</b><small>Datos de contacto y código QR, al final</small></span></button>
+                    </div>
+                </div>
+                <div class="tb-dd">
+                    <button type="button" class="tb-trigger" aria-haspopup="true" aria-expanded="false" onclick="toggleMenu(this)">📦 Productos<span class="tb-caret">▾</span></button>
+                    <div class="tb-menu" role="menu">
+                        <button type="button" class="tb-item" role="menuitem" onclick="openImport()"><span class="tb-ico">📊</span><span class="tb-txt"><b>Importar desde Excel</b><small>Cargar productos desde una planilla (Excel, CSV o Google Sheets)</small></span></button>
+                        <button type="button" class="tb-item" role="menuitem" onclick="openSR()"><span class="tb-ico">🔎</span><span class="tb-txt"><b>Buscar y reemplazar</b><small>Cambiar un texto en todo el catálogo</small></span></button>
+                    </div>
+                </div>
+                <div class="tb-dd">
+                    <button type="button" class="tb-trigger" aria-haspopup="true" aria-expanded="false" onclick="toggleMenu(this)">💲 Precios<span class="tb-caret">▾</span></button>
+                    <div class="tb-menu" role="menu">
+                        <button type="button" class="tb-item" role="menuitem" onclick="openPriceUpdate()"><span class="tb-ico">🔄</span><span class="tb-txt"><b>Actualizar por código</b><small>Desde un Excel con código y precio</small></span></button>
+                        <button type="button" class="tb-item" role="menuitem" onclick="openPctUpdate()"><span class="tb-ico">📈</span><span class="tb-txt"><b>Aumento o descuento %</b><small>A todo el catálogo, una hoja o una marca</small></span></button>
+                        <button type="button" class="tb-item" role="menuitem" onclick="openExportPrices()"><span class="tb-ico">⬇️</span><span class="tb-txt"><b>Exportar lista de precios</b><small>Bajar los precios a Excel o CSV</small></span></button>
+                    </div>
+                </div>
+            </nav>
 
+            <div class="flex items-center gap-2">
                 <button id="price-toggle-btn" onclick="setHidePrices(!hidePrices)" title="Mostrar u ocultar los precios en todas las hojas. Sirve para imprimir un catálogo sin precios para clientes finales." class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 whitespace-nowrap">
                     <span id="price-toggle-icon">💲</span> <span id="price-toggle-label">Con precios</span>
                 </button>
-                <button onclick="window.print()" title="Imprimir o guardar como PDF (Ctrl+P)" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-navy text-white hover:bg-slate-800 shadow-sm transition flex items-center gap-1.5">
+                <button onclick="window.print()" title="Imprimir o guardar como PDF (Ctrl+P)" class="px-4 py-2 rounded-lg text-xs font-bold bg-navy text-white hover:bg-slate-800 shadow-sm transition flex items-center gap-1.5 whitespace-nowrap">
                     <span>🖨️</span> <span>Exportar PDF</span>
                 </button>
             </div>
@@ -3237,8 +3257,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
         async function refreshBackupWarn() {
             const due = await backupReminderDue();
-            const dot = document.getElementById('backup-warn');
-            if (dot) dot.classList.toggle('hidden', !due);
+            document.querySelectorAll('.backup-warn').forEach(dot => dot.classList.toggle('hidden', !due));
             return due;
         }
         var _restoredFromBrowser = false;
@@ -3329,6 +3348,45 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             modal.addEventListener('mousedown', e => { if (e.target === modal) closeBackups(); });
             document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeBackups(); });
         })();
+
+        /* ── Menús de la barra superior ── */
+        function closeMenus(except) {
+            document.querySelectorAll('.tb-dd.open').forEach(dd => {
+                if (dd === except) return;
+                dd.classList.remove('open');
+                dd.querySelector('.tb-trigger').setAttribute('aria-expanded', 'false');
+            });
+        }
+        function toggleMenu(btn) {
+            const dd = btn.closest('.tb-dd');
+            const open = !dd.classList.contains('open');
+            closeMenus(dd);
+            dd.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) { const first = dd.querySelector('.tb-item'); if (first) first.focus({ preventScroll: true }); }
+        }
+        document.addEventListener('click', e => {
+            if (e.target.closest('.tb-item')) { closeMenus(); return; }
+            if (!e.target.closest('.tb-dd')) closeMenus();
+        });
+        document.addEventListener('keydown', e => {
+            const dd = document.querySelector('.tb-dd.open');
+            if (!dd) return;
+            if (e.key === 'Escape') { closeMenus(); dd.querySelector('.tb-trigger').focus(); return; }
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                const items = [...dd.querySelectorAll('.tb-item')];
+                const k = items.indexOf(document.activeElement);
+                const next = e.key === 'ArrowDown' ? (k + 1) % items.length : (k - 1 + items.length) % items.length;
+                items[next].focus();
+            }
+        });
+        // Pasar el mouse de un menú a otro mientras uno está abierto
+        document.addEventListener('mouseover', e => {
+            const t = e.target.closest && e.target.closest('.tb-trigger');
+            if (!t || !document.querySelector('.tb-dd.open') || t.closest('.tb-dd').classList.contains('open')) return;
+            toggleMenu(t);
+        });
 
         function saveProjectFile() {
             const st = collectState();
