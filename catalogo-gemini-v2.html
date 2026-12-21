@@ -169,6 +169,31 @@
         .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; flex: 1; align-content: start; overflow: hidden; }
         .cat-card { background: #fff; border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; break-inside: avoid; overflow: hidden; }
         .cat-card.full-width { grid-column: span 2; }
+        /* Etiquetas */
+        .cat-badge { position: absolute; top: 0; left: 0; z-index: 4; font-family: 'Poppins', sans-serif; font-size: 0.52rem; font-weight: 800; letter-spacing: 0.06em; color: #fff; padding: 3px 8px 3px 7px; border-radius: 7px 0 7px 0; line-height: 1.2; }
+        .badge-nuevo .cat-badge { background: #059669; }
+        .badge-oferta .cat-badge { background: #DC2626; }
+        .badge-discontinuo .cat-badge { background: #64748B; }
+        .cat-card.badge-nuevo { border-color: #6EE7B7; }
+        .cat-card.badge-oferta { border-color: #FCA5A5; }
+        .cat-card.badge-discontinuo .cat-card-top, .cat-card.badge-discontinuo .cat-table { opacity: 0.6; }
+        .cat-card.has-badge:not(.cs-compact) .cat-card-img { margin-top: 12px; }
+        .old-price { color: #94A3B8; font-weight: 500; font-size: 0.82em; margin-right: 4px; text-decoration-thickness: 1px; white-space: nowrap; }
+        .cat-card.badge-oferta .cat-table .col-price { color: #DC2626; }
+        /* Estilos de tarjeta */
+        .cat-card.cs-compact .cat-card-img { display: none; }
+        .cat-card.cs-compact .cat-card-header-info { width: 100% !important; justify-self: stretch; align-items: flex-start; text-align: left; }
+        .cat-card.cs-compact .cat-card-brand-wrapper { justify-content: flex-start; }
+        .cat-card.cs-compact.has-badge .cat-card-header-info { padding-top: 14px; }
+        .cat-card.cs-compact .cat-card-top { margin-bottom: 4px; }
+        .cat-card.cs-featured { border-width: 2px; border-color: var(--navy-accent, #1a237e); }
+        .cat-card.cs-featured .cat-card-top { display: flex; gap: 14px; align-items: flex-start; }
+        .cat-card.cs-featured .cat-card-img { width: 34% !important; height: auto !important; aspect-ratio: 4 / 3; max-height: 170px; flex-shrink: 0; }
+        .cat-card.cs-featured .cat-card-header-info { flex: 1; width: auto !important; align-items: flex-start; text-align: left; }
+        .cat-card.cs-featured .cat-card-brand-wrapper { justify-content: flex-start; }
+        .cat-card.cs-featured .cat-card-title { font-size: calc(var(--font-size-title, 14px) * 1.35); }
+        .cat-card.cs-compact .cat-card-title, .cat-card.cs-featured .cat-card-title { text-align: left; }
+        .cat-card.cs-compact .cat-specs-container, .cat-card.cs-featured .cat-specs-container { justify-content: flex-start; }
         /* El título y la imagen son dos capas independientes apiladas en la misma celda de grilla:
            la imagen queda atrás (ancla arriba-izquierda), el título queda adelante con su propio
            ancho máximo (slider "Ancho título"), sin que una achique a la otra. Si el título necesita
@@ -206,6 +231,7 @@
         .bolt-matrix-cell-price { font-size: var(--local-bolt-sz-price, var(--font-size-price)); font-weight: var(--price-font-weight); color: var(--price-color); font-family: var(--price-font-family); display: block; white-space: nowrap; }
 
         /* ── VERSIÓN SIN PRECIOS: oculta todo precio de las hojas (pantalla e impresión) ── */
+        html.prices-hidden .a4-page .old-price,
         html.prices-hidden .a4-page .col-price,
         html.prices-hidden .a4-page .th-price,
         html.prices-hidden .a4-page .cs-swatch-price,
@@ -702,6 +728,35 @@
         .hist-btn:hover:not(:disabled) { background: #F1F5F9; color: #0F172A; }
         .hist-btn:disabled { color: #CBD5E1; cursor: default; }
         .hist-btn .i { width: 18px; height: 18px; }
+        .ed-extra label { display: flex; flex-direction: column; gap: 1px; }
+        .ed-extra span { font-size: 9px; color: #94A3B8; font-weight: 600; }
+        .ed-extra select { width: 100%; background: #fff; border: 1px solid #E2E8F0; border-radius: 4px; padding: 2px 4px; font-size: 11px; }
+        .op-box { border: 1px dashed #CBD5E1; border-radius: 6px; padding: 6px 8px; }
+        .op-head { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: #475569; font-weight: 600; }
+        .op-rows { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; }
+        .op-row { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: #64748B; }
+        .op-row > span:first-child { width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .op-row input { width: 32%; border: 1px solid #E2E8F0; border-radius: 4px; padding: 1px 4px; font-size: 11px; }
+        .op-now { font-size: 10px; color: #94A3B8; }
+        .op-hint { font-size: 9.5px; color: #94A3B8; margin-top: 4px; }
+        .pl-sel { height: 32px; border: 1px solid #E2E8F0; border-radius: 8px; background: #F8FAFC; font-size: 12px; font-weight: 600; color: #334155; padding: 0 6px; max-width: 150px; }
+        .pl-sel.pl-on { background: #EEF2FF; border-color: #A5B4FC; color: #3730A3; }
+        .pl-table input[type=text], .pl-table select { border: 1px solid #E2E8F0; border-radius: 6px; padding: 3px 6px; font-size: 12px; }
+        .pl-iva { display: flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; }
+        .pl-ex { font-size: 11.5px; color: #64748B; white-space: nowrap; }
+        .pl-add { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+        .pl-add .btn-ghost, .modal-card footer .btn-ghost, .modal-card footer .btn-primary { display: inline-flex; align-items: center; gap: 6px; }
+        .pl-add .i, .modal-card footer .i { width: 15px; height: 15px; }
+        .pl-note { font-size: 11.5px; color: #64748B; margin-top: 12px; }
+        .pl-empty { color: #94A3B8; font-size: 12px; padding: 14px; text-align: center; }
+        .ph-grid { display: grid; grid-template-columns: 220px 1fr; gap: 14px; min-height: 300px; }
+        .ph-list { display: flex; flex-direction: column; gap: 6px; max-height: 420px; overflow: auto; }
+        .ph-snap { text-align: left; border: 1px solid #E2E8F0; border-radius: 10px; padding: 8px 10px; }
+        .ph-snap b { display: block; font-size: 12px; color: #1E293B; } .ph-snap small { font-size: 10.5px; color: #94A3B8; }
+        .ph-snap.on { border-color: var(--navy-accent); background: #EEF2FF; }
+        .ph-sum { font-size: 12.5px; color: #334155; margin-bottom: 8px; }
+        .ph-scroll { max-height: 380px; overflow: auto; }
+        .ph-nuevo td { color: #059669; } .ph-quitado td { color: #94A3B8; text-decoration: line-through; }
         .rv-chips { display: flex; gap: 8px; margin-bottom: 14px; }
         .rv-chip { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
         .rv-chip.error { background: #FEF2F2; color: #B91C1C; } .rv-chip.warn { background: #FFFBEB; color: #B45309; } .rv-chip.info { background: #EFF6FF; color: #1D4ED8; }
@@ -1238,12 +1293,15 @@
                     <div class="tb-menu" role="menu">
                         <button type="button" class="tb-item" role="menuitem" onclick="openPriceUpdate()"><span class="tb-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M4 4v4h4M20 20v-4h-4"/></svg></span><span class="tb-txt"><b>Actualizar por código</b><small>Desde un Excel con código y precio</small></span></button>
                         <button type="button" class="tb-item" role="menuitem" onclick="openPctUpdate()"><span class="tb-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg></span><span class="tb-txt"><b>Aumento o descuento %</b><small>A todo el catálogo, una hoja o una marca</small></span></button>
+                        <button type="button" class="tb-item" role="menuitem" onclick="openPriceLists()"><span class="tb-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></span><span><b>Listas de precios</b><small>Mayorista, minorista, con IVA: cada una con su %</small></span></button>
+                        <button type="button" class="tb-item" role="menuitem" onclick="openPriceHistory()"><span class="tb-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span><span><b>Historial de precios</b><small>Comparar con listas anteriores y exportar cambios</small></span></button>
                         <button type="button" class="tb-item" role="menuitem" onclick="openExportPrices()"><span class="tb-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></span><span class="tb-txt"><b>Exportar lista de precios</b><small>Bajar los precios a Excel o CSV</small></span></button>
                     </div>
                 </div>
             </nav>
 
             <div class="flex items-center gap-2">
+                <select id="price-list-sel" class="pl-sel" onchange="onPriceListSelect(this)" title="Lista de precios que se muestra e imprime"></select>
                 <button id="price-toggle-btn" onclick="setHidePrices(!hidePrices)" title="Mostrar u ocultar los precios en todas las hojas. Sirve para imprimir un catálogo sin precios para clientes finales." class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition flex items-center gap-1.5 whitespace-nowrap">
                     <span id="price-toggle-icon" class="btn-ico inline-flex"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M16.5 7.5C16.5 5.8 14.5 5 12 5s-4.5 1-4.5 3c0 4.5 9 2.5 9 7 0 2-2 3-4.5 3s-4.5-1-4.5-3"/></svg></span> <span id="price-toggle-label">Con precios</span>
                 </button>
@@ -2604,10 +2662,242 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             clipboardCheck: '<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/>',
             arrowLeft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
             arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
-            grip: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>'
+            grip: '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>',
+            lists: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+            history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>'
         };
         function ico(n, cls) {
             return `<svg class="${cls || 'i'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+        }
+
+        /* ── Etiquetas, estilo de tarjeta y precio anterior ── */
+        var BADGES = { nuevo: 'NUEVO', oferta: 'OFERTA', discontinuo: 'DISCONTINUO' };
+        function setProdField(index, key, val) {
+            const p = catalogPages[activePageIndex].products[index];
+            p[key] = val;
+            if (key === 'cardStyle' && val === 'featured') p.fullWidth = true;
+            renderEditors(); renderPreview(); scheduleSave();
+        }
+        function oldPriceEditorHTML(p, index) {
+            const on = !!p.showOldPrice;
+            return `<div class="op-box">
+                <label class="op-head"><input type="checkbox" ${on ? 'checked' : ''} onchange="setProdField(${index}, 'showOldPrice', this.checked)"> Mostrar precio anterior tachado</label>
+                ${on ? `<div class="op-rows">${(p.items || []).map((it, k) => `
+                    <div class="op-row"><span title="${esc(it.size)}">${esc(it.size || 'Fila ' + (k + 1))}</span>
+                        <input type="text" value="${esc(it.oldPrice || '')}" placeholder="Antes" oninput="catalogPages[activePageIndex].products[${index}].items[${k}].oldPrice=this.value; renderPreview();">
+                        <span class="op-now">ahora ${esc(formatCurrency(it.price))}</span></div>`).join('')}</div>
+                    <div class="op-hint">Solo se muestra si es mayor que el precio actual.</div>` : ''}
+            </div>`;
+        }
+        function oldPriceHTML(p, it) {
+            if (!p.showOldPrice || !it || it.oldPrice == null || it.oldPrice === '') return '';
+            const o = parsePrice(it.oldPrice), n = parsePrice(it.price);
+            if (o == null || (n != null && o <= n)) return '';
+            return `<s class="old-price">${esc(showPrice(it.oldPrice))}</s>`;
+        }
+
+        /* ── Listas de precios ──
+           Los precios cargados son la lista base. Cada lista aplica un % y, si se
+           pide, el IVA, con su redondeo. Solo cambia lo que se muestra e imprime. */
+        var priceLists = [], activePriceList = '', priceHistory = [];
+        function activeList() { return activePriceList ? priceLists.find(l => l.id === activePriceList) || null : null; }
+        function listPrice(v, l) {
+            const n = parsePrice(v);
+            if (n == null || !l) return n;
+            const factor = (1 + (parseFloat(l.pct) || 0) / 100) * (l.iva ? 1 + (parseFloat(l.ivaRate) || 21) / 100 : 1);
+            return pctNewPrice(n, (factor - 1) * 100, parseFloat(l.step) || 0, l.up !== false);
+        }
+        function showPrice(v) {
+            const l = activeList();
+            if (!l) return formatCurrency(v);
+            const n = listPrice(v, l);
+            return n == null ? formatCurrency(v) : formatCurrency(priceToText(n));
+        }
+        function updateDocTitle() {
+            const l = activeList();
+            document.title = BASE_DOC_TITLE + (l ? ' — ' + l.name : '') + (hidePrices ? ' (sin precios)' : '');
+        }
+        function renderPriceListSelect() {
+            const sel = document.getElementById('price-list-sel');
+            if (!sel) return;
+            sel.innerHTML = `<option value="">Lista base</option>` +
+                priceLists.map(l => `<option value="${esc(l.id)}">${esc(l.name || 'Sin nombre')}</option>`).join('') +
+                `<option value="__edit">Editar listas…</option>`;
+            sel.value = activePriceList;
+            sel.classList.toggle('pl-on', !!activePriceList);
+            updateDocTitle();
+        }
+        function setActivePriceList(id) {
+            activePriceList = priceLists.some(l => l.id === id) ? id : '';
+            renderPriceListSelect();
+            renderPreview();
+            checkPageOverflow(); checkPageGaps();
+            scheduleSave();
+        }
+        function onPriceListSelect(sel) {
+            if (sel.value === '__edit') { sel.value = activePriceList; openPriceLists(); return; }
+            setActivePriceList(sel.value);
+            const l = activeList();
+            showToast(l ? `Mostrando la lista "${l.name}".` : 'Mostrando la lista base (los precios cargados).', '#334155');
+        }
+        function describeList(l) {
+            const pct = parseFloat(l.pct) || 0, parts = [];
+            if (pct) parts.push((pct > 0 ? '+' : '') + String(pct).replace('.', ',') + ' %');
+            if (l.iva) parts.push('+ IVA ' + (parseFloat(l.ivaRate) || 21) + ' %');
+            if (parseFloat(l.step)) parts.push('redondeo $' + l.step);
+            return parts.join(' · ') || 'igual a la base';
+        }
+        function openPriceLists() {
+            const m = makeModal('lists-modal', 'lists', 'Listas de precios', 'Los precios cargados son la lista base. Cada lista los ajusta al mostrar e imprimir, sin cambiarlos.', 760);
+            renderPriceLists();
+            openModal('lists-modal');
+        }
+        function renderPriceLists() {
+            const m = document.getElementById('lists-modal');
+            if (!m) return;
+            let sample = null;
+            forEachPricedEntry(e => { if (sample == null && parsePrice(e.price)) sample = e.price; });
+            const steps = [['0', 'Centavos'], ['1', '$ 1'], ['10', '$ 10'], ['50', '$ 50'], ['100', '$ 100']];
+            m.querySelector('.modal-body').innerHTML = `
+                <table class="imp-table pl-table">
+                    <thead><tr><th>Nombre</th><th>Ajuste %</th><th>IVA</th><th>Redondear a</th><th>Ejemplo</th><th></th></tr></thead>
+                    <tbody>${priceLists.map((l, k) => `<tr>
+                        <td><input type="text" value="${esc(l.name)}" oninput="plSet(${k}, 'name', this.value)"></td>
+                        <td><input type="text" inputmode="decimal" value="${esc(String(l.pct || 0).replace('.', ','))}" style="width:70px" oninput="plSet(${k}, 'pct', parseFloat(this.value.replace(/[−–]/g, '-').replace(',', '.')) || 0)"></td>
+                        <td><label class="pl-iva"><input type="checkbox" ${l.iva ? 'checked' : ''} onchange="plSet(${k}, 'iva', this.checked)"> + <input type="text" value="${esc(l.ivaRate || 21)}" style="width:36px" oninput="plSet(${k}, 'ivaRate', parseFloat(this.value.replace(',', '.')) || 21)"> %</label></td>
+                        <td><select onchange="plSet(${k}, 'step', this.value)">${steps.map(([v, t]) => `<option value="${v}" ${String(l.step || 0) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></td>
+                        <td class="pl-ex">${sample != null ? `${esc(formatCurrency(sample))} → <b>${esc(formatCurrency(priceToText(listPrice(sample, l))))}</b>` : '—'}</td>
+                        <td><button class="reorder-btn del" title="Borrar lista" onclick="plDelete(${k})">${ico('trash')}</button></td>
+                    </tr>`).join('') || `<tr><td colspan="6" class="pl-empty">Todavía no hay listas. Por ejemplo: "Minorista" con +35 %, o "Mayorista con IVA" con IVA 21 %.</td></tr>`}</tbody>
+                </table>
+                <div class="pl-add">
+                    <button class="btn-ghost" onclick="plAdd('Minorista', 35, false)">${ico('plus')} Minorista +35 %</button>
+                    <button class="btn-ghost" onclick="plAdd('Con IVA', 0, true)">${ico('plus')} Con IVA 21 %</button>
+                    <button class="btn-ghost" onclick="plAdd('Nueva lista', 0, false)">${ico('plus')} Lista vacía</button>
+                </div>
+                <p class="pl-note">La lista que elijas arriba, al lado de "Con precios", es la que se ve y se imprime. "Sin precios" sigue funcionando con cualquier lista.</p>`;
+            m.querySelector('footer').innerHTML = `<button class="btn-primary" onclick="closeModal('lists-modal')">Listo</button>`;
+        }
+        var _plTimer = null;
+        function plSet(k, key, v) {
+            priceLists[k][key] = v;
+            if (key === 'name') renderPriceListSelect();
+            clearTimeout(_plTimer);
+            _plTimer = setTimeout(() => {
+                if (key !== 'name') { const ex = document.querySelectorAll('#lists-modal .pl-ex')[k]; if (ex) { let sample = null; forEachPricedEntry(e => { if (sample == null && parsePrice(e.price)) sample = e.price; }); if (sample != null) ex.innerHTML = `${esc(formatCurrency(sample))} → <b>${esc(formatCurrency(priceToText(listPrice(sample, priceLists[k]))))}</b>`; } }
+                if (priceLists[k] && priceLists[k].id === activePriceList) { renderPreview(); checkPageOverflow(); }
+                scheduleSave();
+            }, 250);
+        }
+        function plAdd(name, pct, iva) {
+            const l = { id: 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, pct, iva, ivaRate: 21, step: '0', up: true };
+            priceLists.push(l);
+            renderPriceLists(); renderPriceListSelect(); scheduleSave();
+        }
+        function plDelete(k) {
+            const l = priceLists[k];
+            priceLists.splice(k, 1);
+            if (l && l.id === activePriceList) setActivePriceList('');
+            renderPriceLists(); renderPriceListSelect(); scheduleSave();
+        }
+
+        /* ── Historial de precios ──
+           Se guarda una foto (código → precio) antes de cada actualización
+           masiva, y a mano cuando se quiera. Máximo 24 fotos. */
+        function priceSnapshotNow() {
+            const prices = {}, names = {};
+            forEachPricedEntry((e, ctx) => {
+                const c = String(e.code || '').trim();
+                if (!c || c === '-' || prices[c] != null) return;
+                prices[c] = String(e.price == null ? '' : e.price);
+                names[c] = [ctx.product && ctx.product.title, e.size || e.name].filter(Boolean).join(' · ');
+            });
+            return { prices, names };
+        }
+        function takePriceSnapshot(label) {
+            const snap = priceSnapshotNow();
+            if (!Object.keys(snap.prices).length) return;
+            const last = priceHistory[priceHistory.length - 1];
+            if (last && JSON.stringify(last.prices) === JSON.stringify(snap.prices)) return;
+            priceHistory.push({ date: new Date().toISOString(), label, prices: snap.prices, names: snap.names });
+            while (priceHistory.length > 24) priceHistory.shift();
+        }
+        function priceDiff(h) {
+            const now = priceSnapshotNow(), rows = [];
+            Object.keys(now.prices).forEach(c => {
+                const a = h.prices[c], b = now.prices[c];
+                const na = parsePrice(a), nb = parsePrice(b);
+                if (a == null) { rows.push({ code: c, name: now.names[c], before: '', now: b, pct: null, kind: 'nuevo' }); return; }
+                if (na === nb && String(a) === String(b)) return;
+                rows.push({ code: c, name: now.names[c] || (h.names || {})[c] || '', before: a, now: b, pct: na && nb != null ? (nb / na - 1) * 100 : null, kind: 'cambio' });
+            });
+            Object.keys(h.prices).forEach(c => { if (now.prices[c] == null) rows.push({ code: c, name: (h.names || {})[c] || '', before: h.prices[c], now: '', pct: null, kind: 'quitado' }); });
+            return rows;
+        }
+        var _histSel = -1;
+        function openPriceHistory() {
+            makeModal('history-modal', 'history', 'Historial de precios', 'Se guarda una foto de los precios antes de cada actualización. Elegí una para ver qué cambió desde entonces.', 860);
+            _histSel = priceHistory.length - 1;
+            renderPriceHistory();
+            openModal('history-modal');
+        }
+        function fmtDate(iso) { const d = new Date(iso); return d.toLocaleDateString('es-AR') + ' ' + d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }); }
+        function fmtPct(v) { return v == null ? '—' : (v > 0 ? '+' : '') + v.toFixed(1).replace('.', ',') + ' %'; }
+        function renderPriceHistory() {
+            const m = document.getElementById('history-modal');
+            const h = priceHistory[_histSel];
+            const rows = h ? priceDiff(h) : [];
+            const ch = rows.filter(r => r.kind === 'cambio' && r.pct != null);
+            const avg = ch.length ? ch.reduce((a, r) => a + r.pct, 0) / ch.length : null;
+            m.querySelector('.modal-body').innerHTML = `
+                <div class="ph-grid">
+                    <div class="ph-list">
+                        ${priceHistory.map((x, k) => `<button class="ph-snap ${k === _histSel ? 'on' : ''}" onclick="_histSel=${k}; renderPriceHistory()"><b>${esc(x.label || 'Foto')}</b><small>${fmtDate(x.date)} · ${Object.keys(x.prices).length} códigos</small></button>`).reverse().join('') || '<div class="pl-empty">Todavía no hay fotos. Se guardan solas antes de actualizar precios, o tocá "Guardar foto ahora".</div>'}
+                    </div>
+                    <div class="ph-diff">
+                        ${h ? `<div class="ph-sum"><b>${ch.length}</b> precios cambiaron${avg != null ? `, en promedio <b>${fmtPct(avg)}</b>` : ''}${rows.length - ch.length ? ` · ${rows.length - ch.length} códigos nuevos, quitados o sin número` : ''}</div>
+                        ${rows.length ? `<div class="ph-scroll"><table class="imp-table"><thead><tr><th>Código</th><th>Producto</th><th>Antes</th><th>Ahora</th><th>Variación</th></tr></thead><tbody>
+                            ${rows.slice(0, 400).map(r => `<tr class="ph-${r.kind}"><td>${esc(r.code)}</td><td>${esc(r.name || '')}</td><td>${r.before === '' ? '—' : esc(formatCurrency(r.before))}</td><td>${r.now === '' ? '—' : esc(formatCurrency(r.now))}</td><td>${r.kind === 'cambio' ? fmtPct(r.pct) : r.kind === 'nuevo' ? 'Nuevo' : 'Quitado'}</td></tr>`).join('')}
+                        </tbody></table></div>` : '<div class="pl-empty">Los precios son iguales a los de esta foto.</div>'}` : ''}
+                    </div>
+                </div>`;
+            m.querySelector('footer').innerHTML = `
+                <button class="btn-ghost mr-auto" onclick="takePriceSnapshot('Guardada a mano'); scheduleSave(); _histSel = priceHistory.length - 1; renderPriceHistory();">${ico('save')} Guardar foto ahora</button>
+                ${h ? `<button class="btn-ghost" onclick="useHistoryAsOldPrice()" title="En las tablas, el precio de esta foto queda como precio anterior tachado donde el de ahora es menor">Usar como precio anterior</button>
+                <button class="btn-ghost text-red-600" onclick="if (confirm('¿Borrar esta foto del historial?')) { priceHistory.splice(_histSel, 1); _histSel = priceHistory.length - 1; scheduleSave(); renderPriceHistory(); }">${ico('trash')}</button>
+                <button class="btn-primary" onclick="exportPriceDiff()" ${rows.length ? '' : 'disabled'}>${ico('download')} Exportar cambios (Excel)</button>` : ''}`;
+        }
+        function exportPriceDiff() {
+            const h = priceHistory[_histSel]; if (!h) return;
+            const rows = priceDiff(h);
+            const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+            const num = v => { const n = parsePrice(v); return n == null ? '' : String(n).replace('.', ','); };
+            const lines = [['Código', 'Producto', 'Antes', 'Ahora', 'Variación %', 'Estado'].map(q).join(';')]
+                .concat(rows.map(r => [r.code, r.name, num(r.before), num(r.now), r.pct == null ? '' : r.pct.toFixed(2).replace('.', ','), r.kind].map(q).join(';')));
+            const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'cambios-de-precios-desde-' + h.date.slice(0, 10) + '.csv';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        }
+        function useHistoryAsOldPrice() {
+            const h = priceHistory[_histSel]; if (!h) return;
+            let n = 0;
+            catalogPages.forEach(pg => (pg.products || []).forEach(p => {
+                if (p.productType !== 'normal') return;
+                let any = false;
+                (p.items || []).forEach(it => {
+                    const c = String(it.code || '').trim(), old = h.prices[c];
+                    const no = parsePrice(old), nn = parsePrice(it.price);
+                    if (no != null && nn != null && no > nn) { it.oldPrice = old; any = true; n++; }
+                });
+                if (any) p.showOldPrice = true;
+            }));
+            closeModal('history-modal');
+            renderAll();
+            scheduleSave();
+            showToast(n ? `${n} precio${n === 1 ? '' : 's'} anterior${n === 1 ? '' : 'es'} tachado${n === 1 ? '' : 's'} (solo donde el precio bajó).` : 'Ningún precio bajó desde esa foto: no hay nada para tachar.', n ? '#10b981' : '#334155', n ? { label: 'Deshacer', fn: histUndo } : null);
         }
 
         /* ── Ventanas emergentes creadas desde JS ── */
@@ -3578,6 +3868,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                                 </div>
                                 <label class="text-[10px] flex items-center gap-1 self-end pb-0.5"><input type="checkbox" ${p.fullWidth ? 'checked' : ''} onchange="catalogPages[activePageIndex].products[${index}].fullWidth=this.checked; renderPreview();"> Ancho Total</label>
                             </div>
+                            <div class="flex gap-2 ed-extra">
+                                <label class="flex-1"><span>Etiqueta</span>
+                                    <select onchange="setProdField(${index}, 'badge', this.value)">
+                                        ${[['', 'Ninguna'], ['nuevo', 'Nuevo'], ['oferta', 'Oferta'], ['discontinuo', 'Discontinuo']].map(([v, l]) => `<option value="${v}" ${(p.badge || '') === v ? 'selected' : ''}>${l}</option>`).join('')}
+                                    </select></label>
+                                <label class="flex-1"><span>Estilo de tarjeta</span>
+                                    <select onchange="setProdField(${index}, 'cardStyle', this.value)">
+                                        ${[['', 'Estándar'], ['compact', 'Compacta (sin foto)'], ['featured', 'Destacada (grande)']].map(([v, l]) => `<option value="${v}" ${(p.cardStyle || '') === v ? 'selected' : ''}>${l}</option>`).join('')}
+                                    </select></label>
+                            </div>
                             <input type="text" value="${esc(p.title)}" class="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold" placeholder="Nombre del producto" oninput="catalogPages[activePageIndex].products[${index}].title=this.value; renderPreview(); var hd=this.closest('.item-card-editor').querySelector('.ice-title'); if(hd) hd.textContent=this.value;">
                             <div class="flex gap-2">
                                 <input type="text" value="${esc(p.brand)}" class="w-1/2 bg-white border border-slate-200 rounded px-2 py-1 text-xs" oninput="setProductBrand(${index}, this.value);" placeholder="Marca" list="brand-datalist" title="Si la marca está en la paleta, toma sus colores sola">
@@ -3605,6 +3905,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                                 </div>
                             </div>
                             ${itemsHTML}
+                            ${p.productType === 'normal' ? oldPriceEditorHTML(p, index) : ''}
                             ${p.productType==='normal' ? `<button class="w-full py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded text-[11px] font-semibold" onclick="catalogPages[activePageIndex].products[${index}].items.push({size:'', code:'', pack:'', price:'$ 0,00'}); renderEditors(); renderPreview(); focusProductCard(${index}, true);">+ Medida</button>` : ''}
                             ${boltEditorHTML}
                             ${swatchEditorHTML}
@@ -3768,7 +4069,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         const packTh  = hasPack ? '<th>Pack</th>' : '';
                         const rows = p.items.map(i => {
                             const packTd = hasPack ? `<td class="col-pack">${i.pack||''}</td>` : '';
-                            return `<tr><td class="col-size">${i.size}</td><td class="col-code">${i.code}</td>${packTd}<td class="col-price">${formatCurrency(i.price)}</td></tr>`;
+                            return `<tr><td class="col-size">${i.size}</td><td class="col-code">${i.code}</td>${packTd}<td class="col-price">${oldPriceHTML(p, i)}${showPrice(i.price)}</td></tr>`;
                         }).join('');
                         contentHTML = `<table class="cat-table"><thead><tr><th>Medida</th><th>Código</th>${packTh}<th class="th-price" style="text-align:right;">Precio</th></tr></thead><tbody>${rows}</tbody></table>`;
                     } else if (p.productType === 'colorswatches') {
@@ -3780,7 +4081,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                                 <div class="cs-swatch-info">
                                     <div class="cs-swatch-name">${c.name}</div>
                                     ${c.code ? `<div class="cs-swatch-code">${c.code}</div>` : ''}
-                                    <div class="cs-swatch-price">${formatCurrency(c.price)}</div>
+                                    <div class="cs-swatch-price">${showPrice(c.price)}</div>
                                 </div>
                             </div>
                         `).join('');
@@ -3802,7 +4103,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             <tr>
                                 <td class="col-pres">${s.pres}</td>
                                 <td class="col-pack">${s.pack||''}</td>
-                                <td class="col-price">${formatCurrency(s.price)}</td>
+                                <td class="col-price">${showPrice(s.price)}</td>
                             </tr>`).join('');
 
                         const swatchItems = paintSwatches.map(sw => `
@@ -3841,7 +4142,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                                 <div class="pg-group">
                                     <div class="pg-group-header">
                                         <span class="pg-group-name">${g.name}</span>
-                                        <span class="pg-group-price">${formatCurrency(g.price)}</span>
+                                        <span class="pg-group-price">${showPrice(g.price)}</span>
                                     </div>
                                     <div class="pg-swatches-grid">${swatches}</div>
                                 </div>
@@ -3861,7 +4162,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                                 <div class="cg-group">
                                     <div class="cg-group-header">
                                         <span class="cg-group-name">${g.name}</span>
-                                        <span class="cg-group-price">${formatCurrency(g.price)}</span>
+                                        <span class="cg-group-price">${showPrice(g.price)}</span>
                                     </div>
                                     <div class="cg-grid">${swatches}</div>
                                 </div>`;
@@ -3878,7 +4179,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                         const trRows = p.matrixRows.map(r => {
                             const tdCells = p.matrixCols.map((c, cIdx) => {
                                 const cell = (r.cells && r.cells[cIdx]) ? r.cells[cIdx] : { code: '-', price: '-' };
-                                return `<td><span class="bolt-matrix-cell-code">${cell.code || '-'}</span><span class="bolt-matrix-cell-price">${formatCurrency(cell.price)}</span></td>`;
+                                return `<td><span class="bolt-matrix-cell-code">${cell.code || '-'}</span><span class="bolt-matrix-cell-price">${showPrice(cell.price)}</span></td>`;
                             }).join('');
                             return `<tr><td class="col-row-title">${r.name}</td>${tdCells}</tr>`;
                         }).join('');
@@ -3887,7 +4188,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
                     const pIdx = prodIdx; // índice resuelto para drag
                     return `
-                        <div class="cat-card ${p.fullWidth ? 'full-width' : ''}"
+                        <div class="cat-card ${p.fullWidth || p.cardStyle === 'featured' ? 'full-width' : ''} ${p.cardStyle ? 'cs-' + p.cardStyle : ''} ${p.badge ? 'has-badge badge-' + p.badge : ''}"
                             draggable="true"
                             data-prod-idx="${pIdx}"
                             ondragstart="onProdDragStart(event,${pIdx},${pgIdx})"
@@ -3897,6 +4198,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             onclick="focusProductFromPreview(${pIdx},${pgIdx})"
                             ondragend="onProdDragEnd(event)">
                             <div class="cat-card-drag-handle" draggable="false">⠿ arrastrar</div>
+                            ${p.badge && BADGES[p.badge] ? `<span class="cat-badge">${BADGES[p.badge]}</span>` : ''}
                             <div class="cat-card-top">
                                 <div class="cat-card-img ${p.image ? '' : 'img-missing'}" style="height:${p.imgHeight||75}px; width:${p.imgHeight||75}px; overflow:hidden;">
                                     ${p.image ? `<img src="${esc(p.image)}" alt="" decoding="async" draggable="false" onerror="this.parentNode.classList.add('img-missing'); this.remove();" style="width:100%;height:100%;object-fit:cover;display:block;transform:scale(${(p.imgScale||100)/100});transform-origin:center;">` : ''}
@@ -4012,6 +4314,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (!restored) { updateGlobalConfig(); renderAll(); }
             setSaveStatus(restored ? 'Proyecto recuperado' : '', 'ok');
             setTimeout(checkBackupReminder, 2500);
+            renderPriceListSelect();
             histReset();
             if (document.fonts && document.fonts.ready) document.fonts.ready.then(checkPageOverflow);
         };
@@ -4022,7 +4325,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function collectState() {
             const cfg = {};
             document.querySelectorAll('[id^="cfg-"]').forEach(el => { cfg[el.id] = el.value; });
-            return { app: 'catalogo-avenida', version: 1, catalogPages, brandPalette, catalogLogo, cfg, previewZoom, hidePrices };
+            return { app: 'catalogo-avenida', version: 1, catalogPages, brandPalette, catalogLogo, cfg, previewZoom, hidePrices, priceLists, activePriceList, priceHistory };
         }
 
         function normalizeState(s) {
@@ -4056,6 +4359,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             });
             activePageIndex = 0;
             previewZoom = s.previewZoom || 100;
+            priceLists = Array.isArray(s.priceLists) ? s.priceLists : [];
+            priceHistory = Array.isArray(s.priceHistory) ? s.priceHistory : [];
+            activePriceList = priceLists.some(l => l.id === s.activePriceList) ? s.activePriceList : '';
+            renderPriceListSelect();
             setHidePrices(!!s.hidePrices, true);
             updateLogoUI();
             updateGlobalConfig();
@@ -4430,7 +4737,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             hidePrices = !!v;
             document.documentElement.classList.toggle('prices-hidden', hidePrices);
             // El título del documento es el nombre que propone el navegador al guardar el PDF
-            document.title = BASE_DOC_TITLE + (hidePrices ? ' (sin precios)' : '');
+            updateDocTitle();
             var btn = document.getElementById('price-toggle-btn');
             if (btn) {
                 btn.classList.toggle('price-toggle-off', hidePrices);
@@ -5474,7 +5781,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
 
         /* ── Actualizar precios por código (no toca producto, medida, imagen ni diseño) ── */
-        var _puRows = null;
+        var _puRows = null, _puSource = '';
 
         function openPriceUpdate() {
             puBack();
@@ -5585,6 +5892,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
         function startPriceUpdate(rawRows, sourceName) {
             var res = mapPriceRows(rawRows);
+            _puSource = sourceName || '';
             if (res.error) { showToast(res.error, '#dc2626'); return; }
             _puRows = res.rows;
             if (!_puRows.length) { showToast('No encontré filas con código y precio juntos.', '#dc2626'); return; }
@@ -5620,6 +5928,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
         function confirmPriceUpdate() {
             if (!_puRows || !_puRows.length) return;
+            takePriceSnapshot('Antes de actualizar' + (_puSource ? ' con ' + _puSource : ' por código'));
             var map = {};
             _puRows.forEach(function (r) { map[r.codigo.toUpperCase()] = r.precio; });
 
@@ -5784,6 +6093,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             if (!isFinite(o.pct) || o.pct === 0 || o.pct <= -100) return;
             var plan = pctPlan(o);
             if (!plan.changes.length) return;
+            takePriceSnapshot('Antes de ' + (o.pct > 0 ? 'aumentar ' : 'descontar ') + String(Math.abs(o.pct)).replace('.', ',') + ' %');
             var prev = JSON.stringify(collectState());
             plan.changes.forEach(function (c) { c.entry.price = priceToText(c.now); });
             closePctUpdate();

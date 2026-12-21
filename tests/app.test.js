@@ -1151,3 +1151,56 @@ test('reordenar hojas: botones, arrastre y carátula/contratapa fijas', async ()
     assert.deepStrictEqual(nums, ['1', '2', '3'], 'la numeración sigue el nuevo orden');
   });
 });
+
+test('etiquetas, precio anterior tachado y estilos de tarjeta', async () => {
+  await withApp(async ({ page, errors }) => {
+    await setPages(page, [contentPage([
+      normalProduct(1, 2, { badge: 'oferta', showOldPrice: true, items: [{ size: '1', code: 'A', pack: '', price: '100', oldPrice: '130' }, { size: '2', code: 'B', pack: '', price: '200', oldPrice: '150' }] }),
+      normalProduct(2, 2, { cardStyle: 'compact' }),
+      normalProduct(3, 2, { cardStyle: 'featured' }),
+    ])]);
+    const r = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll('#preview-area > .a4-page .cat-card')];
+      return {
+        badge: cards[0].querySelector('.cat-badge')?.textContent,
+        old: [...cards[0].querySelectorAll('.old-price')].map(e => e.textContent),
+        compactImg: getComputedStyle(cards[1].querySelector('.cat-card-img')).display,
+        featuredFull: cards[2].classList.contains('full-width'),
+      };
+    });
+    assert.deepStrictEqual(r, { badge: 'OFERTA', old: ['$ 130,00'], compactImg: 'none', featuredFull: true }, 'el precio anterior solo se tacha si es mayor');
+    await page.evaluate(() => setHidePrices(true, true));
+    assert.strictEqual(await page.$eval('#preview-area .old-price', e => getComputedStyle(e).display), 'none');
+    // El editor cambia la etiqueta
+    await page.evaluate(() => { setHidePrices(false, true); goToPage(0); refreshSidePanels(true); });
+    await page.selectOption('#product-editors .ed-extra select >> nth=0', 'nuevo');
+    assert.strictEqual(await page.$eval('#preview-area .cat-card .cat-badge', e => e.textContent), 'NUEVO');
+    assert.deepStrictEqual(errors, []);
+  });
+});
+
+test('listas de precios: ajuste, IVA y redondeo solo al mostrar; historial compara y tacha', async () => {
+  await withApp(async ({ page, errors }) => {
+    await setPages(page, [contentPage([normalProduct(1, 2, { items: [{ size: '1', code: 'A', pack: '', price: '100' }, { size: '2', code: 'B', pack: '', price: '$ 1.000,00' }] })])]);
+    const prices = () => page.$$eval('#preview-area .cat-card .col-price', e => e.map(x => x.textContent.trim()));
+    await page.evaluate(() => { plAdd('Minorista', 35, false); priceLists[0].step = '10'; plAdd('Con IVA', 0, true); });
+    await page.selectOption('#price-list-sel', await page.evaluate(() => priceLists[0].id));
+    assert.deepStrictEqual(await prices(), ['$ 140,00', '$ 1.350,00']);
+    assert.match(await page.title(), /Minorista/);
+    await page.selectOption('#price-list-sel', await page.evaluate(() => priceLists[1].id));
+    assert.deepStrictEqual(await prices(), ['$ 121,00', '$ 1.210,00']);
+    assert.strictEqual(await page.evaluate(() => catalogPages[0].products[0].items[0].price), '100', 'los precios cargados no cambian');
+    await page.selectOption('#price-list-sel', '');
+    assert.deepStrictEqual(await prices(), ['$ 100,00', '$ 1.000,00']);
+    // Historial: foto, cambio de precios, comparación y precio anterior
+    await page.evaluate(() => { takePriceSnapshot('Foto'); catalogPages[0].products[0].items[0].price = '90'; catalogPages[0].products[0].items[1].price = '1100'; renderAll(); openPriceHistory(); });
+    const rows = await page.$$eval('#history-modal .ph-diff tbody tr', e => e.map(x => [...x.cells].map(c => c.textContent.trim()).join(' ')));
+    assert.deepStrictEqual(rows, ['A 1 · 1 $ 100,00 $ 90,00 -10,0 %', 'B 1 · 2 $ 1.000,00 $ 1.100,00 +10,0 %'].map(x => x.replace('1 · 1', 'Producto 1 · 1').replace('1 · 2', 'Producto 1 · 2')));
+    await page.click('#history-modal footer button:has-text("Usar como precio anterior")');
+    assert.deepStrictEqual(await page.$$eval('#preview-area .old-price', e => e.map(x => x.textContent)), ['$ 100,00']);
+    // Se guarda con el proyecto
+    const st = await page.evaluate(() => { const s = collectState(); return { lists: s.priceLists.length, hist: s.priceHistory.length }; });
+    assert.deepStrictEqual(st, { lists: 2, hist: 1 });
+    assert.deepStrictEqual(errors, []);
+  });
+});
