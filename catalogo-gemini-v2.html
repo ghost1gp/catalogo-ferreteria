@@ -556,6 +556,15 @@
         .add-tile small { display: block; font-size: 0.62rem; color: #94A3B8; line-height: 1.25; }
         .thumb-note { position: absolute; right: 2px; bottom: 2px; width: 14px; height: 14px; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: #FEF3C7; color: #B45309; }
         .thumb-note .i { width: 10px; height: 10px; }
+        .blank-hint { position: absolute; inset: 14mm; border: 2px dashed #E2E8F0; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #94A3B8; font: 500 12px 'Inter', sans-serif; text-align: center; }
+        .blank-hint b { color: #64748B; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; }
+        .blank-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
+        .blank-actions button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 9px; border: 1px solid #CBD5E1; background: #fff; color: #334155; font-weight: 600; font-size: 12px; }
+        .blank-actions button:hover { border-color: var(--navy-accent); color: var(--navy-accent); }
+        .blank-actions button:first-child { background: var(--navy-accent); border-color: var(--navy-accent); color: #fff; }
+        .blank-actions button:first-child:hover { color: #fff; filter: brightness(1.15); }
+        .blank-actions .i { width: 15px; height: 15px; }
+        .a4-page.blank-page { position: relative; }
         .cdz-ico { display: flex; color: inherit; opacity: 0.7; }
         .cdz-ico .i { width: 40px; height: 40px; stroke-width: 1.5; }
         .thumb-type { color: #94A3B8; display: flex; }
@@ -1244,6 +1253,7 @@
                     <div class="pn-head"><span class="pn-title"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>Agregar</span></div>
                     <div class="space-y-2">
                         <button type="button" class="add-tile" onclick="addNewPage()"><span class="add-tile-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9 14h6"/></svg></span><span><b>Hoja de productos</b><small>Una hoja nueva para cargar productos</small></span></button>
+                        <button type="button" class="add-tile" onclick="addBlankPage()"><span class="add-tile-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2.5"/></svg></span><span><b>Hoja en blanco</b><small>Sin encabezado ni número; después la podés convertir</small></span></button>
                         <button type="button" class="add-tile" onclick="addCoverPage()"><span class="add-tile-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></span><span><b>Carátula</b><small>Imagen de tapa a hoja completa</small></span></button>
                         <button type="button" class="add-tile" onclick="addIndexPage()"><span class="add-tile-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span><span><b>Índice</b><small>Se arma solo con las secciones</small></span></button>
                         <button type="button" class="add-tile" onclick="addBackPage()"><span class="add-tile-ico"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg></span><span><b>Contratapa</b><small>Contacto, horarios y QR al final</small></span></button>
@@ -2266,13 +2276,36 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             selectPage(at);
         }
 
+        /* Hoja en blanco: sin encabezado ni número. Se inserta después de la hoja activa
+           (nunca después de la contratapa) y se puede convertir en hoja de productos. */
+        function addBlankPage() {
+            const at = Math.min(activePageIndex + 1, contentInsertIndex());
+            catalogPages.splice(Math.max(at, 0), 0, { pageType: 'blank', orientation: 'portrait', title: '', subtitle: '', products: [] });
+            selectPage(Math.max(at, 0));
+        }
+        function blankToContent(i, silent) {
+            const pg = catalogPages[i];
+            if (!pg || pg.pageType !== 'blank') return;
+            let prev = null;
+            for (let k = i - 1; k >= 0; k--) if (catalogPages[k].pageType === 'content') { prev = catalogPages[k]; break; }
+            const flip = (!prev || prev.headerFlip === 'logo-right') ? 'logo-left' : 'logo-right';
+            Object.assign(pg, {
+                pageType: 'content', headerFlip: flip, titleAlign: flip === 'logo-left' ? 'left' : 'right',
+                titleSize: '1.2rem', subtitleSize: '0.85rem',
+                title: (prev && prev.title) || 'NUEVA SECCIÓN', subtitle: 'CATEGORÍA DE PRODUCTOS',
+                products: pg.products || [],
+            });
+            if (!silent) showToast('La hoja en blanco ahora es una hoja de productos.', '#10b981');
+            selectPage(i);
+        }
+
         function removePage(pIndex) {
             if (catalogPages.length <= 1) {
                 showToast('El catálogo necesita al menos una hoja.', '#d97706');
                 return;
             }
             const pg = catalogPages[pIndex];
-            const nombre = pg.pageType === 'cover' ? 'la carátula' : pg.pageType === 'index' ? 'el índice' : pg.pageType === 'back' ? 'la contratapa' : `la hoja ${pIndex + 1} (${pg.title || 'sin título'})`;
+            const nombre = pg.pageType === 'blank' ? 'la hoja en blanco' : pg.pageType === 'cover' ? 'la carátula' : pg.pageType === 'index' ? 'el índice' : pg.pageType === 'back' ? 'la contratapa' : `la hoja ${pIndex + 1} (${pg.title || 'sin título'})`;
             const n = (pg.products || []).length;
             if (!confirm(`¿Eliminar ${nombre}${n ? ` y sus ${n} producto${n !== 1 ? 's' : ''}` : ''}?`)) return;
             catalogPages.splice(pIndex, 1);
@@ -2282,6 +2315,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         }
 
         function addNewProduct() {
+            if (catalogPages[activePageIndex] && catalogPages[activePageIndex].pageType === 'blank') blankToContent(activePageIndex, true);
             const pg = catalogPages[activePageIndex];
             if (pg.pageType !== 'content') {
                 showToast((pg.pageType === 'index' ? 'El índice' : pg.pageType === 'back' ? 'La contratapa' : 'La carátula') + ' no lleva productos. Elegí una hoja de contenido.', '#d97706');
@@ -2376,7 +2410,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const pg = catalogPages[activePageIndex];
             if (!pg) return;
             const t = pg.pageType;
-            const cfg = { cover: ['image', 'Carátula', 'No lleva productos'], index: ['list', 'Entradas del índice', 'Renombrá, dividí u ocultá entradas'], back: ['book', 'Contratapa', 'Datos de contacto'] }[t];
+            const cfg = { cover: ['image', 'Carátula', 'No lleva productos'], index: ['list', 'Entradas del índice', 'Renombrá, dividí u ocultá entradas'], back: ['book', 'Contratapa', 'Datos de contacto'], blank: ['square', 'Hoja en blanco', `Hoja ${activePageIndex + 1} · no se imprime nada`] }[t];
             let icon, title, sub;
             if (cfg) [icon, title, sub] = cfg;
             else {
@@ -2391,7 +2425,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             document.getElementById('products-section-icon').innerHTML = ico(icon);
             document.getElementById('products-section-title').textContent = title;
             document.getElementById('products-section-sub').textContent = sub;
-            document.getElementById('rp-tools').classList.toggle('off', !!cfg);
+            document.getElementById('rp-tools').classList.toggle('off', !!cfg && t !== 'blank');
+            document.getElementById('rp-fold').style.display = t === 'blank' ? 'none' : '';
         }
 
         function updateGlobalConfig() {
@@ -2798,7 +2833,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
         // Muchas hojas comparten título (la sección): el subtítulo es lo que las distingue
         function thumbLabel(pg, idx) {
-            const fixed = { cover: ['CARÁTULA', 'Carátula'], index: ['ÍNDICE', 'Índice'], back: ['CONTRATAPA', 'Contratapa'] }[pg.pageType];
+            const fixed = { cover: ['CARÁTULA', 'Carátula'], index: ['ÍNDICE', 'Índice'], back: ['CONTRATAPA', 'Contratapa'], blank: ['EN BLANCO', 'Hoja en blanco'] }[pg.pageType];
             if (fixed) return { label: fixed[0], tip: fixed[1] };
             const t = String(pg.title || '').trim(), sub = String(pg.subtitle || '').trim();
             return { label: sub || t || `Hoja ${idx + 1}`, tip: [t, sub].filter(Boolean).join(' — ') || `Hoja ${idx + 1}` };
@@ -2827,6 +2862,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 const isCover = pg.pageType === 'cover';
                 const isIndex = pg.pageType === 'index';
                 const isBack = pg.pageType === 'back';
+                const isBlank = pg.pageType === 'blank';
 
                 let previewInner = '';
                 if (isCover) {
@@ -2837,6 +2873,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     previewInner = `<span class="thumb-type">${ico('list')}</span>`;
                 } else if (isBack) {
                     previewInner = `<span class="thumb-type">${ico('book')}</span>`;
+                } else if (isBlank) {
+                    previewInner = `<span class="thumb-type">${ico('square')}</span>`;
                 } else {
                     previewInner = `
                         <div class="thumb-mini-header"></div>
@@ -2866,6 +2904,24 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function renderActivePageConfig() {
             const container = document.getElementById('active-page-config-box');
             const pg = catalogPages[activePageIndex];
+
+            if (pg.pageType === 'blank') {
+                container.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-navy inline-flex items-center gap-1.5">${ico('square')}Hoja en blanco</span>
+                        <button class="text-[10px] font-bold text-red-600 hover:underline" onclick="removePage(${activePageIndex})">Borrar</button>
+                    </div>
+                    <p class="text-[10.5px] text-slate-500 leading-relaxed mb-2">Sale vacía en el PDF: sin encabezado ni número de hoja, y no cambia la numeración de las demás.</p>
+                    <button class="w-full py-1.5 rounded-lg text-xs font-bold text-white inline-flex items-center justify-center gap-1.5" style="background:var(--navy-accent)" onclick="blankToContent(${activePageIndex})">${ico('filePlus')}Convertir en hoja de productos</button>
+                `;
+                updateRightHeader();
+                document.getElementById('product-editors').innerHTML = `<div class="text-xs text-slate-500 py-6 px-2 text-center leading-relaxed">
+                    <div class="drop-ico">${ico('square')}</div>
+                    Esta hoja está en blanco.<br>Con <b>+ Producto</b> se convierte en hoja de productos y agrega el primero.
+                    <button class="mt-3 px-3 py-1.5 rounded-lg border border-slate-300 hover:border-navy text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5" onclick="blankToContent(${activePageIndex})">${ico('filePlus')}Convertir sin agregar productos</button>
+                </div>`;
+                return;
+            }
 
             if (pg.pageType === 'cover') {
                 container.innerHTML = `
@@ -3013,7 +3069,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function renderEditors() {
             const pg = catalogPages[activePageIndex];
             const container = document.getElementById('product-editors');
-            if (pg.pageType === 'index' || pg.pageType === 'back') return; // el panel lo arma renderActivePageConfig
+            if (pg.pageType === 'index' || pg.pageType === 'back' || pg.pageType === 'blank') return; // el panel lo arma renderActivePageConfig
             container.innerHTML = '';
             updateRightHeader();
 
@@ -3401,6 +3457,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     place(pageEl, pg.coverImage
                         ? `<div class="cover-image-wrapper"><img src="${pg.coverImage}"></div>`
                         : `<div class="cover-drop-zone" onclick="triggerCoverUpload(${pgIdx})"><span class="cdz-ico">${ico('image')}</span><span class="font-bold text-sm uppercase">Cargar Carátula A4</span></div>`, pgIdx, false);
+                    return;
+                }
+
+                if (pg.pageType === 'blank') {
+                    pageEl.className = `a4-page ${pg.orientation || 'portrait'} blank-page`;
+                    place(pageEl, `<div class="blank-hint no-print">
+                        <span class="cdz-ico">${ico('square')}</span>
+                        <b>Hoja en blanco</b>
+                        <span>No se imprime nada en esta hoja</span>
+                        <div class="blank-actions">
+                            <button type="button" onclick="event.stopPropagation(); goToPage(${pgIdx}); addNewProduct();">${ico('plus')}Agregar producto</button>
+                            <button type="button" onclick="event.stopPropagation(); blankToContent(${pgIdx});">${ico('filePlus')}Convertir en hoja de productos</button>
+                        </div>
+                    </div>`, pgIdx, false);
                     return;
                 }
 
@@ -5487,7 +5557,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         function walkCatalogFields(onlyPageIdx, visit) {
             catalogPages.forEach(function (pg, pIdx) {
                 if (onlyPageIdx != null && pIdx !== onlyPageIdx) return;
-                var pageLabel = pg.pageType === 'cover' ? 'Carátula' : pg.pageType === 'index' ? 'Índice' : pg.pageType === 'back' ? 'Contratapa' : (pg.title || ('Hoja ' + (pIdx + 1)));
+                var pageLabel = pg.pageType === 'blank' ? 'Hoja en blanco' : pg.pageType === 'cover' ? 'Carátula' : pg.pageType === 'index' ? 'Índice' : pg.pageType === 'back' ? 'Contratapa' : (pg.title || ('Hoja ' + (pIdx + 1)));
 
                 if (pg.pageType !== 'cover') {
                     visit({ value: pg.title, set: function (x) { pg.title = x; }, field: 'Título de hoja', pageIdx: pIdx, pageLabel: pageLabel });

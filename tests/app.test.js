@@ -1033,3 +1033,44 @@ test('navegar entre hojas no rearma el visor; en pantalla completa se pasa de ho
     assert.strictEqual(await page.evaluate(() => window._rp), 0);
   });
 });
+
+test('hoja en blanco: sin encabezado ni número, no corre la numeración y se convierte en hoja de productos', async () => {
+  await withApp(async ({ page }) => {
+    await setPages(page, [contentPage([normalProduct(1)]), contentPage([normalProduct(2)])]);
+    await page.evaluate(() => { addBackPage(); selectPage(0); });
+    await page.click('.rail-btn[data-tab="agregar"]');
+    await page.click('.add-tile[onclick="addBlankPage()"]');
+    const r = await page.evaluate(() => ({
+      types: catalogPages.map(p => p.pageType),
+      active: activePageIndex,
+      blank: (() => { const el = document.querySelectorAll('#preview-area > .a4-page')[1]; return { header: !!el.querySelector('.cat-header, header'), num: !!el.querySelector('.pg-num'), cls: el.className }; })(),
+      nums: [...document.querySelectorAll('#preview-area .pg-num')].map(n => n.textContent.replace('|', '').trim()),
+      thumb: document.querySelectorAll('.carousel-thumb-label')[1].textContent,
+    }));
+    assert.deepStrictEqual(r.types, ['content', 'blank', 'content', 'back'], 'después de la hoja activa');
+    assert.strictEqual(r.active, 1);
+    assert.deepStrictEqual({ header: r.blank.header, num: r.blank.num }, { header: false, num: false });
+    assert.deepStrictEqual(r.nums, ['1', '2']);
+    assert.strictEqual(r.thumb, 'EN BLANCO');
+    assert.strictEqual(await page.textContent('#products-section-title'), 'Hoja en blanco');
+    assert.strictEqual(await page.locator('#rp-tools .rp-add').isVisible(), true, 'siempre se puede agregar un producto');
+    assert.strictEqual(await page.locator('#rp-fold').isVisible(), false);
+    // En el PDF no se ve nada en la hoja en blanco
+    await page.emulateMedia({ media: 'print' });
+    assert.strictEqual(await page.locator('#preview-area > .a4-page >> nth=1').locator('.blank-hint').isVisible(), false);
+    assert.strictEqual(await page.locator('#preview-area > .a4-page >> nth=1').isVisible(), true, 'la hoja se imprime (vacía)');
+    await page.emulateMedia({ media: 'screen' });
+    // "+ Producto" la convierte y agrega el primer producto
+    await page.click('#rp-tools .rp-add');
+    const c = await page.evaluate(() => ({ t: catalogPages[1].pageType, n: catalogPages[1].products.length, title: catalogPages[1].title,
+      nums: [...document.querySelectorAll('#preview-area .pg-num')].map(n => n.textContent.replace('|', '').trim()) }));
+    assert.deepStrictEqual(c, { t: 'content', n: 1, title: 'HOJA DE PRUEBA', nums: ['1', '2', '3'] });
+    // Convertir desde el visor, sin productos
+    await page.evaluate(() => { selectPage(0); addBlankPage(); });
+    await page.click('#preview-area > .a4-page >> nth=1 >> text=Convertir en hoja de productos');
+    assert.deepStrictEqual(await page.evaluate(() => [catalogPages[1].pageType, catalogPages[1].products.length]), ['content', 0]);
+    // Se guarda y se vuelve a abrir como hoja en blanco
+    await page.evaluate(() => { addBlankPage(); applyState(JSON.parse(JSON.stringify(collectState()))); });
+    assert.ok(await page.evaluate(() => catalogPages.some(p => p.pageType === 'blank')));
+  });
+});
