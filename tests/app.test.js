@@ -2,6 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('path');
+const fs = require('fs');
 const { launch, openApp, setPages, contentPage, normalProduct, ensureOutput } = require('./helpers');
 
 let browser;
@@ -1202,5 +1203,109 @@ test('listas de precios: ajuste, IVA y redondeo solo al mostrar; historial compa
     const st = await page.evaluate(() => { const s = collectState(); return { lists: s.priceLists.length, hist: s.priceHistory.length }; });
     assert.deepStrictEqual(st, { lists: 2, hist: 1 });
     assert.deepStrictEqual(errors, []);
+  });
+});
+
+test('exportar imágenes: PNG de la hoja actual y ZIP con todas', async () => {
+  await withApp(async ({ page, errors }) => {
+    await setPages(page, [contentPage([normalProduct(1)]), contentPage([normalProduct(2)], { subtitle: 'SEGUNDA' })]);
+    await page.evaluate(() => { previewZoom = 70; applyPreviewZoom(); });
+    await menuClick(page, '.tb-menu button[onclick="openImgExport()"]');
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('#ie-go')]);
+    assert.strictEqual(dl.suggestedFilename(), 'hoja-01-categoria.png');
+    const buf = fs.readFileSync(await dl.path());
+    assert.strictEqual(buf.slice(1, 4).toString(), 'PNG');
+    const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);
+    assert.ok(Math.abs(w - 1588) <= 4 && Math.abs(h / w - 297 / 210) < 0.01, `tamaño A4 a 2x: ${w}x${h}`);
+    assert.strictEqual(await page.evaluate(() => document.querySelector('#preview-area > .a4-page').style.zoom), '0.7', 'el zoom vuelve a como estaba');
+    await menuClick(page, '.tb-menu button[onclick="openImgExport()"]');
+    await page.check('input[name="ie-which"][value="all"]');
+    await page.selectOption('#ie-ratio', '1.5');
+    const [zip] = await Promise.all([page.waitForEvent('download', { timeout: 60000 }), page.click('#ie-go')]);
+    assert.strictEqual(zip.suggestedFilename(), 'catalogo-imagenes.zip');
+    const z = fs.readFileSync(await zip.path());
+    assert.strictEqual(z.readUInt32LE(0), 0x04034b50);
+    const names = [...z.toString('latin1').matchAll(/hoja-\d\d-[a-z-]+\.png/g)].map(m => m[0]);
+    assert.deepStrictEqual([...new Set(names)], ['hoja-01-categoria.png', 'hoja-02-segunda.png']);
+    assert.deepStrictEqual(errors, []);
+  });
+});
+
+test('catálogo online: se arma el pedido tocando filas y sale el mensaje de WhatsApp', async () => {
+  await withApp(async ({ page, context }) => {
+    await setPages(page, [contentPage([normalProduct(1, 2), normalProduct(2, 2, { items: [{ size: '5', code: 'X-9', pack: '', price: '$ 1.000,00' }] })])]);
+    await menuClick(page, '.tb-menu button[onclick="openClientExport()"]');
+    await page.fill('#ce-wa', '+54 9 221 123-4567');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#client-modal footer .btn-primary')]);
+    const html = fs.readFileSync(await dl.path(), 'utf8');
+    assert.ok(!/onclick=|draggable=|is-overflowing/.test(html.split('<script>')[0].replace(/<style>[\s\S]*?<\/style>/g, '')), 'sin restos del editor');
+    const out = path.join(ensureOutput(), 'cliente.html');
+    fs.writeFileSync(out, html);
+    const cl = await context.newPage();
+    const errs = []; cl.on('pageerror', e => errs.push(e.message));
+    await cl.goto('file://' + out);
+    await cl.click('tr[data-oc="C1-0"]');
+    await cl.click('tr[data-oc="C1-0"]');
+    await cl.click('tr[data-oc="X-9"]');
+    assert.match(await cl.textContent('#cl-fab'), /Ver pedido \(3\) · \$ 1\.200,00/);
+    await cl.click('#cl-fab');
+    await cl.fill('#cl-name', 'Cliente Prueba');
+    await cl.evaluate(() => { window.open = (u) => { window.__wa = u; }; });
+    await cl.click('#cl-send');
+    const url = await cl.evaluate(() => window.__wa);
+    assert.match(url, /^https:\/\/wa\.me\/5492211234567\?text=/);
+    const msg = decodeURIComponent(url.split('text=')[1]);
+    assert.match(msg, /• 2 × C1-0 — Producto 1 · 1 mm \(\$ 100,00\)/);
+    assert.match(msg, /• 1 × X-9 — Producto 2 · 5 \(\$ 1\.000,00\)/);
+    assert.match(msg, /Total estimado: \$ 1\.200,00/);
+    assert.match(msg, /Nombre: Cliente Prueba/);
+    assert.deepStrictEqual(errs, []);
+  });
+});
+
+test('recortar bordes: saca el blanco alrededor y deja igual las fotos sin borde', async () => {
+  await withApp(async ({ page }) => {
+    const r = await page.evaluate(async () => {
+      const mk = (bg, w, h, box) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = '#c00'; x.fillRect(...box); return c.toDataURL('image/png'); };
+      const size = u => new Promise(r => { const i = new Image(); i.onload = () => r([i.naturalWidth, i.naturalHeight]); i.src = u; });
+      const white = mk('#fff', 400, 300, [150, 100, 100, 80]);
+      const scene = mk('#3a6', 400, 300, [150, 100, 100, 80]);
+      const t1 = await trimImage(white), t2 = await trimImage(scene);
+      return { trimmed: await size(t1), sceneSame: t2 === scene };
+    });
+    assert.ok(r.trimmed[0] <= 110 && r.trimmed[0] >= 100 && r.trimmed[1] <= 90 && r.trimmed[1] >= 80, JSON.stringify(r.trimmed));
+    assert.strictEqual(r.sceneSame, true);
+  });
+});
+
+test('PDF para imprenta y cuadernillo: tamaños de pliego, marcas y orden de páginas', async () => {
+  await withApp(async ({ page }) => {
+    const pages = [1, 2, 3, 4, 5].map(i => contentPage([normalProduct(i, 1)], { subtitle: 'P' + i }));
+    await setPages(page, pages);
+    await page.evaluate(() => addBackPage());
+    // Imprenta: un pliego por hoja, 230 x 317 mm, con marcas de corte
+    const n = await page.evaluate(() => buildPrintSheets('bleed'));
+    assert.strictEqual(n, 6);
+    assert.strictEqual(await page.$$eval('#print-sheets .ps-marks line', l => l.length), 6 * 8);
+    let pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    let sizes = [...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\]/g)].map(m => [Math.round(+m[1] / 72 * 25.4), Math.round(+m[2] / 72 * 25.4)]);
+    assert.strictEqual(sizes.length, 6);
+    assert.deepStrictEqual(sizes[0], [230, 317]);
+    await page.evaluate(() => clearPrintSheets());
+    // Cuadernillo A3: 6 páginas → 8 (2 en blanco antes de la contratapa) → 2 hojas, 4 caras
+    assert.strictEqual(await page.evaluate(() => buildPrintSheets('booklet', 'a3')), 4);
+    const order = await page.$$eval('#print-sheets .ps-sheet', sh => sh.map(s => [...s.querySelectorAll('.ps-slot')].map(sl => {
+      const pg = sl.querySelector('.a4-page'); if (!pg) return '-';
+      const t = pg.querySelector('.cat-title-box p'); return t ? t.textContent : 'back';
+    })));
+    assert.deepStrictEqual(order, [['back', 'P1'], ['P2', '-'], ['-', 'P3'], ['P4', 'P5']]);
+    pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    sizes = [...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\]/g)].map(m => [Math.round(+m[1] / 72 * 25.4), Math.round(+m[2] / 72 * 25.4)]);
+    assert.deepStrictEqual(sizes, [[420, 297], [420, 297], [420, 297], [420, 297]]);
+    await page.evaluate(() => clearPrintSheets());
+    // Después de limpiar, el PDF normal vuelve a ser una A4 por hoja
+    pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
+    sizes = [...pdf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\]/g)];
+    assert.strictEqual(sizes.length, 6);
   });
 });
