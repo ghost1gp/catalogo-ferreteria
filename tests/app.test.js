@@ -1309,3 +1309,37 @@ test('PDF para imprenta y cuadernillo: tamaños de pliego, marcas y orden de pá
     assert.strictEqual(sizes.length, 6);
   });
 });
+
+test('PDF complemento: leyenda del pie, enlaces de la contratapa y aviso de peso', async () => {
+  await withApp(async ({ page, errors }) => {
+    await setPages(page, [contentPage([normalProduct(1)])]);
+    await page.evaluate(() => { setLeftTab('textos', { forceOpen: true }); document.querySelector('[data-blk="pgnum"]').classList.remove('collapsed'); });
+    await page.click('.ft-today');
+    await page.waitForTimeout(400);
+    const note = await page.textContent('#preview-area .cat-footer .ft-note');
+    assert.match(note, /^Precios vigentes al \d\d\/\d\d\/\d{4}, con IVA\. Precios sujetos a cambio sin previo aviso\.$/);
+    // Un segundo "Hoy" cambia solo la fecha
+    await page.fill('#footer-note', 'Precios vigentes al 01/01/2020, con IVA. Precios sujetos a cambio sin previo aviso.');
+    await page.click('.ft-today'); await page.waitForTimeout(400);
+    assert.doesNotMatch(await page.inputValue('#footer-note'), /01\/01\/2020/);
+    // Con "Sin precios" la leyenda de precios no se ve; se guarda con el proyecto
+    await page.evaluate(() => setHidePrices(true, true));
+    assert.strictEqual(await page.$eval('#preview-area .ft-note', e => getComputedStyle(e).visibility), 'hidden');
+    await page.evaluate(() => setHidePrices(false, true));
+    assert.match(await page.evaluate(() => collectState().footerNote), /sujetos a cambio/);
+    // Contratapa con enlaces que funcionan en el PDF
+    await page.evaluate(() => { addBackPage(); const b = catalogPages[catalogPages.length - 1].back; Object.assign(b, { whatsapp: '+54 9 221 555-0000', phone: '(0221) 455-0000', email: 'ventas@ejemplo.com', web: 'www.ejemplo.com', social: '@ejemplo.ar', showQR: true, qrUrl: 'https://tienda.ejemplo.com' }); renderAll(); });
+    const hrefs = await page.$$eval('#preview-area .a4-page:last-child a.bk-link', a => a.map(x => x.getAttribute('href')));
+    assert.deepStrictEqual(hrefs.sort(), ['https://instagram.com/ejemplo.ar', 'https://tienda.ejemplo.com', 'https://wa.me/5492215550000', 'https://www.ejemplo.com', 'mailto:ventas@ejemplo.com', 'tel:+2214550000'].sort());
+    const pdf = (await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1');
+    assert.ok(pdf.includes('wa.me/5492215550000') && pdf.includes('/URI'), 'el PDF lleva los enlaces');
+    // Aviso de peso: con fotos pesadas se ofrece optimizar antes de exportar
+    await page.evaluate(() => { catalogPages[0].products[0].image = 'data:image/png;base64,' + 'A'.repeat(20 * 1048576); window.__p = 0; window.print = () => window.__p++; });
+    await page.evaluate(() => exportPDF());
+    assert.ok(await page.isVisible('#weight-modal'));
+    assert.match(await page.textContent('#weight-modal .mm-sub'), /15 MB/);
+    await page.click('#wm-anyway');
+    assert.strictEqual(await page.evaluate(() => window.__p), 1);
+    assert.deepStrictEqual(errors, []);
+  });
+});

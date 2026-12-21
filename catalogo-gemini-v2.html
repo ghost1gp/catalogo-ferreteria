@@ -154,6 +154,12 @@
         .a4-page.landscape .cat-footer { overflow: visible; }
         .cat-footer.pgnum-left  { justify-content: flex-start; }
         .cat-footer.pgnum-right { justify-content: flex-end; }
+        .cat-footer.has-note { justify-content: space-between; align-items: flex-start; }
+        .ft-note { font-size: 0.55rem; color: #71717a; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 75%; }
+        html.prices-hidden .a4-page .ft-note.ft-price { visibility: hidden; }
+        .ft-note-edit { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #E2E8F0; }
+        .ft-today { border: 1px solid #E2E8F0; border-radius: 4px; padding: 0 8px; font-size: 10px; font-weight: 700; color: #475569; background: #F8FAFC; }
+        .ft-today:hover { border-color: var(--navy-accent); color: var(--navy-accent); }
         .cat-footer:empty::before { content: '\00a0'; }
         .pg-num { font-family: var(--pgnum-font-family, inherit); font-size: var(--pgnum-size, 0.62rem); font-weight: var(--pgnum-weight, 700); color: var(--pgnum-color, #3f3f46); font-variant-numeric: tabular-nums; line-height: 1.2; }
         .pg-bar { color: var(--pgnum-bar-color, #a1a1aa); font-weight: 400; margin: 0 0.45em; }
@@ -787,6 +793,7 @@
         .ie-progress { height: 6px; background: #E2E8F0; border-radius: 99px; overflow: hidden; margin-top: 12px; }
         .ie-progress > div { height: 100%; width: 0; background: var(--navy-accent); transition: width .2s; }
         #ce-size .i { width: 14px; height: 14px; display: inline; vertical-align: -2px; color: #D97706; }
+        .bk-link { color: inherit; text-decoration: none; }
         .rv-chips { display: flex; gap: 8px; margin-bottom: 14px; }
         .rv-chip { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
         .rv-chip.error { background: #FEF2F2; color: #B91C1C; } .rv-chip.warn { background: #FFFBEB; color: #B45309; } .rv-chip.info { background: #EFF6FF; color: #1D4ED8; }
@@ -1607,6 +1614,14 @@
                             </div>
                             <div class="flex justify-between text-[10px] font-bold text-slate-500"><span>Tamaño</span><span id="lbl-sz-pgnum" class="text-navy">0.62rem</span></div>
                             <input type="range" min="0.5" max="1.6" step="0.02" value="0.62" id="cfg-sz-pgnum" class="w-full accent-navy h-1 bg-slate-200 rounded-lg appearance-none cursor-pointer" oninput="updateGlobalConfig();">
+                            <div class="ft-note-edit">
+                                <div class="text-[9px] text-slate-400 mb-0.5">Leyenda del pie (del otro lado del número, en todas las hojas)</div>
+                                <div class="flex gap-1">
+                                    <input type="text" id="footer-note" class="flex-1 bg-white border border-slate-200 rounded px-1.5 py-1 text-[11px]" placeholder="Ej.: Precios vigentes al 21/12/2026, con IVA. Precios sujetos a cambio sin previo aviso." oninput="setFooterNote(this.value)">
+                                    <button type="button" class="ft-today" onclick="footerNoteToday()" title="Poner la fecha de hoy">Hoy</button>
+                                </div>
+                                <div class="text-[9px] text-slate-400 mt-0.5">Si dice "precio", no sale en la versión sin precios.</div>
+                            </div>
                         </div>
 
                         <!-- BULONERÍA -->
@@ -2426,13 +2441,40 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             ['email', 'E-mail'], ['web', 'Web'], ['social', 'Redes']
         ];
 
+        // Dirección para tocar en el PDF: WhatsApp, teléfono, mail, web y redes
+        function bkHref(k, v) {
+            v = String(v || '').trim();
+            if (!v) return '';
+            const digits = v.replace(/[^0-9]/g, '');
+            if (k === 'whatsapp') return digits.length >= 8 ? 'https://wa.me/' + digits : '';
+            if (k === 'phone') return digits.length >= 6 ? 'tel:+' + digits.replace(/^0+/, '') : '';
+            if (k === 'email') { const m = v.match(/[^\s@]+@[^\s@]+\.[^\s@]+/); return m ? 'mailto:' + m[0] : ''; }
+            if (k === 'web' || k === 'social') {
+                if (/^https?:\/\//i.test(v)) return v.split(/\s/)[0];
+                if (k === 'social') { const m = v.match(/@([A-Za-z0-9._]{2,})/); if (m) return 'https://instagram.com/' + m[1]; }
+                const m = v.match(/[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?/i);
+                return m && !/@/.test(m[0]) ? 'https://' + m[0] : '';
+            }
+            return '';
+        }
+        // En el editor los enlaces de las hojas no navegan (en el PDF sí)
+        document.addEventListener('click', e => {
+            const a = e.target.closest && e.target.closest('#preview-area a.bk-link');
+            if (a) e.preventDefault();
+        }, true);
+
         function backPageHTML(pg) {
             const b = pg.back || {};
             const logo = catalogLogo ? `<img src="${imgSrc(catalogLogo)}" alt="">` : `<div class="cat-logo-box">AVENIDA</div>`;
-            const items = BK_FIELDS.filter(([k]) => String(b[k] || '').trim()).map(([k, label]) => `
-                <div class="bk-item"><div class="bk-ico">${BK_ICONS[k]}</div><div><div class="bk-label">${label}</div><div class="bk-value">${esc(b[k])}</div></div></div>`).join('');
+            const items = BK_FIELDS.filter(([k]) => String(b[k] || '').trim()).map(([k, label]) => {
+                const href = bkHref(k, b[k]);
+                const val = href ? `<a class="bk-link" href="${esc(href)}" target="_blank" rel="noopener">${esc(b[k])}</a>` : esc(b[k]);
+                return `
+                <div class="bk-item"><div class="bk-ico">${BK_ICONS[k]}</div><div><div class="bk-label">${label}</div><div class="bk-value">${val}</div></div></div>`;
+            }).join('');
             const nItems = BK_FIELDS.filter(([k]) => String(b[k] || '').trim()).length;
-            const qr = b.showQR ? qrSvg(b.qrUrl) : '';
+            const qrHref = bkHref('web', b.qrUrl);
+            const qr = b.showQR ? (qrHref ? `<a class="bk-link" href="${esc(qrHref)}" target="_blank" rel="noopener">${qrSvg(b.qrUrl)}</a>` : qrSvg(b.qrUrl)) : '';
             return `
                 <div class="bk-wrap">
                     <div class="bk-logo">${logo}</div>
@@ -3479,6 +3521,27 @@ ${pages}
             openModal('booklet-modal');
         }
 
+        /* ── Leyenda del pie (p. ej. vigencia de precios) ── */
+        var footerNote = '';
+        function footerNoteHTML() {
+            if (!footerNote) return '';
+            return `<span class="ft-note ${/precio/i.test(footerNote) ? 'ft-price' : ''}">${esc(footerNote)}</span>`;
+        }
+        var _ftTimer = null;
+        function setFooterNote(v) {
+            footerNote = String(v || '').trim();
+            clearTimeout(_ftTimer);
+            _ftTimer = setTimeout(() => { renderPreview(); }, 200);
+        }
+        function footerNoteToday() {
+            const d = new Date().toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const el = document.getElementById('footer-note');
+            let v = el.value.trim();
+            if (/\d{1,2}\/\d{1,2}\/\d{2,4}/.test(v)) v = v.replace(/\d{1,2}\/\d{1,2}\/\d{2,4}/, d);
+            else v = v ? v + ' ' + d : `Precios vigentes al ${d}, con IVA. Precios sujetos a cambio sin previo aviso.`;
+            el.value = v; setFooterNote(v);
+        }
+
         /* ── Ventanas emergentes creadas desde JS ── */
         function makeModal(id, icon, title, sub, maxW) {
             let m = document.getElementById(id);
@@ -3580,10 +3643,39 @@ ${pages}
         }
         // Exportar PDF: si hay errores, primero se muestran
         function exportPDF(doPrint) {
-            const go = doPrint || (() => window.print());
+            const go0 = doPrint || (() => window.print());
+            const go = () => checkPdfWeight(go0);
             const errs = collectIssues().filter(x => x.sev === 'error').length;
             if (errs) { openReview(go); return; }
             go();
+        }
+        // Fotos pesadas = PDF pesado. Por encima de PDF_WARN_MB se ofrece optimizar antes.
+        var PDF_WARN_MB = 12;
+        function photosMB() {
+            let n = 0;
+            const add = u => { if (typeof u === 'string' && u.startsWith('data:')) n += u.length * 0.75; };
+            add(catalogLogo);
+            catalogPages.forEach(pg => { add(pg.coverImage); (pg.products || []).forEach(p => add(p.image)); });
+            return n / 1048576;
+        }
+        function checkPdfWeight(go) {
+            const mb = photosMB();
+            if (mb < PDF_WARN_MB) { go(); return; }
+            const m = makeModal('weight-modal', 'compress', 'El PDF va a salir pesado', '', 560);
+            m.querySelector('.mm-sub').textContent = `Las fotos del catálogo pesan unos ${Math.round(mb)} MB.`;
+            m.querySelector('.modal-body').innerHTML = `
+                <p class="pl-note" style="margin-top:0">Un PDF de ese tamaño tarda en mandarse por WhatsApp o mail, y a algunos clientes no les abre en el celular.</p>
+                <p class="pl-note"><b>Optimizar fotos</b> las achica a lo que hace falta para imprimir (1200 px de lado) sin que se note la diferencia, y el PDF baja a pocos MB. Se puede deshacer.</p>`;
+            m.querySelector('footer').innerHTML = `<button class="btn-ghost mr-auto" id="wm-anyway">Exportar igual</button><button class="btn-primary" id="wm-opt">${ico('compress')} Optimizar fotos y exportar</button>`;
+            m.querySelector('#wm-anyway').onclick = () => { closeModal('weight-modal'); go(); };
+            m.querySelector('#wm-opt').onclick = async () => {
+                closeModal('weight-modal');
+                await optimizeAllImages();
+                await new Promise(r => setTimeout(r, 400));
+                await Promise.all([...document.querySelectorAll('#preview-area img')].map(i => i.decode ? i.decode().catch(() => {}) : null));
+                go();
+            };
+            openModal('weight-modal');
         }
 
         /* ── Preferencias de pantalla (no van en el proyecto) ── */
@@ -4813,10 +4905,10 @@ ${pages}
                         </div>
                         <div class="cat-grid">${productsHTML}</div>
                     </div>
-                    <div class="cat-footer ${numAtStart ? 'pgnum-left' : 'pgnum-right'}">
+                    <div class="cat-footer ${numAtStart ? 'pgnum-left' : 'pgnum-right'} ${footerNote ? 'has-note' : ''}">
                         ${numAtStart
-                            ? `<span class="pg-num">${contentPageNum}<span class="pg-bar">|</span></span>`
-                            : `<span class="pg-num"><span class="pg-bar">|</span>${contentPageNum}</span>`}
+                            ? `<span class="pg-num">${contentPageNum}<span class="pg-bar">|</span></span>${footerNoteHTML()}`
+                            : `${footerNoteHTML()}<span class="pg-num"><span class="pg-bar">|</span>${contentPageNum}</span>`}
                     </div>
                     <button type="button" class="no-print overflow-resolve-btn" onclick="event.stopPropagation(); resolveOverflow(${pgIdx});">Resolver →</button>
                     <button type="button" class="no-print gap-resolve-btn" onclick="event.stopPropagation(); resolveGap(${pgIdx});">↕ Ajustar alto para llenar la hoja</button>
@@ -4904,7 +4996,7 @@ ${pages}
         function collectState() {
             const cfg = {};
             document.querySelectorAll('[id^="cfg-"]').forEach(el => { cfg[el.id] = el.value; });
-            return { app: 'catalogo-avenida', version: 1, catalogPages, brandPalette, catalogLogo, cfg, previewZoom, hidePrices, priceLists, activePriceList, priceHistory };
+            return { app: 'catalogo-avenida', version: 1, catalogPages, brandPalette, catalogLogo, cfg, previewZoom, hidePrices, priceLists, activePriceList, priceHistory, footerNote };
         }
 
         function normalizeState(s) {
@@ -4938,6 +5030,8 @@ ${pages}
             });
             activePageIndex = 0;
             previewZoom = s.previewZoom || 100;
+            footerNote = String(s.footerNote || '');
+            { const fn = document.getElementById('footer-note'); if (fn) fn.value = footerNote; }
             priceLists = Array.isArray(s.priceLists) ? s.priceLists : [];
             priceHistory = Array.isArray(s.priceHistory) ? s.priceHistory : [];
             activePriceList = priceLists.some(l => l.id === s.activePriceList) ? s.activePriceList : '';
