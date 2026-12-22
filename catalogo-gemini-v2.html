@@ -183,14 +183,18 @@
         .a4-page.grid-fixed .cat-card-top { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
         .a4-page.grid-fixed .cat-card-img { height: 100% !important; width: auto !important; max-width: 62%; aspect-ratio: 1; min-height: 0; }
         .a4-page.grid-fixed .cat-card.cs-featured .cat-card-img { max-width: 40%; max-height: none; }
+        /* En la grilla la caja de la foto no siempre es cuadrada: la foto entra entera
+           (contain) y el Zoom la agranda o achica dentro de la caja, sin recorte previo. */
+        .a4-page.grid-fixed .cat-card-img img { object-fit: contain !important; }
+        .a4-page.grid-fixed .cat-card-img:not(.img-missing) { background: transparent; border-color: transparent; }
         /* 3 columnas (experimental): todo un poco más chico */
         .a4-page.grid-3col .cat-grid { gap: 7px; }
         .a4-page.grid-3col .cat-card { padding: 7px; }
         .a4-page.grid-3col .cat-card-title { font-size: calc(var(--font-size-title, 0.85rem) * 0.82); }
-        .a4-page.grid-3col .cat-card:not(.full-width) .cat-card-top { display: flex; flex-direction: column; gap: 4px; }
-        .a4-page.grid-3col .cat-card:not(.full-width) .cat-card-header-info { order: -1; width: 100% !important; align-self: stretch; }
-        .a4-page.grid-3col .cat-card:not(.full-width) .cat-card-img { flex: 1; min-height: 0; height: auto !important; width: 100% !important; max-width: none; aspect-ratio: auto; align-self: center; background: transparent; }
-        .a4-page.grid-3col .cat-card:not(.full-width) .cat-card-img img { object-fit: contain !important; }
+        .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured) .cat-card-top { display: flex; flex-direction: column; gap: 4px; }
+        .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured) .cat-card-header-info { order: -1; width: 100% !important; align-self: stretch; }
+        .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured) .cat-card-img { flex: 1; min-height: 0; height: auto !important; width: 100% !important; max-width: none; aspect-ratio: auto; align-self: center; background: transparent; }
+        .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured) .cat-card-img img { object-fit: contain !important; }
         .a4-page.grid-3col .spec-pill { font-size: 0.45rem; padding: 1px 4px; }
         .a4-page.grid-3col .cat-table { font-size: 0.62rem; }
         .a4-page.grid-3col .cat-table td { padding: 2px 1px; }

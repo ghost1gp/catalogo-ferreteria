@@ -1380,3 +1380,24 @@ test('grilla fija por hoja: 2×3 llena la hoja, 3×3 saca el código si hay prec
     assert.deepStrictEqual(errors, []);
   });
 });
+
+test('grilla fija: la foto no se recorta (entra entera) y el zoom sigue funcionando', async () => {
+  await withApp(async ({ page, errors }) => {
+    const wide = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 1000; c.height = 300; const x = c.getContext('2d'); x.fillStyle = '#f00'; x.fillRect(0, 0, 1000, 300); return c.toDataURL('image/png'); });
+    const prods = [1, 2, 3, 4].map(i => Object.assign(normalProduct(i, 1), { image: wide, imgHeight: 93, imgScale: 100 }));
+    await setPages(page, [contentPage(prods)]);
+    await page.evaluate(() => setPageGrid(0, '2x2'));
+    await page.waitForTimeout(300);
+    const r = await page.evaluate(() => {
+      const box = document.querySelector('#preview-area .cat-card-img'), img = box.querySelector('img');
+      const b = box.getBoundingClientRect(), fit = getComputedStyle(img).objectFit;
+      // con contain, la foto ancha ocupa todo el ancho de la caja y no se sale
+      const shownH = b.width * 300 / 1000;
+      return { fit, fits: shownH <= b.height + 1 };
+    });
+    assert.deepStrictEqual(r, { fit: 'contain', fits: true });
+    await page.evaluate(() => { catalogPages[0].products[0].imgScale = 60; renderPreview(); });
+    assert.match(await page.$eval('#preview-area .cat-card-img img', i => i.style.transform), /scale\(0\.6\)/);
+    assert.deepStrictEqual(errors, []);
+  });
+});
