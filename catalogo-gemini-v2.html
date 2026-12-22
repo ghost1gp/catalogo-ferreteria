@@ -5724,8 +5724,9 @@ ${pages}
            hay que des-escalar la diferencia medida por el factor de zoom actual. */
         /* Grilla fija: con la foto centrada bajo el título, si la tarjeta tiene muchas
            medidas la foto queda chiquita. En ese caso se usa el armado libre (foto arriba
-           a la izquierda y título al costado), que deja la foto más grande. Se cambia solo si así la foto
-           queda al menos el doble de alta. */
+           a la izquierda y título al costado), que deja la foto más grande. Se cambia si así la foto queda al
+           menos el doble de alta, o si centrada mediría menos de GRID_MIN_PHOTO px. */
+        var GRID_MIN_PHOTO = 200;
         function fitGridCards() {
             const zoom = (typeof previewZoom === 'number' && previewZoom > 0) ? previewZoom / 100 : 1;
             document.querySelectorAll('#preview-area > .a4-page.grid-fixed').forEach(pg => {
@@ -5740,7 +5741,7 @@ ${pages}
                 meas.forEach(m => {
                     if (!m || !m.w) return;
                     const free = Math.min(m.h + m.title + 4, m.w * 0.5);
-                    if (free > m.h * 2) {
+                    if (free > m.h * 2 || (m.h / zoom < GRID_MIN_PHOTO && free > m.h * 1.1)) {
                         m.c.classList.add('grid-tight');
                         m.c.style.setProperty('--tsz', Math.floor(free / zoom) + 'px');
                     }

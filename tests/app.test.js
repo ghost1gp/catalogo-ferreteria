@@ -1405,15 +1405,19 @@ test('grilla fija: la foto no se recorta (entra entera) y el zoom sigue funciona
 test('grilla fija: con muchas medidas la tarjeta vuelve a foto arriba a la izquierda', async () => {
   await withApp(async ({ page, errors }) => {
     const img = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 400; c.getContext('2d').fillRect(0, 0, 400, 400); return c.toDataURL('image/png'); });
-    const prods = [1, 2, 3, 4, 5, 6].map(i => Object.assign(normalProduct(i, i === 3 ? 9 : 2), { image: img }));
+    const prods = [1, 2, 3, 4].map(i => Object.assign(normalProduct(i, i === 3 ? 14 : 2), { image: img }));
     await setPages(page, [contentPage(prods)]);
-    await page.evaluate(() => setPageGrid(0, '2x3'));
+    await page.evaluate(() => setPageGrid(0, '2x2'));
     await page.waitForTimeout(300);
     const r = await page.evaluate(() => [...document.querySelectorAll('#preview-area .cat-card')].map(c => {
       const b = c.querySelector('.cat-card-img').getBoundingClientRect(), k = c.getBoundingClientRect();
       return { tight: c.classList.contains('grid-tight'), left: Math.round(b.left - k.left), ratio: b.width / k.width };
     }));
-    assert.deepStrictEqual(r.map(x => x.tight), [false, false, true, false, false, false]);
+    assert.deepStrictEqual(r.map(x => x.tight), [false, false, true, false]);
+    // En 2×3 con 4 medidas la foto centrada mide menos de 200 px: todas pasan arriba a la izquierda
+    await page.evaluate(() => { const ps = catalogPages[0].products; ps.push(...ps.slice(0, 2).map(p => JSON.parse(JSON.stringify(p)))); ps.forEach(p => { p.items = p.items.slice(0, 4); while (p.items.length < 4) p.items.push(Object.assign({}, p.items[0])); }); setPageGrid(0, '2x3'); });
+    await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('#preview-area .cat-card')].every(c => c.classList.contains('grid-tight'))));
     assert.ok(r[2].left < 20, 'la foto queda a la izquierda');
     assert.ok(r[2].ratio < 0.6, 'foto chica a la izquierda'); assert.ok(r[0].ratio > 0.9, 'las demás siguen centradas a lo ancho');
     assert.deepStrictEqual(errors, []);
