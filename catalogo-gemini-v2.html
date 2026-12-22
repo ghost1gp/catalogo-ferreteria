@@ -186,15 +186,19 @@
         /* En la grilla la caja de la foto no siempre es cuadrada: la foto entra entera
            (contain) y el Zoom la agranda o achica dentro de la caja, sin recorte previo. */
         .a4-page.grid-fixed .cat-card-img img { object-fit: contain !important; }
+        /* Tarjeta con muchas medidas: vuelve al armado libre (foto arriba a la izquierda,
+           título encima a la derecha) con la foto del tamaño que entra (--tsz, lo calcula fitGridCards) */
+        .a4-page.grid-fixed .cat-card.grid-tight .cat-card-top { flex: 0 0 auto; }
+        .a4-page.grid-fixed .cat-card.grid-tight .cat-card-img { height: var(--tsz, 75px) !important; width: var(--tsz, 75px) !important; max-width: none; aspect-ratio: auto; }
         .a4-page.grid-fixed .cat-card-img:not(.img-missing) { background: transparent; border-color: transparent; }
         /* 3 columnas (experimental): todo un poco más chico */
         .a4-page.grid-3col .cat-grid { gap: 7px; }
         .a4-page.grid-3col .cat-card { padding: 7px; }
         .a4-page.grid-3col .cat-card-title { font-size: calc(var(--font-size-title, 0.85rem) * 0.82); }
-        .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured) .cat-card-top { display: flex; flex-direction: column; gap: 4px; }
-        .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured) .cat-card-header-info { order: -1; width: 100% !important; align-self: stretch; }
-        .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured) .cat-card-img { flex: 1; min-height: 0; height: auto !important; width: 100% !important; max-width: none; aspect-ratio: auto; align-self: center; background: transparent; }
-        .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured) .cat-card-img img { object-fit: contain !important; }
+        .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured):not(.grid-tight) .cat-card-top { display: flex; flex-direction: column; gap: 4px; }
+        .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured):not(.grid-tight) .cat-card-header-info { order: -1; width: 100% !important; align-self: stretch; }
+        .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured):not(.grid-tight) .cat-card-img { flex: 1; min-height: 0; height: auto !important; width: 100% !important; max-width: none; aspect-ratio: auto; align-self: center; background: transparent; }
+        .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured):not(.grid-tight) .cat-card-img img { object-fit: contain !important; }
         .a4-page.grid-3col .spec-pill { font-size: 0.45rem; padding: 1px 4px; }
         .a4-page.grid-3col .cat-table { font-size: 0.62rem; }
         .a4-page.grid-3col .cat-table td { padding: 2px 1px; }
@@ -5030,6 +5034,7 @@ ${pages}
 
             applyPreviewZoom();
             container.scrollTop = keepTop; container.scrollLeft = keepLeft;
+            fitGridCards();
             fillSpacerHeights();
             checkPageOverflow();
             checkPageGaps();
@@ -5717,6 +5722,32 @@ ${pages}
            getBoundingClientRect()/clientHeight ya reflejan el zoom del visor (CSS "zoom"),
            pero el style.height que fijamos es local al elemento (antes del zoom), así que
            hay que des-escalar la diferencia medida por el factor de zoom actual. */
+        /* Grilla fija: con la foto centrada bajo el título, si la tarjeta tiene muchas
+           medidas la foto queda chiquita. En ese caso se usa el armado libre (foto arriba
+           a la izquierda y título al costado), que deja la foto más grande. Se cambia solo si así la foto
+           queda al menos el doble de alta. */
+        function fitGridCards() {
+            const zoom = (typeof previewZoom === 'number' && previewZoom > 0) ? previewZoom / 100 : 1;
+            document.querySelectorAll('#preview-area > .a4-page.grid-fixed').forEach(pg => {
+                const cards = [...pg.querySelectorAll('.cat-card:not(.full-width):not(.cs-featured)')];
+                cards.forEach(c => { c.classList.remove('grid-tight'); c.style.removeProperty('--tsz'); });
+                const meas = cards.map(c => {
+                    const box = c.querySelector('.cat-card-img'), head = c.querySelector('.cat-card-header-info');
+                    if (!box || !head) return null;
+                    const b = box.getBoundingClientRect(), h = head.getBoundingClientRect();
+                    return { c, w: b.width, h: b.height, title: h.height };
+                });
+                meas.forEach(m => {
+                    if (!m || !m.w) return;
+                    const free = Math.min(m.h + m.title + 4, m.w * 0.5);
+                    if (free > m.h * 2) {
+                        m.c.classList.add('grid-tight');
+                        m.c.style.setProperty('--tsz', Math.floor(free / zoom) + 'px');
+                    }
+                });
+            });
+        }
+
         function fillSpacerHeights() {
             const pages = [...document.querySelectorAll('#preview-area > .a4-page:not(.cover-page)')].filter(pg => pg.querySelector('.spacer-card'));
             if (!pages.length) return;
@@ -5963,6 +5994,7 @@ ${pages}
             document.getElementById('preview-zoom-label').innerText = previewZoom + '%';
             document.getElementById('preview-zoom-slider').value = previewZoom;
             applyPreviewZoom();
+            fitGridCards();
             fillSpacerHeights();
             scheduleSave();
         }
