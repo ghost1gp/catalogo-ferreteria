@@ -3665,7 +3665,7 @@ ${pages}
            Cada tarjeta ocupa una celda y se estira para llenarla. 3 columnas es
            EXPERIMENTAL: las tablas quedan angostas, así que se saca la columna
            Código y, si una fila no tiene precio, en su lugar va el código. */
-        var GRID_OPTS = [['', 'Libre (como hasta ahora)'], ['2x2', '2 × 2'], ['2x3', '2 × 3'], ['2x4', '2 × 4'], ['3x3', '3 × 3 (experimental)'], ['3x4', '3 × 4 (experimental)']];
+        var GRID_OPTS = [['', 'Libre (como hasta ahora)'], ['2x2', '2 × 2'], ['2x3', '2 × 3'], ['2x4', '2 × 4'], ['3x2', '3 × 2 (experimental)'], ['3x3', '3 × 3 (experimental)'], ['3x4', '3 × 4 (experimental)']];
         function gridOf(pg) {
             const m = pg && pg.pageType === 'content' && /^(\d)x(\d)$/.exec(pg.grid || '');
             return m ? { c: +m[1], r: +m[2] } : null;
