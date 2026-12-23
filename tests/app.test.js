@@ -1438,6 +1438,7 @@ test('selector de marca: píldoras con color, filtro al escribir y "+ Nueva" abr
     assert.deepStrictEqual(pills, [['＋ Nueva', 'rgb(255, 255, 255)'], ['BREMEN', 'rgb(26, 35, 126)'], ['WEMBLEY', 'rgb(185, 28, 28)']]);
     await page.click('#brand-pop .bp-pill:nth-child(3)');
     assert.deepStrictEqual(await page.evaluate(() => { const p = catalogPages[0].products[0]; return [p.brand, p.brandBg, document.getElementById('brand-pop').style.display]; }), ['WEMBLEY', '#b91c1c', 'none']);
+    assert.strictEqual(await page.$eval(inp, e => getComputedStyle(e).backgroundColor), 'rgb(185, 28, 28)', 'el campo se ve como la píldora');
     // Escribir filtra
     await page.fill(inp, 'bre');
     assert.deepStrictEqual(await page.$$eval('#brand-pop .bp-pill:not(.bp-new)', b => b.map(x => x.textContent)), ['BREMEN']);

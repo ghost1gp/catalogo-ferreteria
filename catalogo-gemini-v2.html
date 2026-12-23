@@ -835,6 +835,10 @@
         .grid-info { font-size: 10px; color: #64748B; margin-top: 4px; line-height: 1.4; }
         .grid-info.warn { color: #B45309; }
         .grid-info button { display: block; margin-top: 4px; font-weight: 700; color: var(--navy-accent); text-decoration: underline; }
+        .brand-input { font-family: 'Poppins', sans-serif; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; padding: 4px 12px; border-radius: 999px; border: 1.5px dashed #CBD5E1; background: #fff; color: #0F172A; cursor: pointer; transition: box-shadow .15s; }
+        .brand-input::placeholder { color: #94A3B8; font-weight: 600; text-transform: none; }
+        .brand-input:hover { box-shadow: 0 0 0 3px rgba(26,35,126,.10); }
+        .brand-input:focus { outline: none; box-shadow: 0 0 0 3px rgba(26,35,126,.22); }
         #brand-pop { position: fixed; z-index: 80; display: none; flex-wrap: wrap; align-content: flex-start; gap: 6px; padding: 10px; background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; box-shadow: 0 12px 32px rgba(15,23,42,.16); overflow-y: auto; }
         .bp-pill { font-family: 'Poppins', sans-serif; font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; border: 2px solid transparent; line-height: 1.2; cursor: pointer; transition: transform .1s; }
         .bp-pill:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,.15); }
@@ -2067,11 +2071,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             }));
             renderPreview();
         }
+        // El campo Marca se ve como la píldora que sale en la hoja
+        function brandInputStyle(p) {
+            return String(p.brand || '').trim() ? `background:${esc(p.brandBg || '#6b7280')};color:${esc(p.brandColor || '#FFFFFF')};border-color:${esc(p.brandBg || '#6b7280')};` : '';
+        }
         function setProductBrand(pIdx, val) {
             const p = catalogPages[activePageIndex].products[pIdx];
             p.brand = val;
             const b = findBrand(val);
             if (b) { p.brandBg = b.bg; p.brandColor = b.color; }
+            const inp = document.querySelector(`#product-editors .brand-input[data-idx="${pIdx}"]`);
+            if (inp) inp.style.cssText = brandInputStyle(p);
             renderPreview();
         }
 
@@ -4715,7 +4725,7 @@ ${pages}
                             </div>
                             <input type="text" value="${esc(p.title)}" class="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold" placeholder="Nombre del producto" oninput="catalogPages[activePageIndex].products[${index}].title=this.value; renderPreview(); var hd=this.closest('.item-card-editor').querySelector('.ice-title'); if(hd) hd.textContent=this.value;">
                             <div class="flex gap-2">
-                                <input type="text" value="${esc(p.brand)}" class="w-1/2 bg-white border border-slate-200 rounded px-2 py-1 text-xs" oninput="setProductBrand(${index}, this.value); openBrandPicker(this, ${index}, true);" onfocus="openBrandPicker(this, ${index})" onclick="openBrandPicker(this, ${index})" onkeydown="brandPickerKey(event)" placeholder="Marca" autocomplete="off" title="Elegí una marca de la lista o escribila">
+                                <input type="text" value="${esc(p.brand)}" data-idx="${index}" class="brand-input w-1/2" style="${brandInputStyle(p)}" oninput="setProductBrand(${index}, this.value); openBrandPicker(this, ${index}, true);" onfocus="openBrandPicker(this, ${index})" onclick="openBrandPicker(this, ${index})" onkeydown="brandPickerKey(event)" placeholder="Marca" autocomplete="off" title="Elegí una marca de la lista o escribila">
                                 <div class="flex-1 flex gap-1">
                                     <input type="text" value="${esc(p.image && p.image.startsWith('data:') ? '[imagen local]' : (p.image||''))}" class="flex-1 bg-white border border-slate-200 rounded px-1 py-0.5 text-[10px]" oninput="if(!this.value.startsWith('['))catalogPages[activePageIndex].products[${index}].image=this.value; renderPreview();" placeholder="URL imagen">
                                     <button class="bg-slate-100 border border-slate-300 hover:bg-slate-200 rounded px-1.5 text-[10px] font-semibold text-slate-600 whitespace-nowrap flex-shrink-0" title="Cargar imagen local" onclick="window._pendingProdImgIdx=${index}; document.getElementById('prod-img-file-input').click();">${ico('upload')}</button>
