@@ -866,6 +866,47 @@
         .bp-pill.bp-new { background: #fff; color: #475569; border: 1.5px dashed #94A3B8; }
         .bp-pill.bp-new:hover { color: var(--navy-accent); border-color: var(--navy-accent); }
         .bp-empty { font-size: 10px; color: #94A3B8; width: 100%; padding: 2px; }
+
+        /* Selección múltiple */
+        #product-editors .ice-sel { width: 14px; height: 14px; margin: 0; accent-color: var(--navy-accent, #1a237e); cursor: pointer; flex-shrink: 0; }
+        #product-editors .item-card-editor.is-sel { border-color: var(--navy-accent, #1a237e) !important; box-shadow: 0 0 0 1px var(--navy-accent, #1a237e); background: #F8FAFF; }
+        .cat-card.is-sel { outline: 2px solid var(--navy-accent, #1a237e); outline-offset: 2px; }
+        #bulk-bar { margin: 0 4px 8px 0; padding: 8px; border: 1px solid #C7D2FE; background: #EEF2FF; border-radius: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 11px; }
+        #bulk-bar.hidden { display: none; }
+        #bulk-bar .bb-top { display: flex; align-items: center; gap: 8px; color: #1E1B4B; }
+        #bulk-bar .bb-top button { font-size: 10px; font-weight: 700; color: var(--navy-accent, #1a237e); text-decoration: underline; }
+        #bulk-bar .bb-top .bb-x { margin-left: auto; text-decoration: none; color: #64748B; }
+        #bulk-bar .bb-row { display: flex; flex-wrap: wrap; gap: 4px; }
+        #bulk-bar select { flex: 1; min-width: 0; background: #fff; border: 1px solid #C7D2FE; border-radius: 6px; padding: 3px 4px; font-size: 11px; }
+        #bulk-bar .bb-row button { display: inline-flex; align-items: center; gap: 4px; background: #fff; border: 1px solid #C7D2FE; border-radius: 6px; padding: 3px 7px; font-size: 10.5px; font-weight: 600; color: #1E293B; }
+        #bulk-bar .bb-row button:hover { border-color: var(--navy-accent, #1a237e); }
+        #bulk-bar .bb-row button .i { width: 13px; height: 13px; }
+        #bulk-bar .bb-del { color: #B91C1C !important; }
+        /* Copiar formato */
+        body.fmt-painting #preview-area .cat-card, body.fmt-painting #product-editors .item-card-header { cursor: copy !important; }
+        body.fmt-painting #preview-area .cat-card:hover { outline: 2px dashed #7C3AED; outline-offset: 2px; }
+        #fmt-banner { position: absolute; left: 50%; transform: translateX(-50%); bottom: 64px; z-index: 30; display: none; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; background: #1E1B4B; color: #fff; border-radius: 999px; font-size: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.25); max-width: 90%; }
+        #fmt-banner .i { width: 16px; height: 16px; color: #C4B5FD; flex-shrink: 0; }
+        #fmt-banner button { background: #fff; color: #1E1B4B; border-radius: 999px; padding: 3px 12px; font-weight: 700; font-size: 11px; flex-shrink: 0; }
+        /* Menú mover a hoja */
+        #move-menu { position: fixed; z-index: 90; width: 260px; overflow-y: auto; background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; box-shadow: 0 12px 32px rgba(15,23,42,.18); padding: 4px; }
+        #move-menu .mm-h { font-size: 10px; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: .04em; padding: 6px 8px 4px; }
+        #move-menu button { display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-align: left; padding: 6px 8px; border-radius: 6px; font-size: 11.5px; color: #0F172A; }
+        #move-menu button span { font-size: 10px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        #move-menu button:hover { background: #F1F5F9; }
+        #move-menu .mm-new { flex-direction: row; align-items: center; gap: 6px; border-top: 1px solid #F1F5F9; margin-top: 2px; font-weight: 600; color: var(--navy-accent, #1a237e); }
+        #move-menu .mm-new .i { width: 14px; height: 14px; }
+        #move-menu .mm-empty { font-size: 11px; color: #94A3B8; padding: 6px 8px; }
+        /* Barra de herramientas de la hoja */
+        #page-tools { position: absolute; z-index: 20; display: none; align-items: center; justify-content: flex-end; gap: 2px; height: 26px; pointer-events: none; }
+        #page-tools > * { pointer-events: auto; }
+        #page-tools .pt-lbl { margin-right: auto; font-size: 11px; font-weight: 700; color: #CBD5E1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #page-tools button { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; color: #E2E8F0; background: rgba(255,255,255,.06); }
+        #page-tools button:hover:not(:disabled) { background: rgba(255,255,255,.18); color: #fff; }
+        #page-tools button:disabled { opacity: .3; }
+        #page-tools button.pt-del:hover:not(:disabled) { background: rgba(239,68,68,.25); color: #FCA5A5; }
+        #page-tools .i { width: 15px; height: 15px; }
+        @media print { #page-tools, #fmt-banner, #bulk-bar, #move-menu { display: none !important; } }
         .rv-chips { display: flex; gap: 8px; margin-bottom: 14px; }
         .rv-chip { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
         .rv-chip.error { background: #FEF2F2; color: #B91C1C; } .rv-chip.warn { background: #FFFBEB; color: #B45309; } .rv-chip.info { background: #EFF6FF; color: #1D4ED8; }
@@ -1775,6 +1816,7 @@
                             <button type="button" class="rp-add" onclick="addNewProduct()" title="Agregar producto a esta hoja"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Producto</button>
                         </div>
                     </div>
+                    <div id="bulk-bar" class="hidden"></div>
                     <div id="product-editors" class="flex-1 overflow-y-auto pr-1"></div>
                 </div>
 
@@ -2887,7 +2929,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             scheduleSave();
         }
         function cardHeaderHTML(index, label, total, collapsed) {
+            const selOn = _selHas(index);
             return `<div class="item-card-header" onclick="toggleCollapse(${index})" aria-expanded="${collapsed ? 'false' : 'true'}">
+                <input type="checkbox" class="ice-sel" title="Seleccionar (para cambiar varios a la vez)" ${selOn ? 'checked' : ''} onclick="event.stopPropagation(); toggleProdSel(${index}, this.checked, event.shiftKey)">
                 <span class="ice-chev">${ico(collapsed ? 'chevRight' : 'chevDown')}</span>
                 <span class="ice-num">${index + 1}</span>
                 <span class="ice-title">${label}</span>
@@ -2895,6 +2939,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                     <button class="reorder-btn" title="Subir" ${index === 0 ? 'disabled' : ''} onclick="moveProduct(${index},${index - 1});">${ico('arrowUp')}</button>
                     <button class="reorder-btn" title="Bajar" ${index === total - 1 ? 'disabled' : ''} onclick="moveProduct(${index},${index + 1});">${ico('arrowDown')}</button>
                     <button class="reorder-btn" title="Duplicar" onclick="duplicateProduct(${index});">${ico('copy')}</button>
+                    <button class="reorder-btn fmt-btn" title="Copiar formato (marca, etiqueta, tamaño, zoom…) para pegarlo en otros productos" onclick="copyFormat(${index});">${ico('brush')}</button>
+                    <button class="reorder-btn" title="Mover a otra hoja" onclick="openMoveMenu(this, [${index}]);">${ico('moveTo')}</button>
                     <button class="reorder-btn del" title="Eliminar" onclick="deleteProduct(${index});">${ico('trash')}</button>
                 </div>
             </div>`;
@@ -3002,6 +3048,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             chevRight: '<path d="m9 6 6 6-6 6"/>',
             arrowUp: '<path d="M12 19V5M6 11l6-6 6 6"/>',
             arrowDown: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+            brush: '<path d="M18.4 2.6a2 2 0 0 1 2.9 2.9L11 15.8 8.2 13Z"/><path d="M8.2 13c-2.3 0-4 1.6-4 4 0 1.7-1 2.7-2.2 3.2 1 .6 2.4.8 3.7.8 3 0 5.3-2.3 5.3-5.2"/>',
+            moveTo: '<path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2"/><path d="M2 12h10"/><path d="m9 9 3 3-3 3"/>',
             copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
             trash: '<path d="M4 7h16M10 11v6M14 11v6"/><path d="m6 7 1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/>',
             fold: '<path d="m7 4 5 5 5-5M7 20l5-5 5 5"/>',
@@ -3860,6 +3908,243 @@ ${pages}
             showToast(`Se agregaron ${fresh.length} hoja${fresh.length === 1 ? '' : 's'} con los productos que sobraban.`, '#10b981', { label: 'Deshacer', fn: histUndo });
         }
 
+
+        /* ═══ Selección múltiple, copiar formato, mover a otra hoja ═══ */
+        // La selección guarda los productos (por referencia) de la hoja activa
+        var _sel = new Set(), _selPage = null, _selLast = -1;
+        function _selSync() {
+            const pg = catalogPages[activePageIndex];
+            if (_selPage !== pg) { _sel.clear(); _selPage = pg; _selLast = -1; }
+            const live = new Set(pg.products || []);
+            [..._sel].forEach(p => { if (!live.has(p)) _sel.delete(p); });
+        }
+        function _selHas(i) { const pg = catalogPages[activePageIndex]; return _selPage === pg && _sel.has((pg.products || [])[i]); }
+        function _selIdx() { const ps = catalogPages[activePageIndex].products || []; return ps.map((p, i) => _sel.has(p) ? i : -1).filter(i => i > -1); }
+        function toggleProdSel(i, on, range) {
+            _selSync();
+            const ps = catalogPages[activePageIndex].products;
+            const list = range && _selLast > -1 ? Array.from({ length: Math.abs(i - _selLast) + 1 }, (_, k) => Math.min(i, _selLast) + k) : [i];
+            list.forEach(k => { if (on) _sel.add(ps[k]); else _sel.delete(ps[k]); });
+            _selLast = i;
+            document.querySelectorAll('#product-editors .item-card-editor').forEach(c => { const cb = c.querySelector('.ice-sel'); if (cb) cb.checked = _sel.has(ps[+c.dataset.prodIdx]); c.classList.toggle('is-sel', _sel.has(ps[+c.dataset.prodIdx])); });
+            renderBulkBar(); markSelectedCards();
+        }
+        function selectAllProds(on) {
+            _selSync();
+            (catalogPages[activePageIndex].products || []).forEach(p => on ? _sel.add(p) : _sel.delete(p));
+            renderEditors(); markSelectedCards();
+        }
+        function markSelectedCards() {
+            document.querySelectorAll('#preview-area .cat-card.is-sel').forEach(c => c.classList.remove('is-sel'));
+            const pgEl = document.querySelectorAll('#preview-area > .a4-page')[activePageIndex];
+            if (!pgEl || !_sel.size) return;
+            const ps = catalogPages[activePageIndex].products;
+            pgEl.querySelectorAll('.cat-card[data-prod-idx]').forEach(c => { if (_sel.has(ps[+c.dataset.prodIdx])) c.classList.add('is-sel'); });
+        }
+        function renderBulkBar() {
+            const bar = document.getElementById('bulk-bar'); if (!bar) return;
+            const pg = catalogPages[activePageIndex];
+            const n = pg && pg.pageType === 'content' ? _selIdx().length : 0;
+            document.querySelectorAll('#product-editors .item-card-editor').forEach(c => c.classList.toggle('is-sel', !!c.querySelector('.ice-sel:checked')));
+            if (!n) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+            const g = gridOf(pg), all = n === pg.products.length;
+            bar.classList.remove('hidden');
+            bar.innerHTML = `
+                <div class="bb-top"><b>${n} seleccionado${n === 1 ? '' : 's'}</b>
+                    <button type="button" onclick="selectAllProds(${all ? 'false' : 'true'})">${all ? 'Ninguno' : 'Todos'}</button>
+                    <button type="button" class="bb-x" title="Quitar selección" onclick="selectAllProds(false)">✕</button></div>
+                <div class="bb-row">
+                    <select onchange="bulkSet('brand', this.value); this.value=''"><option value="">Marca…</option>${brandPalette.map(b => `<option value="${esc(b.name)}">${esc(b.name)}</option>`).join('')}</select>
+                    <select onchange="bulkSet('badge', this.value); this.value='-'"><option value="-">Etiqueta…</option>${[['', 'Ninguna'], ['nuevo', 'Nuevo'], ['oferta', 'Oferta'], ['discontinuo', 'Discontinuo']].map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
+                    ${g ? `<select onchange="bulkSet('cell', this.value); this.value=''"><option value="">Tamaño…</option>${CELL_OPTS.filter(([v]) => +v[0] <= g.c && +v[2] <= g.r).map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>` : ''}
+                </div>
+                <div class="bb-row">
+                    ${_fmt ? `<button type="button" onclick="pasteFormatToSelection()" title="Pegar el formato de &quot;${esc(_fmt.title)}&quot;">${ico('brush')} Pegar formato</button>` : ''}
+                    <button type="button" onclick="openMoveMenu(this, _selIdx())">${ico('moveTo')} Mover a hoja…</button>
+                    <button type="button" onclick="bulkDuplicate()">${ico('copy')} Duplicar</button>
+                    <button type="button" class="bb-del" onclick="bulkDelete()">${ico('trash')} Borrar</button>
+                </div>`;
+        }
+        function bulkSet(key, val) {
+            if (key === 'badge' && val === '-') return;
+            if (key !== 'badge' && !val) return;
+            const ps = catalogPages[activePageIndex].products;
+            _selIdx().forEach(i => {
+                const p = ps[i];
+                if (key === 'brand') { p.brand = val; const b = findBrand(val); if (b) { p.brandBg = b.bg; p.brandColor = b.color; } }
+                else if (key === 'cell') { p.cell = val; if (p.cardStyle !== 'featured') p.fullWidth = false; }
+                else p[key] = val;
+            });
+            renderEditors(); renderPreview(); renderActivePageConfig();
+            showToast(`Cambiado en ${_sel.size} producto${_sel.size === 1 ? '' : 's'}.`, '#10b981', { label: 'Deshacer', fn: histUndo });
+        }
+        function bulkDuplicate() {
+            const ps = catalogPages[activePageIndex].products, idx = _selIdx();
+            const copies = idx.map(i => Object.assign(JSON.parse(JSON.stringify(ps[i])), { collapsed: true }));
+            ps.splice(idx[idx.length - 1] + 1, 0, ...copies);
+            _sel.clear(); copies.forEach(c => _sel.add(c));
+            renderEditors(); renderPreview(); renderActivePageConfig();
+            showToast(`Se duplicaron ${copies.length} producto${copies.length === 1 ? '' : 's'} (quedan seleccionadas las copias).`, '#10b981', { label: 'Deshacer', fn: histUndo });
+        }
+        function bulkDelete() {
+            const pg = catalogPages[activePageIndex], n = _sel.size;
+            pg.products = pg.products.filter(p => !_sel.has(p));
+            _sel.clear();
+            renderEditors(); renderPreview(); renderActivePageConfig(); renderPageCarousel();
+            showToast(`Se borraron ${n} producto${n === 1 ? '' : 's'}.`, '#334155', { label: 'Deshacer', fn: histUndo });
+        }
+
+        // ── Copiar formato ──
+        var FORMAT_KEYS = ['brand', 'brandBg', 'brandColor', 'badge', 'cardStyle', 'cell', 'fullWidth', 'imgScale', 'imgHeight', 'gridImg', 'titleMaxWidth', 'titleSize', 'titleHeight'];
+        var _fmt = null;
+        function copyFormat(i) {
+            const p = catalogPages[activePageIndex].products[i];
+            const data = {}; FORMAT_KEYS.forEach(k => { data[k] = p[k]; });
+            _fmt = { title: p.title || 'producto', data };
+            document.body.classList.add('fmt-painting');
+            showFmtBanner();
+            renderBulkBar();
+        }
+        function applyFormat(p) {
+            if (!_fmt || !p) return;
+            FORMAT_KEYS.forEach(k => { if (_fmt.data[k] === undefined) delete p[k]; else p[k] = _fmt.data[k]; });
+        }
+        function pasteFormatToSelection() {
+            const ps = catalogPages[activePageIndex].products, idx = _selIdx();
+            idx.forEach(i => applyFormat(ps[i]));
+            renderEditors(); renderPreview(); renderActivePageConfig();
+            showToast(`Formato pegado en ${idx.length} producto${idx.length === 1 ? '' : 's'}.`, '#10b981', { label: 'Deshacer', fn: histUndo });
+        }
+        function showFmtBanner() {
+            let b = document.getElementById('fmt-banner');
+            if (!b) { b = document.createElement('div'); b.id = 'fmt-banner'; document.getElementById('preview-wrap').appendChild(b); }
+            b.innerHTML = `${ico('brush')}<span>Formato de <b>${esc(_fmt.title)}</b> copiado. Hacé clic en las tarjetas (en la hoja o en el panel) para aplicarlo.</span><button type="button" onclick="endFormat()">Listo</button>`;
+            b.style.display = 'flex';
+        }
+        function endFormat() {
+            document.body.classList.remove('fmt-painting');
+            const b = document.getElementById('fmt-banner'); if (b) b.style.display = 'none';
+            _fmt = null; renderBulkBar();
+        }
+        // En modo "pegar formato", un clic en una tarjeta lo aplica
+        document.addEventListener('click', e => {
+            if (!document.body.classList.contains('fmt-painting') || !_fmt) return;
+            let pgIdx, idx;
+            const card = e.target.closest && e.target.closest('#preview-area .cat-card[data-prod-idx]');
+            const ed = !card && e.target.closest && e.target.closest('#product-editors .item-card-header');
+            if (card) { pgIdx = +card.closest('.a4-page').dataset.pageIndex; idx = +card.dataset.prodIdx; }
+            else if (ed && !e.target.closest('.reorder-btns, .ice-sel')) { pgIdx = activePageIndex; idx = +ed.closest('.item-card-editor').dataset.prodIdx; }
+            else return;
+            e.preventDefault(); e.stopPropagation();
+            const p = catalogPages[pgIdx] && catalogPages[pgIdx].products[idx]; if (!p) return;
+            applyFormat(p);
+            if (pgIdx === activePageIndex) renderEditors();
+            renderPreview();
+            showToast(`Formato aplicado a "${p.title || 'producto'}".`, '#10b981', { label: 'Deshacer', fn: histUndo });
+        }, true);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && _fmt) endFormat(); });
+
+        // ── Mover productos a otra hoja ──
+        function pageLabel(i) {
+            const pg = catalogPages[i];
+            const t = pg.pageType === 'content' ? '' : pg.pageType === 'blank' ? ' · En blanco' : pg.pageType === 'cover' ? ' · Carátula' : pg.pageType === 'index' ? ' · Índice' : ' · Contratapa';
+            return `Pág. ${i + 1}${t}`;
+        }
+        function openMoveMenu(anchor, idxs) {
+            if (!idxs || !idxs.length) return;
+            closeMoveMenu();
+            const from = activePageIndex;
+            const opts = catalogPages.map((pg, i) => ({ pg, i })).filter(x => x.i !== from && (x.pg.pageType === 'content' || x.pg.pageType === 'blank'));
+            const m = document.createElement('div'); m.id = 'move-menu';
+            m.innerHTML = `<div class="mm-h">Mover ${idxs.length === 1 ? 'el producto' : idxs.length + ' productos'} a…</div>` +
+                (opts.length ? opts.map(x => `<button type="button" onclick="moveProductsTo([${idxs.join(',')}], ${x.i})"><b>${pageLabel(x.i)}</b><span>${esc([x.pg.title, x.pg.subtitle].filter(Boolean).join(' · ') || (x.pg.pageType === 'blank' ? 'Se convierte en hoja de productos' : ''))}</span></button>`).join('') : '<div class="mm-empty">No hay otras hojas de productos.</div>') +
+                `<button type="button" class="mm-new" onclick="moveProductsTo([${idxs.join(',')}], -1)">${ico('plus')} Hoja nueva a continuación</button>`;
+            document.body.appendChild(m);
+            const r = anchor.getBoundingClientRect(), w = 260;
+            m.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
+            const below = innerHeight - r.bottom;
+            if (below > 240) m.style.top = (r.bottom + 4) + 'px'; else m.style.bottom = (innerHeight - r.top + 4) + 'px';
+            m.style.maxHeight = Math.max(160, (below > 240 ? below : r.top) - 16) + 'px';
+            setTimeout(() => document.addEventListener('mousedown', _moveOutside, true), 0);
+        }
+        function _moveOutside(e) { if (!e.target.closest('#move-menu')) closeMoveMenu(); }
+        function closeMoveMenu() { const m = document.getElementById('move-menu'); if (m) m.remove(); document.removeEventListener('mousedown', _moveOutside, true); }
+        function moveProductsTo(idxs, to) {
+            closeMoveMenu();
+            const from = activePageIndex, src = catalogPages[from];
+            if (to === -1) { to = insertContentPageAfter(from, false); }
+            const dst = catalogPages[to];
+            if (dst.pageType === 'blank') blankToContent(to, true);
+            const moving = idxs.slice().sort((a, b) => a - b).map(i => src.products[i]).filter(Boolean);
+            src.products = src.products.filter(p => !moving.includes(p));
+            catalogPages[to].products.push(...moving);
+            moving.forEach(p => _sel.delete(p));
+            renderAll();
+            scrollToPage(from, 'auto');
+            showToast(`${moving.length === 1 ? `"${moving[0].title || 'Producto'}" pasó` : moving.length + ' productos pasaron'} a ${pageLabel(to).toLowerCase()}.`, '#10b981', { label: 'Ver hoja', fn: () => selectPage(catalogPages.indexOf(dst)) });
+        }
+
+        /* ═══ Barra de herramientas arriba de cada hoja (como en Canva) ═══ */
+        function insertContentPageAfter(i, select) {
+            const ref = catalogPages[i] && catalogPages[i].pageType === 'content' ? catalogPages[i] : catalogPages.filter(p => p.pageType === 'content').slice(-1)[0];
+            const flip = ref && ref.headerFlip === 'logo-left' ? 'logo-right' : 'logo-left';
+            const pg = { pageType: 'content', orientation: 'portrait', headerFlip: flip, titleAlign: flip === 'logo-left' ? 'left' : 'right', titleSize: (ref && ref.titleSize) || '1.2rem', subtitleSize: (ref && ref.subtitleSize) || '0.85rem', title: ref ? ref.title : 'NUEVA SECCIÓN', subtitle: ref ? ref.subtitle : 'CATEGORÍA DE PRODUCTOS', grid: ref ? ref.grid || '' : '', products: [] };
+            let at = i + 1;
+            if (catalogPages[0] && catalogPages[0].pageType === 'cover' && at < 1) at = 1;
+            at = Math.min(at, contentInsertIndex());
+            catalogPages.splice(at, 0, pg);
+            if (select) { activePageIndex = at; renderAll(); scrollToPage(at); }
+            return at;
+        }
+        function duplicatePage(i) {
+            const pg = catalogPages[i];
+            if (pg.pageType === 'cover' || pg.pageType === 'back' || pg.pageType === 'index') { showToast('Esa hoja no se puede duplicar.', '#d97706'); return; }
+            const copy = JSON.parse(JSON.stringify(pg));
+            catalogPages.splice(i + 1, 0, copy);
+            activePageIndex = i + 1; renderAll(); scrollToPage(i + 1);
+            showToast('Hoja duplicada.', '#10b981', { label: 'Deshacer', fn: histUndo });
+        }
+        function renderPageTools() {
+            let t = document.getElementById('page-tools');
+            const wrap = document.getElementById('preview-wrap');
+            if (!t) {
+                t = document.createElement('div'); t.id = 'page-tools'; wrap.appendChild(t);
+                const area = document.getElementById('preview-area');
+                area.addEventListener('scroll', positionPageTools, { passive: true });
+                area.addEventListener('mousemove', e => { const pg = e.target.closest && e.target.closest('#preview-area > .a4-page'); if (pg && +pg.dataset.pageIndex !== _ptIdx) { _ptIdx = +pg.dataset.pageIndex; fillPageTools(); positionPageTools(); } }, { passive: true });
+                window.addEventListener('resize', positionPageTools);
+            }
+            if (_ptIdx == null || _ptIdx >= catalogPages.length) _ptIdx = activePageIndex;
+            fillPageTools(); positionPageTools();
+        }
+        var _ptIdx = null;
+        function fillPageTools() {
+            const t = document.getElementById('page-tools'); if (!t) return;
+            const i = _ptIdx, pg = catalogPages[i]; if (!pg) { t.style.display = 'none'; return; }
+            const fixed = pg.pageType === 'cover' || pg.pageType === 'back';
+            const label = pageLabel(i) + (pg.pageType === 'content' && pg.subtitle ? ` · ${pg.subtitle}` : '');
+            t.innerHTML = `<span class="pt-lbl">${esc(label)}</span>
+                <button type="button" title="Mover antes" ${fixed || i === 0 ? 'disabled' : ''} onclick="movePage(${i}, ${i - 1})">${ico('arrowUp')}</button>
+                <button type="button" title="Mover después" ${fixed || i >= catalogPages.length - 1 ? 'disabled' : ''} onclick="movePage(${i}, ${i + 1})">${ico('arrowDown')}</button>
+                <button type="button" title="Duplicar hoja" ${fixed || pg.pageType === 'index' ? 'disabled' : ''} onclick="duplicatePage(${i})">${ico('copy')}</button>
+                <button type="button" title="Agregar hoja nueva a continuación" onclick="insertContentPageAfter(${i}, true)">${ico('plus')}</button>
+                <button type="button" class="pt-del" title="Borrar hoja" onclick="removePage(${i})">${ico('trash')}</button>`;
+        }
+        function positionPageTools() {
+            const t = document.getElementById('page-tools'); if (!t) return;
+            const pages = document.querySelectorAll('#preview-area > .a4-page');
+            const el = pages[_ptIdx];
+            if (!el || document.fullscreenElement) { t.style.display = 'none'; return; }
+            const wr = document.getElementById('preview-wrap').getBoundingClientRect(), r = el.getBoundingClientRect();
+            const top = r.top - wr.top - 30;
+            const ar = document.getElementById('preview-area').getBoundingClientRect();
+            if (r.bottom < ar.top + 40 || r.top - 30 > ar.bottom) { t.style.display = 'none'; return; }
+            t.style.display = 'flex';
+            t.style.top = Math.max(ar.top - wr.top + 2, top) + 'px';
+            t.style.left = (r.left - wr.left) + 'px';
+            t.style.width = r.width + 'px';
+        }
+
         /* ── Ventanas emergentes creadas desde JS ── */
         function makeModal(id, icon, title, sub, maxW) {
             let m = document.getElementById(id);
@@ -4553,9 +4838,11 @@ ${pages}
         function renderEditors() {
             const pg = catalogPages[activePageIndex];
             const container = document.getElementById('product-editors');
-            if (pg.pageType === 'index' || pg.pageType === 'back' || pg.pageType === 'blank') return; // el panel lo arma renderActivePageConfig
+            if (pg.pageType === 'index' || pg.pageType === 'back' || pg.pageType === 'blank') { renderBulkBar(); return; } // el panel lo arma renderActivePageConfig
             container.innerHTML = '';
             updateRightHeader();
+            _selSync();
+            renderBulkBar();
 
             if (pg.pageType === 'cover') return;
             if (pg.products.length === 0) {
@@ -5260,6 +5547,8 @@ ${pages}
             fillSpacerHeights();
             checkPageOverflow();
             checkPageGaps();
+            markSelectedCards();
+            _ptIdx = activePageIndex; renderPageTools();
             scheduleSave();
 
             scheduleThumbs();
@@ -5826,11 +6115,15 @@ ${pages}
            cascada por flex) y su "overflow:hidden" recorta el contenido
            puertas adentro: ese desborde nunca hace crecer el scrollHeight
            de .a4-page. Por eso en landscape medimos el propio .cat-grid. */
+        /* Se mide siempre a zoom 100 %: con el zoom de la vista el texto se redondea distinto
+           y hojas que entran justo aparecían como desbordadas. */
         function checkPageOverflow() {
-            document.querySelectorAll('#preview-area > .a4-page:not(.cover-page)').forEach(pg => {
-                const target = pg.classList.contains('landscape') ? (pg.querySelector('.cat-grid') || pg) : pg;
-                pg.classList.toggle('is-overflowing', target.scrollHeight > target.clientHeight + 2);
-            });
+            const pages = [...document.querySelectorAll('#preview-area > .a4-page:not(.cover-page)')];
+            const z = previewZoom !== 100;
+            if (z) pages.forEach(pg => { pg.style.zoom = 1; });
+            const res = pages.map(pg => { const target = pg.classList.contains('landscape') ? (pg.querySelector('.cat-grid') || pg) : pg; return target.scrollHeight > target.clientHeight + 2; });
+            if (z) pages.forEach(pg => { pg.style.zoom = previewZoom / 100; });
+            pages.forEach((pg, i) => pg.classList.toggle('is-overflowing', res[i]));
         }
 
         /* Qué productos (por índice) quedan por fuera del límite visible de la hoja */

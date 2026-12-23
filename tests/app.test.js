@@ -1550,3 +1550,52 @@ test('fotos: pegar con Ctrl+V y arrastrar un archivo sobre el producto o la car�
   });
 });
 function catalogPages0Image(v) { return !!v; }
+
+test('varios productos, copiar formato, mover a otra hoja y barra de la hoja', async () => {
+  await withApp(async ({ page, errors }) => {
+    await page.evaluate(() => { brandPalette = [{ name: 'BREMEN', bg: '#1a237e', color: '#ffffff' }, { name: 'WEMBLEY', bg: '#b91c1c', color: '#ffffff' }]; });
+    await setPages(page, [contentPage([1, 2, 3, 4].map(i => normalProduct(i))), Object.assign(contentPage([normalProduct(9)]), { title: 'OTRA', subtitle: 'DESTINO' })]);
+    await page.evaluate(() => selectPage(0));
+    // Selección con casillas (Shift = rango) y cambio en bloque
+    await page.click('#product-editors .item-card-editor[data-prod-idx="0"] .ice-sel');
+    await page.click('#product-editors .item-card-editor[data-prod-idx="2"] .ice-sel', { modifiers: ['Shift'] });
+    assert.match(await page.textContent('#bulk-bar'), /3 seleccionados/);
+    await page.selectOption('#bulk-bar select >> nth=0', 'WEMBLEY');
+    const brands = await page.evaluate(() => catalogPages[0].products.map(p => p.brand));
+    assert.deepStrictEqual(brands.slice(0, 3), ['WEMBLEY', 'WEMBLEY', 'WEMBLEY']);
+    assert.notStrictEqual(brands[3], 'WEMBLEY');
+    assert.strictEqual(await page.$$eval('#preview-area .cat-card.is-sel', e => e.length), 3);
+    // Copiar formato del 1 y pegarlo haciendo clic en la tarjeta 4 de la hoja
+    await page.evaluate(() => { const p = catalogPages[0].products[0]; p.badge = 'oferta'; p.imgScale = 140; renderEditors(); renderPreview(); });
+    await page.click('#product-editors .item-card-editor[data-prod-idx="0"] .fmt-btn');
+    assert.ok(await page.isVisible('#fmt-banner'));
+    await page.click('#preview-area .cat-card[data-prod-idx="3"]');
+    assert.deepStrictEqual(await page.evaluate(() => { const p = catalogPages[0].products[3]; return [p.brand, p.badge, p.imgScale, p.title]; }), ['WEMBLEY', 'oferta', 140, 'Producto 4']);
+    await page.keyboard.press('Escape');
+    assert.ok(!(await page.isVisible('#fmt-banner')));
+    // Mover los seleccionados a la otra hoja
+    await page.click('#bulk-bar button:has-text("Mover a hoja")');
+    await page.click('#move-menu button:has-text("DESTINO")');
+    assert.deepStrictEqual(await page.evaluate(() => catalogPages.map(p => p.products.map(x => x.title))), [['Producto 4'], ['Producto 9', 'Producto 1', 'Producto 2', 'Producto 3']]);
+    assert.ok(await page.evaluate(() => document.getElementById('bulk-bar').classList.contains('hidden')));
+    // Barra de la hoja: agregar después, duplicar, mover y borrar
+    await page.evaluate(() => { _ptIdx = 0; fillPageTools(); positionPageTools(); });
+    assert.ok(await page.isVisible('#page-tools'));
+    await page.click('#page-tools button[title="Agregar hoja nueva a continuación"]');
+    assert.deepStrictEqual(await page.evaluate(() => catalogPages.map(p => p.products.length)), [1, 0, 4]);
+    await page.waitForTimeout(600);
+    await page.evaluate(() => { document.querySelectorAll('#preview-area > .a4-page')[2].scrollIntoView({ block: 'center', behavior: 'instant' }); _ptIdx = 2; fillPageTools(); positionPageTools(); });
+    await page.click('#page-tools button[title="Duplicar hoja"]');
+    assert.deepStrictEqual(await page.evaluate(() => catalogPages.map(p => p.products.length)), [1, 0, 4, 4]);
+    await page.waitForTimeout(600);
+    await page.evaluate(() => { document.querySelectorAll('#preview-area > .a4-page')[0].scrollIntoView({ block: 'center', behavior: 'instant' }); _ptIdx = 0; fillPageTools(); positionPageTools(); });
+    await page.click('#page-tools button[title="Mover después"]');
+    assert.deepStrictEqual(await page.evaluate(() => catalogPages.map(p => p.products.length)), [0, 1, 4, 4]);
+    page.once('dialog', d => d.accept());
+    await page.waitForTimeout(600);
+    await page.evaluate(() => { document.querySelectorAll('#preview-area > .a4-page')[0].scrollIntoView({ block: 'center', behavior: 'instant' }); _ptIdx = 0; fillPageTools(); positionPageTools(); });
+    await page.click('#page-tools button[title="Borrar hoja"]');
+    assert.deepStrictEqual(await page.evaluate(() => catalogPages.map(p => p.products.length)), [1, 4, 4]);
+    assert.deepStrictEqual(errors, []);
+  });
+});
