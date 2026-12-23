@@ -1449,3 +1449,19 @@ test('selector de marca: píldoras con color, filtro al escribir y "+ Nueva" abr
     assert.deepStrictEqual(errors, []);
   });
 });
+
+test('grilla fija: el deslizador Título cambia el ancho del título (centrada y arriba a la izquierda)', async () => {
+  await withApp(async ({ page, errors }) => {
+    const prods = [1, 2, 3, 4].map(i => normalProduct(i, i === 2 ? 8 : 2));
+    await setPages(page, [contentPage(prods)]);
+    for (const g of ['2x2', '3x3']) {
+      await page.evaluate(g => setPageGrid(0, g), g);
+      for (const i of [0, 1]) {
+        const w = async v => page.evaluate(([i, v]) => { catalogPages[0].products[i].titleMaxWidth = v; renderPreview(); const c = document.querySelectorAll('#preview-area .cat-card')[i]; return c.querySelector('.cat-card-header-info').getBoundingClientRect().width / c.querySelector('.cat-card-top').getBoundingClientRect().width; }, [i, v]);
+        const a = await w(40), b = await w(90);
+        assert.ok(Math.abs(a - 0.4) < 0.03 && Math.abs(b - 0.9) < 0.03, `${g} tarjeta ${i}: ${a.toFixed(2)} / ${b.toFixed(2)}`);
+      }
+    }
+    assert.deepStrictEqual(errors, []);
+  });
+});
