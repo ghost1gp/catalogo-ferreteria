@@ -1427,3 +1427,24 @@ test('grilla fija: con muchas medidas la tarjeta vuelve a foto arriba a la izqui
     assert.deepStrictEqual(errors, []);
   });
 });
+
+test('selector de marca: píldoras con color, filtro al escribir y "+ Nueva" abre Marcas', async () => {
+  await withApp(async ({ page, errors }) => {
+    await setPages(page, [contentPage([normalProduct(1)])]);
+    await page.evaluate(() => { brandPalette = [{ name: 'BREMEN', bg: '#1a237e', color: '#ffffff' }, { name: 'WEMBLEY', bg: '#b91c1c', color: '#ffffff' }]; renderAll(); });
+    const inp = '#product-editors input[placeholder="Marca"]';
+    await page.click(inp);
+    let pills = await page.$$eval('#brand-pop .bp-pill', b => b.map(x => [x.textContent.trim(), getComputedStyle(x).backgroundColor]));
+    assert.deepStrictEqual(pills, [['＋ Nueva', 'rgb(255, 255, 255)'], ['BREMEN', 'rgb(26, 35, 126)'], ['WEMBLEY', 'rgb(185, 28, 28)']]);
+    await page.click('#brand-pop .bp-pill:nth-child(3)');
+    assert.deepStrictEqual(await page.evaluate(() => { const p = catalogPages[0].products[0]; return [p.brand, p.brandBg, document.getElementById('brand-pop').style.display]; }), ['WEMBLEY', '#b91c1c', 'none']);
+    // Escribir filtra
+    await page.fill(inp, 'bre');
+    assert.deepStrictEqual(await page.$$eval('#brand-pop .bp-pill:not(.bp-new)', b => b.map(x => x.textContent)), ['BREMEN']);
+    // + Nueva: abre Marcas con una marca nueva que toma lo escrito
+    await page.fill(inp, 'Stanley');
+    await page.click('#brand-pop .bp-new');
+    assert.deepStrictEqual(await page.evaluate(() => [document.getElementById('left-panel').dataset.tab, document.getElementById('left-panel').classList.contains('lp-closed'), brandPalette.length, brandPalette[2].name]), ['marca', false, 3, 'STANLEY']);
+    assert.deepStrictEqual(errors, []);
+  });
+});

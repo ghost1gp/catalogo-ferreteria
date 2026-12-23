@@ -835,6 +835,13 @@
         .grid-info { font-size: 10px; color: #64748B; margin-top: 4px; line-height: 1.4; }
         .grid-info.warn { color: #B45309; }
         .grid-info button { display: block; margin-top: 4px; font-weight: 700; color: var(--navy-accent); text-decoration: underline; }
+        #brand-pop { position: fixed; z-index: 80; display: none; flex-wrap: wrap; align-content: flex-start; gap: 6px; padding: 10px; background: #fff; border: 1px solid #E2E8F0; border-radius: 10px; box-shadow: 0 12px 32px rgba(15,23,42,.16); overflow-y: auto; }
+        .bp-pill { font-family: 'Poppins', sans-serif; font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; border: 2px solid transparent; line-height: 1.2; cursor: pointer; transition: transform .1s; }
+        .bp-pill:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+        .bp-pill.on { border-color: #0F172A; box-shadow: 0 0 0 2px #fff inset; }
+        .bp-pill.bp-new { background: #fff; color: #475569; border: 1.5px dashed #94A3B8; }
+        .bp-pill.bp-new:hover { color: var(--navy-accent); border-color: var(--navy-accent); }
+        .bp-empty { font-size: 10px; color: #94A3B8; width: 100%; padding: 2px; }
         .rv-chips { display: flex; gap: 8px; margin-bottom: 14px; }
         .rv-chip { padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
         .rv-chip.error { background: #FEF2F2; color: #B91C1C; } .rv-chip.warn { background: #FFFBEB; color: #B45309; } .rv-chip.info { background: #EFF6FF; color: #1D4ED8; }
@@ -1989,6 +1996,62 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             list.scrollTop = list.scrollHeight;
             const last = list.querySelector(':scope > div:last-child input[type="text"]');
             if (last) { last.focus(); last.select(); }
+        }
+
+        /* ── Selector de marca con píldoras (panel de productos) ── */
+        var _bp = { input: null, idx: -1 };
+        function openBrandPicker(input, idx, filtering) {
+            let pop = document.getElementById('brand-pop');
+            if (!pop) {
+                pop = document.createElement('div'); pop.id = 'brand-pop';
+                pop.addEventListener('mousedown', e => e.preventDefault()); // no le saca el foco al campo
+                document.body.appendChild(pop);
+                document.addEventListener('mousedown', e => { if (!e.target.closest('#brand-pop') && e.target !== _bp.input) closeBrandPicker(); });
+                window.addEventListener('resize', closeBrandPicker);
+                document.getElementById('product-editors') && document.getElementById('product-editors').addEventListener('scroll', closeBrandPicker, { passive: true });
+            }
+            _bp.input = input; _bp.idx = idx;
+            const q = filtering ? input.value.trim().toUpperCase() : '';
+            const list = brandPalette.map((b, i) => ({ b, i })).filter(x => !q || x.b.name.toUpperCase().includes(q));
+            const cur = input.value.trim().toUpperCase();
+            pop.innerHTML = `<button type="button" class="bp-pill bp-new" onclick="brandPickerNew()">＋ Nueva</button>`
+                + list.map(x => `<button type="button" class="bp-pill ${x.b.name.trim().toUpperCase() === cur ? 'on' : ''}" style="background:${esc(x.b.bg)};color:${esc(x.b.color || '#fff')}" onclick="brandPickerPick(${x.i})">${esc(x.b.name)}</button>`).join('')
+                + (list.length ? '' : `<div class="bp-empty">${brandPalette.length ? 'Ninguna marca coincide' : 'Todavía no hay marcas'}</div>`);
+            const r = input.getBoundingClientRect();
+            pop.style.display = 'flex';
+            const w = Math.max(220, r.width * 2 + 8);
+            pop.style.width = w + 'px';
+            pop.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+            const below = innerHeight - r.bottom;
+            pop.style.maxHeight = Math.max(120, Math.min(260, below > 160 ? below - 12 : r.top - 12)) + 'px';
+            if (below > 160) { pop.style.top = (r.bottom + 4) + 'px'; pop.style.bottom = ''; }
+            else { pop.style.bottom = (innerHeight - r.top + 4) + 'px'; pop.style.top = ''; }
+        }
+        function closeBrandPicker() { const p = document.getElementById('brand-pop'); if (p) p.style.display = 'none'; }
+        function brandPickerPick(i) {
+            const b = brandPalette[i]; if (!b || !_bp.input) return;
+            _bp.input.value = b.name;
+            setProductBrand(_bp.idx, b.name);
+            closeBrandPicker();
+        }
+        function brandPickerKey(e) {
+            if (e.key === 'Escape') closeBrandPicker();
+            else if (e.key === 'Enter') { const f = document.querySelector('#brand-pop .bp-pill:not(.bp-new)'); if (f && document.getElementById('brand-pop').style.display !== 'none') { e.preventDefault(); f.click(); } }
+        }
+        // "+ Nueva": abre Marcas en el panel izquierdo con una marca nueva lista para escribir
+        function brandPickerNew() {
+            const typed = _bp.input ? _bp.input.value.trim() : '';
+            closeBrandPicker();
+            if (_bp.input) _bp.input.blur();
+            setLeftTab('marca', { forceOpen: true });
+            addBrandEntry();
+            if (typed && !findBrand(typed)) {
+                const e = brandPalette[brandPalette.length - 1]; e.name = typed.toUpperCase();
+                renderBrandPalette();
+                const list = document.getElementById('brand-palette-list');
+                const last = list && list.querySelector(':scope > div:last-child input[type="text"]');
+                if (last) { list.scrollTop = list.scrollHeight; last.focus(); last.select(); }
+            }
         }
 
         /* Busca la marca en la paleta (sin distinguir mayúsculas) */
@@ -4652,7 +4715,7 @@ ${pages}
                             </div>
                             <input type="text" value="${esc(p.title)}" class="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold" placeholder="Nombre del producto" oninput="catalogPages[activePageIndex].products[${index}].title=this.value; renderPreview(); var hd=this.closest('.item-card-editor').querySelector('.ice-title'); if(hd) hd.textContent=this.value;">
                             <div class="flex gap-2">
-                                <input type="text" value="${esc(p.brand)}" class="w-1/2 bg-white border border-slate-200 rounded px-2 py-1 text-xs" oninput="setProductBrand(${index}, this.value);" placeholder="Marca" list="brand-datalist" title="Si la marca está en la paleta, toma sus colores sola">
+                                <input type="text" value="${esc(p.brand)}" class="w-1/2 bg-white border border-slate-200 rounded px-2 py-1 text-xs" oninput="setProductBrand(${index}, this.value); openBrandPicker(this, ${index}, true);" onfocus="openBrandPicker(this, ${index})" onclick="openBrandPicker(this, ${index})" onkeydown="brandPickerKey(event)" placeholder="Marca" autocomplete="off" title="Elegí una marca de la lista o escribila">
                                 <div class="flex-1 flex gap-1">
                                     <input type="text" value="${esc(p.image && p.image.startsWith('data:') ? '[imagen local]' : (p.image||''))}" class="flex-1 bg-white border border-slate-200 rounded px-1 py-0.5 text-[10px]" oninput="if(!this.value.startsWith('['))catalogPages[activePageIndex].products[${index}].image=this.value; renderPreview();" placeholder="URL imagen">
                                     <button class="bg-slate-100 border border-slate-300 hover:bg-slate-200 rounded px-1.5 text-[10px] font-semibold text-slate-600 whitespace-nowrap flex-shrink-0" title="Cargar imagen local" onclick="window._pendingProdImgIdx=${index}; document.getElementById('prod-img-file-input').click();">${ico('upload')}</button>
@@ -5727,8 +5790,8 @@ ${pages}
            - 2 × 2: centrada bajo el título; con GRID_TIGHT_ROWS medidas o más, arriba a la izquierda.
            - 3 columnas (experimental): centrada, salvo que arriba a la izquierda quede al menos
              el doble de alta.
-           Arriba a la izquierda, la foto toma todo el alto libre de la tarjeta (hasta el 55 %
-           del ancho, para no tapar el título): si hay lugar, se agranda sola. */
+           Arriba a la izquierda, la foto toma todo el alto libre de la tarjeta y, si hace
+           falta, se mete debajo del título (que queda por encima). */
         var GRID_TIGHT_ROWS = 6;
         function fitGridCards() {
             const zoom = (typeof previewZoom === 'number' && previewZoom > 0) ? previewZoom / 100 : 1;
@@ -5744,7 +5807,7 @@ ${pages}
                 });
                 meas.forEach(m => {
                     if (!m || !m.w) return;
-                    const free = Math.min(m.h + m.title + 4, m.w * 0.55);
+                    const free = Math.min(m.h + m.title + 4, m.w);
                     const tight = g.c === 2 ? (g.r >= 3 || m.rows >= GRID_TIGHT_ROWS) : free > m.h * 2;
                     if (tight) {
                         m.c.classList.add('grid-tight');
