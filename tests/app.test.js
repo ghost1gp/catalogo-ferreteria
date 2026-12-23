@@ -1465,3 +1465,39 @@ test('grilla fija: el deslizador Título cambia el ancho del título (centrada y
     assert.deepStrictEqual(errors, []);
   });
 });
+
+test('grilla fija: tarjetas de varias celdas y deslizador Alto', async () => {
+  await withApp(async ({ page, errors }) => {
+    const img = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 400; c.getContext('2d').fillRect(0, 0, 400, 400); return c.toDataURL('image/png'); });
+    const prods = [1, 2, 3, 4, 5, 6].map(i => Object.assign(normalProduct(i, 3), { image: img }));
+    prods[0].cell = '2x2';
+    await setPages(page, [contentPage(prods)]);
+    await page.evaluate(() => setPageGrid(0, '3x3'));
+    await page.waitForTimeout(300);
+    let r = await page.evaluate(() => {
+      const g = document.querySelector('#preview-area .cat-grid').getBoundingClientRect();
+      const cards = [...document.querySelectorAll('#preview-area .cat-card')].map(c => c.getBoundingClientRect());
+      return { big: [cards[0].width / g.width, cards[0].height / g.height], small: cards[1].width / g.width, info: document.querySelector('.grid-info').textContent,
+        heads: [...document.querySelectorAll('#preview-area .cat-card')].map(c => [...c.querySelectorAll('th')].filter(t => getComputedStyle(t).display !== 'none').length) };
+    });
+    assert.ok(Math.abs(r.big[0] - 0.66) < 0.03 && Math.abs(r.big[1] - 0.66) < 0.03, 'la grande ocupa 2×2: ' + r.big);
+    assert.ok(Math.abs(r.small - 0.32) < 0.03);
+    assert.match(r.info, /9 de 9 lugares/);
+    assert.deepStrictEqual(r.heads, [4, 3, 3, 3, 3, 3], 'la grande tiene lugar para la columna Código');
+    // El selector de tamaño está en el editor y avisa si no entra
+    assert.ok(await page.$('#product-editors select option[value="2x2"]'));
+    await page.evaluate(() => setProdField(1, 'cell', '2x1'));
+    assert.match(await page.textContent('.grid-info'), /10 lugares ocupados y la grilla tiene 9/);
+    // Alto: pone tope a la foto; al máximo vuelve a Auto
+    await page.evaluate(() => setProdField(1, 'cell', '1x1'));
+    const h = () => page.$eval('#preview-area .cat-card .cat-card-img', e => Math.round(e.getBoundingClientRect().height));
+    const auto = await h();
+    await page.evaluate(() => setGridImg(0, 120));
+    assert.ok(await h() <= 121 && auto > 140, `tope 120: ${auto} → ${await h()}`);
+    assert.strictEqual(await page.textContent('#lbl-ih-0'), '120px');
+    await page.evaluate(() => setGridImg(0, 400));
+    assert.strictEqual(await h(), auto);
+    assert.strictEqual(await page.textContent('#lbl-ih-0'), 'Auto');
+    assert.deepStrictEqual(errors, []);
+  });
+});

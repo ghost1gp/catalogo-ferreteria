@@ -177,7 +177,7 @@
         .cat-card.full-width { grid-column: span 2; }
         /* Grilla fija: la hoja se divide en columnas × filas iguales y cada tarjeta llena su celda */
         .a4-page.grid-fixed .cat-body { flex: 1; min-height: 0; }
-        .a4-page.grid-fixed .cat-grid { grid-template-columns: repeat(var(--gc, 2), minmax(0, 1fr)); grid-template-rows: repeat(var(--gr, 3), minmax(0, 1fr)); align-content: stretch; min-height: 0; }
+        .a4-page.grid-fixed .cat-grid { grid-template-columns: repeat(var(--gc, 2), minmax(0, 1fr)); grid-template-rows: repeat(var(--gr, 3), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); grid-auto-flow: row dense; align-content: stretch; min-height: 0; }
         .a4-page.grid-fixed .cat-card { min-height: 0; overflow: hidden; }
         .a4-page.grid-fixed .cat-card.full-width { grid-column: 1 / -1; }
         .a4-page.grid-fixed .cat-card-top { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
@@ -197,7 +197,7 @@
         .a4-page.grid-3col .cat-card-title { font-size: calc(var(--font-size-title, 0.85rem) * 0.82); }
         .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured):not(.grid-tight) .cat-card-top { display: flex; flex-direction: column; gap: 4px; }
         .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured):not(.grid-tight) .cat-card-header-info { order: -1; align-self: flex-end; }
-        .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured):not(.grid-tight) .cat-card-img { flex: 1; min-height: 0; height: auto !important; width: 100% !important; max-width: none; aspect-ratio: auto; align-self: center; background: transparent; }
+        .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured):not(.grid-tight) .cat-card-img { flex: 1; min-height: 0; max-height: var(--gimg, none); height: auto !important; width: 100% !important; max-width: none; aspect-ratio: auto; align-self: center; background: transparent; }
         .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured):not(.grid-tight) .cat-card-img img { object-fit: contain !important; }
         .a4-page.grid-3col .spec-pill { font-size: 0.45rem; padding: 1px 4px; }
         .a4-page.grid-3col .cat-table { font-size: 0.62rem; }
@@ -834,6 +834,7 @@
         .grid-cfg { margin-top: 8px; }
         .grid-info { font-size: 10px; color: #64748B; margin-top: 4px; line-height: 1.4; }
         .grid-info.warn { color: #B45309; }
+        .grid-tip { color: #94A3B8; margin-top: 2px; }
         .grid-info button { display: block; margin-top: 4px; font-weight: 700; color: var(--navy-accent); text-decoration: underline; }
         /* Campo Marca: caja blanca como los demás campos, con la píldora de la marca adentro */
         .brand-field { display: flex; align-items: center; min-width: 0; background: #fff; border: 1px solid #E2E8F0; border-radius: 4px; padding: 3px 4px; cursor: text; }
@@ -2947,7 +2948,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             const p = catalogPages[activePageIndex].products[index];
             p[key] = val;
             if (key === 'cardStyle' && val === 'featured') p.fullWidth = true;
-            renderEditors(); renderPreview(); scheduleSave();
+            renderEditors(); renderPreview(); if (key === 'cell') renderActivePageConfig(); scheduleSave();
         }
         function oldPriceEditorHTML(p, index) {
             const on = !!p.showOldPrice;
@@ -3674,9 +3675,23 @@ ${pages}
             const g = gridOf(pg); if (!g) return 0;
             return g.c * g.r;
         }
+        // Celdas que ocupa una tarjeta en la grilla: ancho × alto (p.cell = '2x1', '1x2', '2x2'...)
+        var CELL_OPTS = [['1x1', 'Chica (1 celda)'], ['2x1', 'Ancha (2 × 1)'], ['1x2', 'Alta (1 × 2)'], ['2x2', 'Grande (2 × 2)'], ['3x1', 'Franja (3 × 1)'], ['3x2', 'Muy grande (3 × 2)'], ['2x3', 'Alta grande (2 × 3)']];
+        function cellOf(pg, p) {
+            const g = gridOf(pg); if (!g) return { w: 1, h: 1 };
+            if (p.fullWidth || p.cardStyle === 'featured') return { w: g.c, h: 1 };
+            const m = /^(\d)x(\d)$/.exec(p.cell || '');
+            return m ? { w: Math.min(+m[1], g.c), h: Math.min(+m[2], g.r) } : { w: 1, h: 1 };
+        }
+        function cardCellAttrs(pg, p) {
+            const g = gridOf(pg); if (!g) return '';
+            const c = cellOf(pg, p);
+            const st = (c.w > 1 && !(p.fullWidth || p.cardStyle === 'featured') ? `grid-column:span ${c.w};` : '') + (c.h > 1 ? `grid-row:span ${c.h};` : '') + (p.gridImg ? `--gimg:${p.gridImg}px;` : '');
+            return ` data-cw="${c.w}" data-ch="${c.h}"${p.gridImg ? ` data-gimg="${p.gridImg}"` : ''}${st ? ` style="${st}"` : ''}`;
+        }
         function gridUsed(pg) {
             const g = gridOf(pg); if (!g) return 0;
-            return (pg.products || []).reduce((a, p) => a + (p.fullWidth || p.cardStyle === 'featured' ? g.c : 1), 0);
+            return (pg.products || []).reduce((a, p) => { const c = cellOf(pg, p); return a + c.w * c.h; }, 0);
         }
         function gridConfigHTML(pg, i) {
             const g = gridOf(pg), slots = gridSlots(pg), used = gridUsed(pg);
@@ -3688,12 +3703,21 @@ ${pages}
                 </select>
                 ${g ? `<div class="grid-info ${extra ? 'warn' : ''}">${extra
                     ? `Hay ${used} lugares ocupados y la grilla tiene ${slots}: no entra todo. <button type="button" onclick="splitPageToGrid(${i})">Pasar lo que sobra a hojas nuevas</button>`
-                    : `${used} de ${slots} lugares ocupados.${g.c >= 3 ? ' En 3 columnas no se muestra el código si la fila tiene precio.' : ''}`}</div>` : ''}
+                    : `${used} de ${slots} lugares ocupados.${g.c >= 3 ? ' En 3 columnas no se muestra el código si la fila tiene precio.' : ''}`}
+                    <div class="grid-tip">Cada producto puede ocupar más de una celda: elegí su tamaño en el panel de productos.</div></div>` : ''}
             </div>`;
+        }
+        // Alto de la foto en la grilla: tope en px; al máximo del deslizador vuelve a Auto
+        function setGridImg(index, v) {
+            const p = catalogPages[activePageIndex].products[index];
+            if (v >= 400) delete p.gridImg; else p.gridImg = v;
+            const l = document.getElementById('lbl-ih-' + index); if (l) l.innerText = p.gridImg ? p.gridImg + 'px' : 'Auto';
+            renderPreview();
         }
         function setPageGrid(i, v) {
             catalogPages[i].grid = v;
             renderActivePageConfig();
+            if (i === activePageIndex) renderEditors();
             renderPreview();
             scheduleSave();
         }
@@ -3703,7 +3727,7 @@ ${pages}
             const slots = g.c * g.r, chunks = [[]];
             let used = 0;
             pg.products.forEach(p => {
-                const w = p.fullWidth || p.cardStyle === 'featured' ? g.c : 1;
+                const cc = cellOf(pg, p), w = cc.w * cc.h;
                 if (used + w > slots && chunks[chunks.length - 1].length) { chunks.push([]); used = 0; }
                 chunks[chunks.length - 1].push(p); used += w;
             });
@@ -4722,6 +4746,10 @@ ${pages}
                                     <select onchange="setProdField(${index}, 'badge', this.value)">
                                         ${[['', 'Ninguna'], ['nuevo', 'Nuevo'], ['oferta', 'Oferta'], ['discontinuo', 'Discontinuo']].map(([v, l]) => `<option value="${v}" ${(p.badge || '') === v ? 'selected' : ''}>${l}</option>`).join('')}
                                     </select></label>
+                                ${gridOf(catalogPages[activePageIndex]) ? `<label class="flex-1"><span>Tamaño en la grilla</span>
+                                    <select onchange="setProdField(${index}, 'cell', this.value)" ${p.fullWidth || p.cardStyle === 'featured' ? 'disabled title="Con Ancho Total o Destacada ocupa toda la fila"' : ''}>
+                                        ${CELL_OPTS.filter(([v]) => +v[0] <= gridOf(catalogPages[activePageIndex]).c && +v[2] <= gridOf(catalogPages[activePageIndex]).r).map(([v, l]) => `<option value="${v}" ${(p.cell || '1x1') === v ? 'selected' : ''}>${l}</option>`).join('')}
+                                    </select></label>` : ''}
                                 <label class="flex-1"><span>Estilo de tarjeta</span>
                                     <select onchange="setProdField(${index}, 'cardStyle', this.value)">
                                         ${[['', 'Estándar'], ['compact', 'Compacta (sin foto)'], ['featured', 'Destacada (grande)']].map(([v, l]) => `<option value="${v}" ${(p.cardStyle || '') === v ? 'selected' : ''}>${l}</option>`).join('')}
@@ -4739,8 +4767,11 @@ ${pages}
                             <div class="flex flex-col gap-1 bg-slate-50 border border-slate-200 rounded p-1.5">
                                 <div class="flex gap-2 items-center">
                                     <div class="text-[9px] text-slate-400 font-semibold" style="white-space:nowrap;width:42px;">Alto:</div>
-                                    <input type="range" min="40" max="200" value="${esc(p.imgHeight||75)}" class="flex-1" oninput="catalogPages[activePageIndex].products[${index}].imgHeight=parseInt(this.value); document.getElementById('lbl-ih-'+${index}).innerText=this.value+'px'; renderPreview();">
-                                    <span id="lbl-ih-${index}" style="color:#1a237e;font-size:0.68rem;font-weight:700;white-space:nowrap;min-width:32px;">${Math.round(p.imgHeight||75)}px</span>
+                                    ${gridOf(catalogPages[activePageIndex])
+                                        ? `<input type="range" min="40" max="400" value="${esc(p.gridImg || 400)}" class="flex-1" title="En la grilla: alto máximo de la foto. Al máximo (Auto) ocupa todo el lugar libre." oninput="setGridImg(${index}, parseInt(this.value))">
+                                    <span id="lbl-ih-${index}" style="color:#1a237e;font-size:0.68rem;font-weight:700;white-space:nowrap;min-width:32px;">${p.gridImg ? p.gridImg + 'px' : 'Auto'}</span>`
+                                        : `<input type="range" min="40" max="200" value="${esc(p.imgHeight||75)}" class="flex-1" oninput="catalogPages[activePageIndex].products[${index}].imgHeight=parseInt(this.value); document.getElementById('lbl-ih-'+${index}).innerText=this.value+'px'; renderPreview();">
+                                    <span id="lbl-ih-${index}" style="color:#1a237e;font-size:0.68rem;font-weight:700;white-space:nowrap;min-width:32px;">${Math.round(p.imgHeight||75)}px</span>`}
                                 </div>
                                 <div class="flex gap-2 items-center">
                                     <div class="text-[9px] text-slate-400 font-semibold" style="white-space:nowrap;width:42px;">Zoom:</div>
@@ -4894,7 +4925,7 @@ ${pages}
                     if (p.productType === 'spacer') {
                         const pIdxSp = prodIdx;
                         return `
-                            <div class="cat-card spacer-card ${p.image ? 'has-image' : 'no-image'} ${p.fullWidth ? 'full-width' : ''}"
+                            <div class="cat-card spacer-card ${p.image ? 'has-image' : 'no-image'} ${p.fullWidth ? 'full-width' : ''}"${cardCellAttrs(pg, p)}
                                 draggable="true"
                                 data-prod-idx="${pIdxSp}"
                                 ondragstart="onProdDragStart(event,${pIdxSp},${pgIdx})"
@@ -4916,7 +4947,7 @@ ${pages}
                     if (p.productType === 'normal') {
                         const hasPack = p.items.some(i => i.pack && i.pack.trim() !== '');
                         const packTh  = hasPack ? '<th>Pack</th>' : '';
-                        const narrow = gridOf(pg) && gridOf(pg).c >= 3 && !p.fullWidth && p.cardStyle !== 'featured';
+                        const narrow = gridOf(pg) && gridOf(pg).c >= 3 && cellOf(pg, p).w === 1;
                         const rows = p.items.map(i => {
                             const packTd = hasPack ? `<td class="col-pack">${i.pack||''}</td>` : '';
                             if (narrow) {
@@ -5047,7 +5078,7 @@ ${pages}
 
                     const pIdx = prodIdx; // índice resuelto para drag
                     return `
-                        <div class="cat-card ${p.fullWidth || p.cardStyle === 'featured' ? 'full-width' : ''} ${p.cardStyle ? 'cs-' + p.cardStyle : ''} ${p.badge ? 'has-badge badge-' + p.badge : ''}"
+                        <div class="cat-card ${p.fullWidth || p.cardStyle === 'featured' ? 'full-width' : ''} ${p.cardStyle ? 'cs-' + p.cardStyle : ''} ${p.badge ? 'has-badge badge-' + p.badge : ''}"${cardCellAttrs(pg, p)}
                             draggable="true"
                             data-prod-idx="${pIdx}"
                             ondragstart="onProdDragStart(event,${pIdx},${pgIdx})"
@@ -5799,33 +5830,38 @@ ${pages}
            getBoundingClientRect()/clientHeight ya reflejan el zoom del visor (CSS "zoom"),
            pero el style.height que fijamos es local al elemento (antes del zoom), así que
            hay que des-escalar la diferencia medida por el factor de zoom actual. */
-        /* Grilla fija: dónde va la foto.
-           - 2 × 3 y 2 × 4: siempre arriba a la izquierda (armado libre).
-           - 2 × 2: centrada bajo el título; con GRID_TIGHT_ROWS medidas o más, arriba a la izquierda.
-           - 3 columnas (experimental): centrada, salvo que arriba a la izquierda quede al menos
-             el doble de alta.
-           Arriba a la izquierda, la foto toma todo el alto libre de la tarjeta y, si hace
-           falta, se mete debajo del título (que queda por encima). */
+        /* Grilla fija: dónde va la foto. Se mira qué fracción de la hoja ocupa cada tarjeta
+           (ancho w/columnas, alto h/filas), así funciona igual con tarjetas de varias celdas:
+           - Tarjetas anchas (media hoja o más): foto arriba a la izquierda si la tarjeta es baja
+             (un tercio del alto o menos, como en 2 × 3 y 2 × 4) o si tiene GRID_TIGHT_ROWS
+             medidas o más; si no, centrada bajo el título (como en 2 × 2).
+           - Tarjetas angostas (un tercio de ancho): centrada, salvo que arriba a la izquierda
+             quede al menos el doble de alta.
+           Arriba a la izquierda, la foto toma todo el alto libre de la tarjeta y, si hace falta,
+           se mete debajo del título. El deslizador Alto (p.gridImg) pone un tope. */
         var GRID_TIGHT_ROWS = 6;
         function fitGridCards() {
             const zoom = (typeof previewZoom === 'number' && previewZoom > 0) ? previewZoom / 100 : 1;
             document.querySelectorAll('#preview-area > .a4-page.grid-fixed').forEach(pg => {
                 const g = gridOf(catalogPages[+pg.dataset.pageIndex]); if (!g) return;
-                const cards = [...pg.querySelectorAll('.cat-card:not(.full-width):not(.cs-featured)')];
+                const cards = [...pg.querySelectorAll('.cat-card:not(.full-width):not(.cs-featured):not(.spacer-card)')];
                 cards.forEach(c => { c.classList.remove('grid-tight'); c.style.removeProperty('--tsz'); });
                 const meas = cards.map(c => {
                     const box = c.querySelector('.cat-card-img'), head = c.querySelector('.cat-card-header-info');
                     if (!box || !head) return null;
                     const b = box.getBoundingClientRect(), h = head.getBoundingClientRect();
-                    return { c, w: b.width, h: b.height, title: h.height, rows: c.querySelectorAll('.cat-table tbody tr, .paint-sizes-table tbody tr').length };
+                    return { c, w: b.width, h: b.height, title: h.height, rows: c.querySelectorAll('.cat-table tbody tr, .paint-sizes-table tbody tr').length,
+                        wf: (+c.dataset.cw || 1) / g.c, hf: (+c.dataset.ch || 1) / g.r, cap: +c.dataset.gimg || 0 };
                 });
                 meas.forEach(m => {
                     if (!m || !m.w) return;
                     const free = Math.min(m.h + m.title + 4, m.w);
-                    const tight = g.c === 2 ? (g.r >= 3 || m.rows >= GRID_TIGHT_ROWS) : free > m.h * 2;
+                    const tight = m.wf >= 0.45 ? (m.hf < 0.4 || m.rows >= GRID_TIGHT_ROWS) : free > m.h * 2;
                     if (tight) {
+                        let px = Math.max(40, Math.floor(free / zoom));
+                        if (m.cap) px = Math.min(px, m.cap);
                         m.c.classList.add('grid-tight');
-                        m.c.style.setProperty('--tsz', Math.max(40, Math.floor(free / zoom)) + 'px');
+                        m.c.style.setProperty('--tsz', px + 'px');
                     }
                 });
             });
