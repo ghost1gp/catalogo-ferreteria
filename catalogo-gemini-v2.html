@@ -5722,28 +5722,33 @@ ${pages}
            getBoundingClientRect()/clientHeight ya reflejan el zoom del visor (CSS "zoom"),
            pero el style.height que fijamos es local al elemento (antes del zoom), así que
            hay que des-escalar la diferencia medida por el factor de zoom actual. */
-        /* Grilla fija: con la foto centrada bajo el título, si la tarjeta tiene muchas
-           medidas la foto queda chiquita. En ese caso se usa el armado libre (foto arriba
-           a la izquierda y título al costado), que deja la foto más grande. Se cambia si así la foto queda al
-           menos el doble de alta, o si centrada mediría menos de GRID_MIN_PHOTO px. */
-        var GRID_MIN_PHOTO = 200;
+        /* Grilla fija: dónde va la foto.
+           - 2 × 3 y 2 × 4: siempre arriba a la izquierda (armado libre).
+           - 2 × 2: centrada bajo el título; con GRID_TIGHT_ROWS medidas o más, arriba a la izquierda.
+           - 3 columnas (experimental): centrada, salvo que arriba a la izquierda quede al menos
+             el doble de alta.
+           Arriba a la izquierda, la foto toma todo el alto libre de la tarjeta (hasta el 55 %
+           del ancho, para no tapar el título): si hay lugar, se agranda sola. */
+        var GRID_TIGHT_ROWS = 6;
         function fitGridCards() {
             const zoom = (typeof previewZoom === 'number' && previewZoom > 0) ? previewZoom / 100 : 1;
             document.querySelectorAll('#preview-area > .a4-page.grid-fixed').forEach(pg => {
+                const g = gridOf(catalogPages[+pg.dataset.pageIndex]); if (!g) return;
                 const cards = [...pg.querySelectorAll('.cat-card:not(.full-width):not(.cs-featured)')];
                 cards.forEach(c => { c.classList.remove('grid-tight'); c.style.removeProperty('--tsz'); });
                 const meas = cards.map(c => {
                     const box = c.querySelector('.cat-card-img'), head = c.querySelector('.cat-card-header-info');
                     if (!box || !head) return null;
                     const b = box.getBoundingClientRect(), h = head.getBoundingClientRect();
-                    return { c, w: b.width, h: b.height, title: h.height };
+                    return { c, w: b.width, h: b.height, title: h.height, rows: c.querySelectorAll('.cat-table tbody tr, .paint-sizes-table tbody tr').length };
                 });
                 meas.forEach(m => {
                     if (!m || !m.w) return;
-                    const free = Math.min(m.h + m.title + 4, m.w * 0.5);
-                    if (free > m.h * 2 || (m.h / zoom < GRID_MIN_PHOTO && free > m.h * 1.1)) {
+                    const free = Math.min(m.h + m.title + 4, m.w * 0.55);
+                    const tight = g.c === 2 ? (g.r >= 3 || m.rows >= GRID_TIGHT_ROWS) : free > m.h * 2;
+                    if (tight) {
                         m.c.classList.add('grid-tight');
-                        m.c.style.setProperty('--tsz', Math.floor(free / zoom) + 'px');
+                        m.c.style.setProperty('--tsz', Math.max(40, Math.floor(free / zoom)) + 'px');
                     }
                 });
             });

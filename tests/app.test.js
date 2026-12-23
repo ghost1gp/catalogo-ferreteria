@@ -1414,7 +1414,11 @@ test('grilla fija: con muchas medidas la tarjeta vuelve a foto arriba a la izqui
       return { tight: c.classList.contains('grid-tight'), left: Math.round(b.left - k.left), ratio: b.width / k.width };
     }));
     assert.deepStrictEqual(r.map(x => x.tight), [false, false, true, false]);
-    // En 2×3 con 4 medidas la foto centrada mide menos de 200 px: todas pasan arriba a la izquierda
+    // 2×2: con 6 medidas ya pasa arriba a la izquierda, con 5 no
+    await page.evaluate(() => { const ps = catalogPages[0].products; ps[0].items = Array.from({ length: 6 }, (_, k) => Object.assign({}, ps[0].items[0], { size: k + ' mm' })); ps[1].items = Array.from({ length: 5 }, (_, k) => Object.assign({}, ps[1].items[0], { size: k + ' mm' })); renderPreview(); });
+    await page.waitForTimeout(200);
+    assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('#preview-area .cat-card')].map(c => c.classList.contains('grid-tight'))), [true, false, true, false]);
+    // En 2×3 siempre van arriba a la izquierda
     await page.evaluate(() => { const ps = catalogPages[0].products; ps.push(...ps.slice(0, 2).map(p => JSON.parse(JSON.stringify(p)))); ps.forEach(p => { p.items = p.items.slice(0, 4); while (p.items.length < 4) p.items.push(Object.assign({}, p.items[0])); }); setPageGrid(0, '2x3'); });
     await page.waitForTimeout(300);
     assert.ok(await page.evaluate(() => [...document.querySelectorAll('#preview-area .cat-card')].every(c => c.classList.contains('grid-tight'))));
