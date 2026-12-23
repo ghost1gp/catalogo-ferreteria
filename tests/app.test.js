@@ -1485,8 +1485,10 @@ test('grilla fija: tarjetas de varias celdas y deslizador Alto', async () => {
     assert.match(r.info, /9 de 9 lugares/);
     assert.deepStrictEqual(r.heads, [4, 3, 3, 3, 3, 3], 'la grande tiene lugar para la columna Código');
     // El selector de tamaño está en el editor y avisa si no entra
-    assert.ok(await page.$('#product-editors select option[value="2x2"]'));
-    assert.ok(await page.$('.grid-cfg select option[value="3x2"]'), 'existe la grilla 3 × 2');
+    assert.ok(await page.$('#product-editors .cp-tiles .gp-tile[data-v="2x2"]'));
+    assert.strictEqual(await page.$$eval('#product-editors .cp-tiles', e => e[0].querySelector('.gp-tile.on').dataset.v), '2x2');
+    assert.strictEqual(await page.textContent('.grid-cfg .gp-tile[data-v="3x2"]'), '3 × 2', 'existe la grilla 3 × 2, sin "experimental"');
+    assert.strictEqual(await page.$eval('.grid-cfg .gp-tile.on', e => e.dataset.v), '3x3');
     await page.evaluate(() => setProdField(1, 'cell', '2x1'));
     assert.match(await page.textContent('.grid-info'), /10 lugares ocupados y la grilla tiene 9/);
     // Alto: pone tope a la foto; al máximo vuelve a Auto

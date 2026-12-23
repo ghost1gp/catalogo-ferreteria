@@ -835,6 +835,23 @@
         .grid-info { font-size: 10px; color: #64748B; margin-top: 4px; line-height: 1.4; }
         .grid-info.warn { color: #B45309; }
         .grid-tip { color: #94A3B8; margin-top: 2px; }
+        .gp-tiles { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+        .gp-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 3px 3px; min-width: 40px; border: 1px solid #E2E8F0; border-radius: 6px; background: #fff; font-size: 9px; font-weight: 700; color: #64748B; line-height: 1; transition: border-color .12s, background .12s; }
+        .gp-tile:hover:not(:disabled) { border-color: #94A3B8; color: #0F172A; }
+        .gp-tile.on { border-color: var(--navy-accent, #1a237e); background: #EEF2FF; color: var(--navy-accent, #1a237e); box-shadow: 0 0 0 1px var(--navy-accent, #1a237e); }
+        .gp-tile:disabled { opacity: .45; cursor: not-allowed; }
+        .gp-tile span { display: flex; align-items: center; gap: 2px; white-space: nowrap; }
+        .gp-tile i { font-style: normal; font-size: 7px; background: #FEF3C7; color: #92400E; border-radius: 3px; padding: 1px 2px; }
+        .gi .gi-page { fill: #fff; stroke: #CBD5E1; }
+        .gi rect:not(.gi-page) { fill: #E2E8F0; }
+        .gi rect.gi-on { fill: #94A3B8; }
+        .gp-tile.on .gi rect.gi-on, .gp-tile:hover .gi rect.gi-on { fill: var(--navy-accent, #1a237e); }
+        .cp-tiles .gi rect:not(.gi-page):not(.gi-on) { fill: #EEF2F6; }
+        .cp-tiles .gi rect.gi-on { fill: #64748B; }
+        .cp-tiles .gp-tile.on .gi rect.gi-on, .cp-tiles .gp-tile:hover:not(:disabled) .gi rect.gi-on { fill: var(--navy-accent, #1a237e); }
+        .cell-pick { margin-top: 2px; }
+        .cp-lbl { font-size: 9px; color: #94A3B8; font-weight: 600; }
+        .cp-lbl em { font-style: normal; font-weight: 500; }
         .grid-info button { display: block; margin-top: 4px; font-weight: 700; color: var(--navy-accent); text-decoration: underline; }
         /* Campo Marca: caja blanca como los demás campos, con la píldora de la marca adentro */
         .brand-field { display: flex; align-items: center; min-width: 0; background: #fff; border: 1px solid #E2E8F0; border-radius: 4px; padding: 3px 4px; cursor: text; }
@@ -3665,7 +3682,24 @@ ${pages}
            Cada tarjeta ocupa una celda y se estira para llenarla. 3 columnas es
            EXPERIMENTAL: las tablas quedan angostas, así que se saca la columna
            Código y, si una fila no tiene precio, en su lugar va el código. */
-        var GRID_OPTS = [['', 'Libre (como hasta ahora)'], ['2x2', '2 × 2'], ['2x3', '2 × 3'], ['2x4', '2 × 4'], ['3x2', '3 × 2 (experimental)'], ['3x3', '3 × 3 (experimental)'], ['3x4', '3 × 4 (experimental)']];
+        var GRID_OPTS = [['', 'Libre'], ['2x2', '2 × 2'], ['2x3', '2 × 3'], ['2x4', '2 × 4'], ['3x2', '3 × 2'], ['3x3', '3 × 3'], ['3x4', '3 × 4 (experimental)']];
+        /* Ícono de grilla: hoja A4 con columnas × filas; hl = celdas resaltadas arriba a la izquierda */
+        function gridIconSVG(c, r, hl) {
+            const W = 22, H = 30, pad = 2.5, gap = 1.5;
+            const cw = (W - pad * 2 - gap * (c - 1)) / c, ch = (H - pad * 2 - gap * (r - 1)) / r;
+            let cells = '';
+            if (!c) { // Libre: bloques desparejos
+                cells = `<rect x="2.5" y="2.5" width="17" height="9" rx="1" class="gi-on"/><rect x="2.5" y="13" width="7.5" height="14.5" rx="1"/><rect x="11.5" y="13" width="8" height="6.5" rx="1"/><rect x="11.5" y="21" width="8" height="6.5" rx="1"/>`;
+            } else {
+                for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) {
+                    if (hl && x < hl.w && y < hl.h && (x || y)) continue;
+                    const big = hl && x === 0 && y === 0;
+                    const w = big ? cw * hl.w + gap * (hl.w - 1) : cw, h = big ? ch * hl.h + gap * (hl.h - 1) : ch;
+                    cells += `<rect x="${(pad + x * (cw + gap)).toFixed(2)}" y="${(pad + y * (ch + gap)).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="1" ${big || !hl ? 'class="gi-on"' : ''}/>`;
+                }
+            }
+            return `<svg class="gi" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="2" class="gi-page"/>${cells}</svg>`;
+        }
         function gridOf(pg) {
             const m = pg && pg.pageType === 'content' && /^(\d)x(\d)$/.exec(pg.grid || '');
             return m ? { c: +m[1], r: +m[2] } : null;
@@ -3683,6 +3717,14 @@ ${pages}
             const m = /^(\d)x(\d)$/.exec(p.cell || '');
             return m ? { w: Math.min(+m[1], g.c), h: Math.min(+m[2], g.r) } : { w: 1, h: 1 };
         }
+        function cellPickerHTML(p, index) {
+            const g = gridOf(catalogPages[activePageIndex]); if (!g) return '';
+            const locked = p.fullWidth || p.cardStyle === 'featured';
+            const cur = locked ? '' : (p.cell || '1x1');
+            const opts = CELL_OPTS.filter(([v]) => +v[0] <= g.c && +v[2] <= g.r);
+            return `<div class="cell-pick"><div class="cp-lbl">Tamaño en la grilla${locked ? ' <em>(Ancho Total / Destacada: ocupa toda la fila)</em>' : ''}</div>
+                <div class="gp-tiles cp-tiles">${opts.map(([v, l]) => `<button type="button" class="gp-tile ${cur === v ? 'on' : ''}" data-v="${v}" title="${l}" ${locked ? 'disabled' : ''} onclick="setProdField(${index}, 'cell', '${v}')">${gridIconSVG(g.c, g.r, { w: +v[0], h: +v[2] })}<span>${v.replace('x', ' × ')}</span></button>`).join('')}</div></div>`;
+        }
         function cardCellAttrs(pg, p) {
             const g = gridOf(pg); if (!g) return '';
             const c = cellOf(pg, p);
@@ -3698,9 +3740,9 @@ ${pages}
             const extra = g && used > slots;
             return `<div class="grid-cfg">
                 <label class="text-[10px] text-slate-500 font-semibold">Grilla (columnas × filas)</label>
-                <select class="w-full bg-slate-50 border border-slate-200 rounded p-1 text-xs" onchange="setPageGrid(${i}, this.value)">
-                    ${GRID_OPTS.map(([v, l]) => `<option value="${v}" ${(pg.grid || '') === v ? 'selected' : ''}>${l}</option>`).join('')}
-                </select>
+                <div class="gp-tiles">
+                    ${GRID_OPTS.map(([v, l]) => { const m = /^(\d)x(\d)$/.exec(v); return `<button type="button" class="gp-tile ${(pg.grid || '') === v ? 'on' : ''}" data-v="${v}" title="${v ? l + ' (columnas × filas)' : 'Libre: como hasta ahora'}" onclick="setPageGrid(${i}, '${v}')">${gridIconSVG(m ? +m[1] : 0, m ? +m[2] : 0)}<span>${l.replace(' (experimental)', '')}${/experimental/.test(l) ? '<i>beta</i>' : ''}</span></button>`; }).join('')}
+                </div>
                 ${g ? `<div class="grid-info ${extra ? 'warn' : ''}">${extra
                     ? `Hay ${used} lugares ocupados y la grilla tiene ${slots}: no entra todo. <button type="button" onclick="splitPageToGrid(${i})">Pasar lo que sobra a hojas nuevas</button>`
                     : `${used} de ${slots} lugares ocupados.${g.c >= 3 ? ' En 3 columnas no se muestra el código si la fila tiene precio.' : ''}`}
@@ -4746,15 +4788,12 @@ ${pages}
                                     <select onchange="setProdField(${index}, 'badge', this.value)">
                                         ${[['', 'Ninguna'], ['nuevo', 'Nuevo'], ['oferta', 'Oferta'], ['discontinuo', 'Discontinuo']].map(([v, l]) => `<option value="${v}" ${(p.badge || '') === v ? 'selected' : ''}>${l}</option>`).join('')}
                                     </select></label>
-                                ${gridOf(catalogPages[activePageIndex]) ? `<label class="flex-1"><span>Tamaño en la grilla</span>
-                                    <select onchange="setProdField(${index}, 'cell', this.value)" ${p.fullWidth || p.cardStyle === 'featured' ? 'disabled title="Con Ancho Total o Destacada ocupa toda la fila"' : ''}>
-                                        ${CELL_OPTS.filter(([v]) => +v[0] <= gridOf(catalogPages[activePageIndex]).c && +v[2] <= gridOf(catalogPages[activePageIndex]).r).map(([v, l]) => `<option value="${v}" ${(p.cell || '1x1') === v ? 'selected' : ''}>${l}</option>`).join('')}
-                                    </select></label>` : ''}
                                 <label class="flex-1"><span>Estilo de tarjeta</span>
                                     <select onchange="setProdField(${index}, 'cardStyle', this.value)">
                                         ${[['', 'Estándar'], ['compact', 'Compacta (sin foto)'], ['featured', 'Destacada (grande)']].map(([v, l]) => `<option value="${v}" ${(p.cardStyle || '') === v ? 'selected' : ''}>${l}</option>`).join('')}
                                     </select></label>
                             </div>
+                            ${cellPickerHTML(p, index)}
                             <input type="text" value="${esc(p.title)}" class="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold" placeholder="Nombre del producto" oninput="catalogPages[activePageIndex].products[${index}].title=this.value; renderPreview(); var hd=this.closest('.item-card-editor').querySelector('.ice-title'); if(hd) hd.textContent=this.value;">
                             <div class="flex gap-2">
                                 <label class="brand-field w-1/2"><input type="text" value="${esc(p.brand)}" data-idx="${index}" class="brand-input" style="${brandInputStyle(p)}" oninput="setProductBrand(${index}, this.value); openBrandPicker(this, ${index}, true);" onfocus="openBrandPicker(this, ${index})" onclick="openBrandPicker(this, ${index})" onkeydown="brandPickerKey(event)" placeholder="Marca" autocomplete="off" title="Elegí una marca de la lista o escribila"></label>
