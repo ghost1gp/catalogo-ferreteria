@@ -898,9 +898,9 @@
         #move-menu .mm-new .i { width: 14px; height: 14px; }
         #move-menu .mm-empty { font-size: 11px; color: #94A3B8; padding: 6px 8px; }
         /* Barra de herramientas de la hoja */
-        #page-tools { position: absolute; z-index: 20; display: none; align-items: center; justify-content: flex-end; gap: 2px; height: 26px; pointer-events: none; }
+        #page-tools { position: absolute; z-index: 20; display: none; flex-direction: column; align-items: center; gap: 3px; width: 34px; padding: 4px 0; border-radius: 10px; background: rgba(15,23,42,.55); backdrop-filter: blur(4px); pointer-events: none; }
         #page-tools > * { pointer-events: auto; }
-        #page-tools .pt-lbl { margin-right: auto; font-size: 11px; font-weight: 700; color: #CBD5E1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #page-tools .pt-lbl { font-size: 10px; font-weight: 800; color: #94A3B8; padding: 2px 0 3px; border-bottom: 1px solid rgba(255,255,255,.12); width: 70%; text-align: center; }
         #page-tools button { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; color: #E2E8F0; background: rgba(255,255,255,.06); }
         #page-tools button:hover:not(:disabled) { background: rgba(255,255,255,.18); color: #fff; }
         #page-tools button:disabled { opacity: .3; }
@@ -4123,26 +4123,32 @@ ${pages}
             const i = _ptIdx, pg = catalogPages[i]; if (!pg) { t.style.display = 'none'; return; }
             const fixed = pg.pageType === 'cover' || pg.pageType === 'back';
             const label = pageLabel(i) + (pg.pageType === 'content' && pg.subtitle ? ` · ${pg.subtitle}` : '');
-            t.innerHTML = `<span class="pt-lbl">${esc(label)}</span>
+            t.title = label;
+            t.innerHTML = `<span class="pt-lbl">${i + 1}</span>
                 <button type="button" title="Mover antes" ${fixed || i === 0 ? 'disabled' : ''} onclick="movePage(${i}, ${i - 1})">${ico('arrowUp')}</button>
                 <button type="button" title="Mover después" ${fixed || i >= catalogPages.length - 1 ? 'disabled' : ''} onclick="movePage(${i}, ${i + 1})">${ico('arrowDown')}</button>
                 <button type="button" title="Duplicar hoja" ${fixed || pg.pageType === 'index' ? 'disabled' : ''} onclick="duplicatePage(${i})">${ico('copy')}</button>
                 <button type="button" title="Agregar hoja nueva a continuación" onclick="insertContentPageAfter(${i}, true)">${ico('plus')}</button>
                 <button type="button" class="pt-del" title="Borrar hoja" onclick="removePage(${i})">${ico('trash')}</button>`;
         }
+        /* La barra va al costado derecho de la hoja, sobre el fondo, acompañando el scroll
+           dentro de la parte visible de la hoja. Si al costado no hay lugar (zoom grande o
+           ventana angosta), no se muestra: nunca tapa la hoja. */
+        var PT_W = 34;
         function positionPageTools() {
             const t = document.getElementById('page-tools'); if (!t) return;
             const pages = document.querySelectorAll('#preview-area > .a4-page');
             const el = pages[_ptIdx];
             if (!el || document.fullscreenElement) { t.style.display = 'none'; return; }
             const wr = document.getElementById('preview-wrap').getBoundingClientRect(), r = el.getBoundingClientRect();
-            const top = r.top - wr.top - 30;
             const ar = document.getElementById('preview-area').getBoundingClientRect();
-            if (r.bottom < ar.top + 40 || r.top - 30 > ar.bottom) { t.style.display = 'none'; return; }
+            const room = (ar.right - 14) - r.right; // descontando la barra de scroll
+            const visTop = Math.max(r.top, ar.top + 8), visBot = Math.min(r.bottom, ar.bottom - 8);
             t.style.display = 'flex';
-            t.style.top = Math.max(ar.top - wr.top + 2, top) + 'px';
-            t.style.left = (r.left - wr.left) + 'px';
-            t.style.width = r.width + 'px';
+            const h = t.offsetHeight;
+            if (room < PT_W + 12 || visBot - visTop < h) { t.style.display = 'none'; return; }
+            t.style.left = (r.right - wr.left + 8) + 'px';
+            t.style.top = (Math.min(visTop, visBot - h) - wr.top) + 'px';
         }
 
         /* ── Ventanas emergentes creadas desde JS ── */
@@ -6530,6 +6536,7 @@ ${pages}
             document.querySelectorAll('#preview-area > .a4-page').forEach(function(p) {
                 p.style.zoom = previewZoom / 100;
             });
+            if (typeof positionPageTools === 'function') requestAnimationFrame(positionPageTools);
         }
 
         /* ── HELPERS BOLTMATRIX ── */

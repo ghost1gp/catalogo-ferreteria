@@ -1578,9 +1578,13 @@ test('varios productos, copiar formato, mover a otra hoja y barra de la hoja', a
     await page.click('#move-menu button:has-text("DESTINO")');
     assert.deepStrictEqual(await page.evaluate(() => catalogPages.map(p => p.products.map(x => x.title))), [['Producto 4'], ['Producto 9', 'Producto 1', 'Producto 2', 'Producto 3']]);
     assert.ok(await page.evaluate(() => document.getElementById('bulk-bar').classList.contains('hidden')));
-    // Barra de la hoja: agregar después, duplicar, mover y borrar
-    await page.evaluate(() => { _ptIdx = 0; fillPageTools(); positionPageTools(); });
+    // Barra de la hoja: va al costado, solo si hay lugar fuera de la hoja
+    await page.evaluate(() => { setPreviewZoom(250); _ptIdx = 0; fillPageTools(); positionPageTools(); });
+    assert.ok(!(await page.isVisible('#page-tools')), 'sin lugar al costado no aparece');
+    await page.evaluate(() => { setPreviewZoom(40); _ptIdx = 0; fillPageTools(); positionPageTools(); });
     assert.ok(await page.isVisible('#page-tools'));
+    const side = await page.evaluate(() => { const t = document.getElementById('page-tools').getBoundingClientRect(), p = document.querySelector('#preview-area > .a4-page').getBoundingClientRect(); return t.left >= p.right; });
+    assert.ok(side, 'no tapa la hoja');
     await page.click('#page-tools button[title="Agregar hoja nueva a continuación"]');
     assert.deepStrictEqual(await page.evaluate(() => catalogPages.map(p => p.products.length)), [1, 0, 4]);
     await page.waitForTimeout(600);
