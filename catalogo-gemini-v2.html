@@ -862,6 +862,39 @@
         .bp-empty { font-size: 10px; color: #94A3B8; width: 100%; padding: 2px; }
 
 
+
+        /* Precios desde Drive */
+        .rail-ico { position: relative; }
+        .drive-dot { position: absolute; top: 2px; right: 2px; width: 8px; height: 8px; border-radius: 50%; background: #2563EB; box-shadow: 0 0 0 2px #fff; }
+        .drive-dot.hidden { display: none; }
+        #drive-body { display: flex; flex-direction: column; gap: 6px; font-size: 11px; color: #475569; }
+        #drive-body .dv-p { font-size: 11px; line-height: 1.4; color: #64748B; }
+        #drive-body .dv-l { font-size: 10px; font-weight: 600; color: #64748B; margin-top: 2px; }
+        #drive-body .dv-in { width: 100%; border: 1px solid #E2E8F0; border-radius: 8px; padding: 6px 8px; font-size: 11px; background: #fff; }
+        #drive-body .dv-go { width: 100%; justify-content: center; display: inline-flex; align-items: center; gap: 6px; }
+        #drive-body .dv-go .i { width: 14px; height: 14px; }
+        #drive-body .dv-hint { font-size: 10px; color: #94A3B8; line-height: 1.35; }
+        #drive-body .dv-conn { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: #ECFDF5; color: #047857; border-radius: 8px; font-weight: 600; }
+        #drive-body .dv-conn .i { width: 14px; height: 14px; }
+        #drive-body .dv-conn a { margin-left: auto; color: #047857; text-decoration: underline; font-weight: 600; }
+        #drive-body .dv-err { color: #B91C1C; background: #FEF2F2; border-radius: 8px; padding: 6px 8px; display: flex; gap: 6px; align-items: flex-start; }
+        #drive-body .dv-err .i { width: 14px; height: 14px; flex-shrink: 0; margin-top: 1px; }
+        #drive-body .dv-cols { display: flex; flex-direction: column; gap: 3px; }
+        #drive-body .dv-sum { display: flex; flex-direction: column; gap: 2px; padding: 8px; border: 1px solid #E2E8F0; border-radius: 8px; background: #F8FAFC; }
+        #drive-body .dv-sum b { color: #0F172A; }
+        #drive-body .dv-warn { color: #B45309; }
+        #drive-body .dv-miss summary { cursor: pointer; }
+        #drive-body .dv-miss > div:first-of-type { margin: 3px 0 2px; font-family: ui-monospace, monospace; font-size: 10px; color: #475569; word-break: break-word; }
+        #drive-body .dv-ok { color: #047857; font-weight: 600; }
+        #drive-body .dv-tbl { max-height: 220px; overflow-y: auto; border: 1px solid #E2E8F0; border-radius: 8px; }
+        #drive-body .dv-tbl table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+        #drive-body .dv-tbl th { position: sticky; top: 0; background: #F1F5F9; text-align: left; font-size: 9.5px; color: #64748B; padding: 4px 6px; }
+        #drive-body .dv-tbl td { padding: 3px 6px; border-top: 1px solid #F1F5F9; white-space: nowrap; }
+        #drive-body .dv-chk { display: flex; align-items: center; gap: 6px; font-size: 10.5px; }
+        #drive-body .dv-sep { height: 1px; background: #F1F5F9; margin: 4px 0; }
+        #drive-body .dv-link { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 600; color: var(--navy-accent, #1a237e); text-align: left; }
+        #drive-body .dv-link .i { width: 13px; height: 13px; flex-shrink: 0; }
+        #drive-body .dv-off { color: #94A3B8; font-weight: 500; }
         /* Logos de marca */
         .cat-card-brand-logo { display: block; height: calc(var(--font-size-brand) * 2.3); max-width: 55%; object-fit: contain; object-position: right center; }
         .cat-card.cs-compact .cat-card-brand-logo, .cat-card.cs-featured .cat-card-brand-logo { object-position: left center; }
@@ -1540,6 +1573,7 @@
                 <button type="button" class="rail-btn" data-tab="agregar" onclick="setLeftTab('agregar')" title="Agregar hojas o importar productos"><span class="rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></svg></span><span>Agregar</span></button>
                 <button type="button" class="rail-btn" data-tab="marca" onclick="setLeftTab('marca')" title="Logo, color principal y colores de cada marca"><span class="rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-.9 1.6-1.7 0-1-.7-1.3-.7-2.2 0-.9.8-1.5 1.7-1.5H17a4 4 0 0 0 4-4c0-4.8-4-8.6-9-8.6z"/><circle cx="7.5" cy="11.5" r="1.1"/><circle cx="10" cy="7.4" r="1.1"/><circle cx="15" cy="7.6" r="1.1"/></svg></span><span>Marcas</span></button>
                 <button type="button" class="rail-btn" data-tab="textos" onclick="setLeftTab('textos')" title="Fuentes, tamaños y colores de los textos"><span class="rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7V5h14v2"/><path d="M12 5v14"/><path d="M9 19h6"/></svg></span><span>Textos</span></button>
+                <button type="button" class="rail-btn" data-tab="drive" onclick="setLeftTab('drive')" title="Precios desde tu lista de Google Drive"><span class="rail-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6l6.5 11.3-3 5.2h-13l-3-5.2Z"/><path d="m9 3.5 6.5 11.3"/><path d="M15 3.5 8.5 14.8"/><path d="M2.5 14.8h19"/></svg><span class="drive-dot hidden" id="drive-dot"></span></span><span>Drive</span></button>
             </nav>
 
             <!-- COLUMNA IZQUIERDA: HERRAMIENTAS, HOJAS & LOGO -->
@@ -1601,6 +1635,12 @@
                         <div id="brand-palette-list" class="space-y-1.5"></div>
                         <button onclick="addBrandEntry()" class="mt-2 w-full py-1.5 text-xs font-semibold border border-dashed border-slate-300 hover:border-navy text-slate-600 hover:text-navy rounded-lg transition inline-flex items-center justify-center gap-1"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nueva marca</button>
                     </div>
+                </div>
+
+                <!-- PRECIOS DESDE GOOGLE DRIVE -->
+                <div id="panel-drive" data-panel="drive" class="lp-tab bg-bentoCard border border-bentoBorder rounded-2xl p-4 shadow-bento">
+                    <div class="pn-head"><span class="pn-title"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5h6l6.5 11.3-3 5.2h-13l-3-5.2Z"/><path d="m9 3.5 6.5 11.3"/><path d="M15 3.5 8.5 14.8"/><path d="M2.5 14.8h19"/></svg>Precios desde Drive</span></div>
+                    <div id="drive-body"></div>
                 </div>
 
                 <!-- TARJETA BENTO: AJUSTES DE TIPOGRAFÍA & COLORES GLOBALES -->
@@ -3984,6 +4024,186 @@ ${pages}
 
 
 
+
+        /* ═══ Precios desde una planilla de Google Drive (sin iniciar sesión) ═══
+           La planilla tiene que estar compartida como "cualquiera con el enlace puede ver".
+           Se lee como CSV (gviz), se busca cada código del catálogo (como un BUSCARV) y se
+           muestran los cambios antes de aplicarlos. Solo cambia precios: nada de la estructura.
+           driveLink (se guarda con el proyecto) = { url, id, gid, codeCol, priceCol, auto, lastSync, lastChanged } */
+        var driveLink = null, _drive = null; // _drive = { rows, headerRow, cols, map, dups, plan, at }
+        function driveIds(url) {
+            const m = /\/spreadsheets\/d\/([\w-]{20,})/.exec(url || '') || /^([\w-]{30,})$/.exec(String(url || '').trim());
+            if (!m) return null;
+            const g = /[#&?]gid=(\d+)/.exec(url || '');
+            return { id: m[1], gid: g ? g[1] : '' };
+        }
+        function colLetter(i) { let s = ''; i++; while (i > 0) { const r = (i - 1) % 26; s = String.fromCharCode(65 + r) + s; i = Math.floor((i - 1) / 26); } return s; }
+        function normCode(c) { return String(c == null ? '' : c).trim().toUpperCase().replace(/\s+/g, ''); }
+        async function driveFetch() {
+            const ids = driveIds(driveLink && driveLink.url);
+            if (!ids) throw new Error('El enlace no parece de una planilla de Google.');
+            const url = `https://docs.google.com/spreadsheets/d/${ids.id}/gviz/tq?tqx=out:csv${ids.gid ? '&gid=' + ids.gid : ''}&_=${Date.now()}`;
+            let r;
+            try { r = await fetch(url, { cache: 'no-store' }); } catch (e) { throw new Error('No pude conectarme con Google. Revisá la conexión a internet.'); }
+            const txt = r.ok ? await r.text() : '';
+            if (!r.ok || /^\s*<(!doctype|html)/i.test(txt)) throw new Error('Google no dejó leer la planilla. Fijate que esté compartida como "Cualquier persona con el enlace" (Lector).');
+            return parseDelimited(txt, ',');
+        }
+        // Encuentra la fila de títulos, la columna de código y las columnas con precios
+        function driveAnalyze(rows) {
+            let headerRow = rows.slice(0, 25).findIndex(r => r.some(c => /c[oó]d(igo)?\b/i.test(String(c))));
+            const head = headerRow >= 0 ? rows[headerRow] : [];
+            const data = rows.slice(headerRow + 1);
+            const width = Math.max(0, ...rows.slice(0, 50).map(r => r.length));
+            const cols = [];
+            for (let i = 0; i < width; i++) {
+                const vals = data.slice(0, 300).map(r => String(r[i] == null ? '' : r[i]).trim()).filter(Boolean);
+                const nums = vals.filter(v => { const n = parsePrice(v); return n != null && n > 0; }).length;
+                const sample = (data.find(r => String(r[i] || '').trim()) || [])[i] || '';
+                cols.push({ i, title: String(head[i] || '').trim(), sample: String(sample).trim(), numeric: vals.length >= 5 && nums / vals.length >= 0.6, filled: vals.length });
+            }
+            let codeCol = head.findIndex(c => /c[oó]d(igo)?\b/i.test(String(c)));
+            if (codeCol < 0) codeCol = 0;
+            return { rows, headerRow, data, cols, codeCol, priceCols: cols.filter(c => c.numeric && c.i !== codeCol) };
+        }
+        function driveBuildMap(a) {
+            const map = new Map(), dups = new Set();
+            const cc = driveLink.codeCol, pc = driveLink.priceCol;
+            a.data.forEach(r => {
+                const code = normCode(r[cc]); if (!code) return;
+                if (map.has(code)) { dups.add(code); return; } // el primero manda
+                const obs = r.map(v => String(v || '')).join(' ');
+                map.set(code, { price: parsePrice(r[pc]), name: '', obs });
+            });
+            return { map, dups };
+        }
+        function drivePlan(map) {
+            const changes = [], same = [], zero = [], missing = [];
+            const seen = new Set();
+            forEachPricedEntry((e, info) => {
+                const code = normCode(e.code); if (!code) return;
+                const hit = map.get(code);
+                if (!hit) { if (!seen.has(code)) missing.push(code); seen.add(code); return; }
+                if (!hit.price) { zero.push(code); return; }
+                const old = parsePrice(e.price);
+                if (old != null && Math.abs(old - hit.price) < 0.005) { same.push(code); return; }
+                changes.push({ entry: e, code, title: info.product.title || '', size: e.size || '', old, now: hit.price });
+            });
+            return { changes, same, zero, missing };
+        }
+        async function driveCheck(opts) {
+            opts = opts || {};
+            if (!driveLink) return null;
+            _drive = Object.assign(_drive || {}, { loading: true, error: '' }); renderDrivePanel();
+            try {
+                const rows = await driveFetch();
+                const a = driveAnalyze(rows);
+                if (driveLink.codeCol == null || driveLink.codeCol >= a.cols.length) driveLink.codeCol = a.codeCol;
+                if (driveLink.priceCol == null || driveLink.priceCol >= a.cols.length) driveLink.priceCol = a.priceCols.length ? a.priceCols[0].i : null;
+                _drive = { a, at: Date.now() };
+                if (driveLink.priceCol == null) { _drive.error = 'No encontré una columna con precios. Elegila abajo.'; renderDrivePanel(); return null; }
+                const { map, dups } = driveBuildMap(a);
+                _drive.map = map; _drive.dups = [...dups];
+                _drive.plan = drivePlan(map);
+                renderDrivePanel(); updateDriveDot();
+                return _drive.plan;
+            } catch (e) {
+                _drive = { error: e.message || String(e) }; renderDrivePanel();
+                if (!opts.silent) showToast(_drive.error, '#dc2626');
+                return null;
+            }
+        }
+        function driveApply() {
+            const plan = _drive && _drive.plan; if (!plan || !plan.changes.length) return;
+            takePriceSnapshot('Antes de actualizar desde Drive');
+            const prev = JSON.stringify(collectState());
+            plan.changes.forEach(c => { c.entry.price = priceToText(c.now); });
+            const n = plan.changes.length;
+            driveLink.lastSync = Date.now(); driveLink.lastChanged = n;
+            renderAll(); scheduleSave();
+            driveCheck({ silent: true });
+            showToast(`${n} precio${n === 1 ? '' : 's'} actualizado${n === 1 ? '' : 's'} desde tu lista de Drive.`, '#10b981', { label: 'Deshacer', fn: () => applyState(JSON.parse(prev)) });
+        }
+        function driveConnect() {
+            const v = (document.getElementById('drive-url').value || '').trim();
+            if (!driveIds(v)) { showToast('Pegá el enlace de la planilla (el que empieza con docs.google.com/spreadsheets/…).', '#d97706'); return; }
+            driveLink = { url: v, auto: true, codeCol: null, priceCol: null };
+            scheduleSave(); driveCheck();
+        }
+        function driveDisconnect() {
+            if (!confirm('¿Desconectar la planilla? Los precios del catálogo quedan como están.')) return;
+            driveLink = null; _drive = null; scheduleSave(); renderDrivePanel(); updateDriveDot();
+        }
+        function driveSetCol(key, v) { driveLink[key] = +v; scheduleSave(); driveCheck(); }
+        function updateDriveDot() {
+            const d = document.getElementById('drive-dot');
+            if (d) d.classList.toggle('hidden', !(_drive && _drive.plan && _drive.plan.changes.length));
+        }
+        function renderDrivePanel() {
+            const box = document.getElementById('drive-body'); if (!box) return;
+            if (!driveLink) {
+                box.innerHTML = `<p class="dv-p">Conectá tu lista de precios de Google (por ejemplo, la lista ferrav). El catálogo busca cada código en la lista y trae el precio, como un BUSCARV. No cambia hojas, fotos, medidas ni diseño.</p>
+                    <label class="dv-l">Enlace de la planilla</label>
+                    <input id="drive-url" type="text" class="dv-in" placeholder="https://docs.google.com/spreadsheets/d/…" onkeydown="if(event.key==='Enter') driveConnect()">
+                    <button type="button" class="btn-primary dv-go" onclick="driveConnect()">Conectar</button>
+                    <p class="dv-hint">En Google Sheets: Compartir → Acceso general → "Cualquier persona con el enlace" → Lector. El catálogo solo la lee: nunca la modifica.</p>`;
+                return;
+            }
+            const d = _drive || {}, a = d.a, plan = d.plan;
+            const colOpts = (sel, onlyNum) => a ? a.cols.filter(c => c.filled && (!onlyNum || c.numeric || c.i === sel)).map(c => `<option value="${c.i}" ${c.i === sel ? 'selected' : ''}>${colLetter(c.i)}${c.title ? ' · ' + esc(c.title) : ' (sin título)'}${c.sample ? ' — ej. ' + esc(c.sample.slice(0, 22)) : ''}</option>`).join('') : '';
+            const fm = n => n == null ? '—' : priceToText(n);
+            const pct = c => { if (!c.old) return ''; const x = (c.now / c.old - 1) * 100; return `<span style="color:${x > 0 ? '#b91c1c' : '#15803d'}">${x > 0 ? '+' : ''}${x.toFixed(1).replace('.', ',')} %</span>`; };
+            box.innerHTML = `
+                <div class="dv-conn">${ico('check')}<span>Planilla conectada</span><a href="${esc(driveLink.url)}" target="_blank" rel="noopener">Abrir</a></div>
+                ${d.loading ? '<p class="dv-p">Leyendo la planilla…</p>' : ''}
+                ${d.error ? `<p class="dv-err">${ico('alert')} ${esc(d.error)}</p>` : ''}
+                ${a ? `<div class="dv-cols">
+                    <label class="dv-l">Columna del código</label><select class="dv-in" onchange="driveSetCol('codeCol', this.value)">${colOpts(driveLink.codeCol)}</select>
+                    <label class="dv-l">Columna del precio</label><select class="dv-in" onchange="driveSetCol('priceCol', this.value)">${colOpts(driveLink.priceCol, true)}</select>
+                </div>` : ''}
+                ${plan ? `<div class="dv-sum">
+                    <div><b>${plan.changes.length}</b> precio${plan.changes.length === 1 ? '' : 's'} para actualizar</div>
+                    <div><b>${plan.same.length}</b> ya están al día</div>
+                    ${plan.missing.length ? `<details class="dv-miss"><summary><b>${plan.missing.length}</b> código${plan.missing.length === 1 ? '' : 's'} del catálogo no están en la lista</summary><div>${plan.missing.map(esc).join(', ')}</div><div class="dv-hint">Esos precios no se tocan. Revisá si el código cambió o falta cargarlo en la lista.</div></details>` : ''}
+                    ${plan.zero.length ? `<div title="${esc(plan.zero.join(', '))}"><b>${plan.zero.length}</b> con precio vacío o 0 en la lista (no se tocan)</div>` : ''}
+                    ${d.dups && d.dups.length ? `<div class="dv-warn" title="${esc(d.dups.join(', '))}">${d.dups.length} código${d.dups.length === 1 ? '' : 's'} repetido${d.dups.length === 1 ? '' : 's'} en la lista: se usa la primera fila.</div>` : ''}
+                </div>
+                ${plan.changes.length ? `<div class="dv-tbl"><table><thead><tr><th>Código</th><th>Antes</th><th>Ahora</th><th></th></tr></thead><tbody>${plan.changes.slice(0, 60).map(c => `<tr title="${esc(c.title + (c.size ? ' · ' + c.size : ''))}"><td>${esc(c.code)}</td><td>${fm(c.old)}</td><td>${fm(c.now)}</td><td>${pct(c)}</td></tr>`).join('')}</tbody></table>${plan.changes.length > 60 ? `<div class="dv-hint">Y ${plan.changes.length - 60} más.</div>` : ''}</div>
+                <button type="button" class="btn-primary dv-go" onclick="driveApply()">Actualizar ${plan.changes.length} precio${plan.changes.length === 1 ? '' : 's'}</button>` : '<p class="dv-ok">Todos los precios del catálogo coinciden con la lista.</p>'}` : ''}
+                <button type="button" class="btn-ghost dv-go" onclick="driveCheck()" ${d.loading ? 'disabled' : ''}>${ico('refresh')} Volver a revisar la lista</button>
+                <label class="dv-chk"><input type="checkbox" ${driveLink.auto ? 'checked' : ''} onchange="driveLink.auto=this.checked; scheduleSave()"> Revisar la lista cada vez que abro el editor</label>
+                ${driveLink.lastSync ? `<p class="dv-hint">Última actualización: ${esc(_when(driveLink.lastSync))} (${driveLink.lastChanged || 0} precios).</p>` : ''}
+                <div class="dv-sep"></div>
+                <button type="button" class="dv-link" onclick="driveExportXlsx()" title="Un Excel con los productos del catálogo y una columna que busca el precio en tu lista con BUSCARV">${ico('download')} Descargar listado del catálogo (Excel con BUSCARV)</button>
+                <button type="button" class="dv-link dv-off" onclick="driveDisconnect()">Desconectar planilla</button>`;
+        }
+        // Excel con los productos del catálogo; la última columna trae el precio de la lista con
+        // BUSCARV + IMPORTRANGE (al subirlo a Drive y abrirlo con Sheets, hay que tocar "Permitir acceso" una vez)
+        function driveExportXlsx() {
+            loadSheetJS().then(() => {
+                const rows = [['Código', 'Producto', 'Marca', 'Medida', 'Pack', 'Hoja', 'Precio en el catálogo', 'Precio en la lista']];
+                const cc = driveLink && driveLink.codeCol != null ? driveLink.codeCol : 0, pc = driveLink && driveLink.priceCol != null ? driveLink.priceCol : 2;
+                const rng = `${colLetter(cc)}:${colLetter(Math.max(cc, pc))}`, k = pc - cc + 1;
+                forEachPricedEntry((e, info) => {
+                    if (!String(e.code || '').trim()) return;
+                    const pg = catalogPages[info.pgIdx];
+                    rows.push([String(e.code).trim(), info.product.title || '', info.product.brand || '', e.size || '', e.pack || '', `${info.pgIdx + 1} · ${pg.subtitle || pg.title || ''}`, parsePrice(e.price)]);
+                });
+                const ws = XLSX.utils.aoa_to_sheet(rows);
+                if (driveLink && pc > cc) for (let r = 2; r <= rows.length; r++) ws['H' + r] = { t: 'n', f: `IFERROR(VLOOKUP(A${r},IMPORTRANGE("${driveLink.url.replace(/"/g, '')}","${rng}"),${k},FALSE),"")` };
+                ws['!cols'] = [{ wch: 14 }, { wch: 40 }, { wch: 14 }, { wch: 16 }, { wch: 8 }, { wch: 30 }, { wch: 16 }, { wch: 16 }];
+                const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Catálogo');
+                downloadBlob(new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'catalogo-2027-listado.xlsx');
+                showToast(driveLink ? 'Listado descargado. Subilo a Drive y abrilo con Google Sheets: la última columna busca el precio en tu lista (tocá "Permitir acceso" la primera vez).' : 'Listado descargado.', '#334155');
+            }).catch(() => showToast('No se pudo armar el Excel (¿sin internet?).', '#dc2626'));
+        }
+        // Al abrir el editor: revisa la lista en segundo plano y avisa si hay precios nuevos
+        async function driveAutoCheck() {
+            if (!driveLink || !driveLink.auto) return;
+            const plan = await driveCheck({ silent: true });
+            if (plan && plan.changes.length) showToast(`Hay ${plan.changes.length} precio${plan.changes.length === 1 ? '' : 's'} nuevo${plan.changes.length === 1 ? '' : 's'} en tu lista de Drive.`, '#1a237e', { label: 'Ver', fn: () => setLeftTab('drive', { forceOpen: true }) });
+        }
+
         /* ═══ Logos de marca ═══ */
         function brandMarkHTML(p) {
             if (!p.brand) return '';
@@ -4587,7 +4807,7 @@ ${pages}
         function _setUi(patch) { try { localStorage.setItem(UI_KEY, JSON.stringify(Object.assign(_ui(), patch))); } catch (e) {} }
 
         /* ── Barra lateral: una pestaña a la vez; tocar la activa oculta el panel ── */
-        var LEFT_TABS = ['hojas', 'agregar', 'marca', 'textos'];
+        var LEFT_TABS = ['hojas', 'agregar', 'marca', 'textos', 'drive'];
         function setLeftTab(tab, opts) {
             opts = opts || {};
             const panel = document.getElementById('left-panel');
@@ -5918,6 +6138,8 @@ ${pages}
             if (!restored) { updateGlobalConfig(); renderAll(); }
             setSaveStatus(restored ? 'Proyecto recuperado' : '', 'ok');
             setTimeout(checkBackupReminder, 2500);
+            renderDrivePanel();
+            setTimeout(driveAutoCheck, 1200);
             renderPriceListSelect();
             histReset();
             if (document.fonts && document.fonts.ready) document.fonts.ready.then(checkPageOverflow);
@@ -5929,7 +6151,7 @@ ${pages}
         function collectState() {
             const cfg = {};
             document.querySelectorAll('[id^="cfg-"]').forEach(el => { cfg[el.id] = el.value; });
-            return { app: 'catalogo-avenida', version: 1, catalogPages, brandPalette, catalogLogo, cfg, previewZoom, hidePrices, priceLists, activePriceList, priceHistory, footerNote, pageTemplates };
+            return { app: 'catalogo-avenida', version: 1, catalogPages, brandPalette, catalogLogo, cfg, previewZoom, hidePrices, priceLists, activePriceList, priceHistory, footerNote, pageTemplates, driveLink };
         }
 
         function normalizeState(s) {
@@ -5968,6 +6190,8 @@ ${pages}
             priceLists = Array.isArray(s.priceLists) ? s.priceLists : [];
             priceHistory = Array.isArray(s.priceHistory) ? s.priceHistory : [];
             pageTemplates = Array.isArray(s.pageTemplates) ? s.pageTemplates : [];
+            driveLink = s.driveLink && s.driveLink.url ? s.driveLink : null;
+            _drive = null; renderDrivePanel();
             activePriceList = priceLists.some(l => l.id === s.activePriceList) ? s.activePriceList : '';
             renderPriceListSelect();
             setHidePrices(!!s.hidePrices, true);

@@ -1674,3 +1674,54 @@ test('tamaño de medidas y precios por hoja: escala la tabla de esa hoja, no el 
     assert.deepStrictEqual(errors, []);
   });
 });
+
+test('precios desde Drive: lee la planilla, busca por código y actualiza solo precios', async () => {
+  await withApp(async ({ page, errors }) => {
+    // Planilla de prueba con el formato de una lista real: títulos en la fila 3, precio sin título, códigos repetidos
+    const csv = [
+      '"","","25,00%","MARGEN"',
+      '"Precios con IVA","","",""',
+      '"Código INTERNO","PRODUCTO","","","MARCA"',
+      '"C1-0","Producto 1","150,00","187,50","X"',
+      '"C1-1","Producto 1","102,00","127,50","X"',
+      '"C2-0","Producto 2","0,00","0,00","X"',
+      '"C1-0","Repetido","999,00","1,00","X"',
+      '"OTRO","Otro","5,00","6,25","X"',
+      ...Array.from({ length: 6 }, (_, k) => `"Z${k}","Relleno","${10 + k},00","1,00","X"`),
+    ].join('\n');
+    let hits = 0;
+    await page.route(/docs\.google\.com\/spreadsheets/, r => { hits++; r.fulfill({ status: 200, contentType: 'text/csv', body: csv }); });
+    await setPages(page, [contentPage([normalProduct(1, 2), normalProduct(2, 2), normalProduct(3, 1)])]);
+    const before = await page.evaluate(() => JSON.stringify(catalogPages.map(p => p.products.map(x => [x.title, x.items.map(i => [i.code, i.size])]))));
+    await page.evaluate(() => setLeftTab('drive', { forceOpen: true }));
+    await page.fill('#drive-url', 'https://docs.google.com/spreadsheets/d/ABCDEFGHIJKLMNOPQRSTUVWXYZ0123/edit#gid=0');
+    await page.click('#drive-body button:has-text("Conectar")');
+    await page.waitForSelector('#drive-body .dv-sum');
+    const info = await page.evaluate(() => ({ code: driveLink.codeCol, price: driveLink.priceCol, ch: _drive.plan.changes.map(c => c.code + '=' + c.now), zero: _drive.plan.zero, miss: _drive.plan.missing, dups: _drive.dups }));
+    assert.deepStrictEqual(info, { code: 0, price: 2, ch: ['C1-0=150', 'C1-1=102'], zero: ['C2-0'], miss: ['C2-1', 'C3-0'], dups: ['C1-0'] });
+    assert.ok(await page.isVisible('#drive-dot'));
+    await page.click('#drive-body button:has-text("Actualizar 2 precios")');
+    assert.deepStrictEqual(await page.evaluate(() => catalogPages[0].products[0].items.map(i => i.price)), ['$ 150,00', '$ 102,00']);
+    assert.strictEqual(await page.evaluate(() => JSON.stringify(catalogPages.map(p => p.products.map(x => [x.title, x.items.map(i => [i.code, i.size])])))), before, 'la estructura no cambia');
+    await page.waitForSelector('#drive-body .dv-ok');
+    // Elegir otra columna de precio (la +25 %)
+    await page.selectOption('#drive-body select >> nth=1', '3');
+    await page.waitForFunction(() => _drive && _drive.plan && _drive.plan.changes.length === 2 && _drive.plan.changes[0].now === 187.5);
+    // Se guarda con el proyecto
+    assert.strictEqual(await page.evaluate(() => collectState().driveLink.priceCol), 3);
+    assert.ok(hits >= 2);
+    assert.deepStrictEqual(errors, []);
+  });
+});
+
+test('precios desde Drive: avisa claro si la planilla no está compartida', async () => {
+  await withApp(async ({ page, errors }) => {
+    await page.route(/docs\.google\.com\/spreadsheets/, r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!DOCTYPE html><html>Iniciar sesión</html>' }));
+    await page.evaluate(() => setLeftTab('drive', { forceOpen: true }));
+    await page.fill('#drive-url', 'https://docs.google.com/spreadsheets/d/ABCDEFGHIJKLMNOPQRSTUVWXYZ0123/edit');
+    await page.click('#drive-body button:has-text("Conectar")');
+    await page.waitForSelector('#drive-body .dv-err');
+    assert.match(await page.textContent('#drive-body .dv-err'), /compartida/);
+    assert.deepStrictEqual(errors, []);
+  });
+});
