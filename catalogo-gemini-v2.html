@@ -867,6 +867,57 @@
         .bp-pill.bp-new:hover { color: var(--navy-accent); border-color: var(--navy-accent); }
         .bp-empty { font-size: 10px; color: #94A3B8; width: 100%; padding: 2px; }
 
+
+        /* Logos de marca */
+        .cat-card-brand-logo { display: block; height: calc(var(--font-size-brand) * 2.3); max-width: 55%; object-fit: contain; object-position: right center; }
+        .cat-card.cs-compact .cat-card-brand-logo, .cat-card.cs-featured .cat-card-brand-logo { object-position: left center; }
+        .brand-pv-logo { display: flex; align-items: center; justify-content: center; height: 24px; background: #fff; border: 1px solid #E2E8F0; border-radius: 4px; }
+        .brand-pv-logo img { max-height: 20px; max-width: 100%; object-fit: contain; }
+        .brand-logo-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 10px; color: #94A3B8; }
+        .brand-logo-row button { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; color: var(--navy-accent, #1a237e); }
+        .brand-logo-row button .i { width: 13px; height: 13px; }
+        .brand-logo-row .bl-del { color: #94A3B8; }
+        /* Plantillas de hoja */
+        .tpl-box { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+        .tpl-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+        .tpl-head button { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; color: var(--navy-accent, #1a237e); }
+        .tpl-head button .i { width: 12px; height: 12px; }
+        .tpl-list { display: flex; flex-direction: column; gap: 4px; }
+        .tpl-item { display: flex; align-items: center; gap: 4px; }
+        .tpl-apply { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; padding: 4px 6px; border: 1px solid #E2E8F0; border-radius: 8px; background: #fff; }
+        .tpl-apply:hover { border-color: var(--navy-accent, #1a237e); background: #F8FAFF; }
+        .tpl-apply .gi { width: 22px; height: 30px; flex-shrink: 0; }
+        .tpl-apply .gi rect { fill: #E2E8F0; stroke: none; }
+        .tpl-apply .gi .gi-page { fill: #fff; stroke: #CBD5E1; stroke-width: 1; }
+        .tpl-apply .gi .gi-on { fill: #94A3B8; }
+        .tpl-apply span { display: flex; flex-direction: column; min-width: 0; }
+        .tpl-apply b { font-size: 11px; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tpl-apply small { font-size: 9.5px; color: #94A3B8; }
+        .tpl-del { color: #CBD5E1; padding: 4px; } .tpl-del:hover { color: #DC2626; }
+        .tpl-del .i { width: 14px; height: 14px; }
+        .tpl-empty { font-size: 10px; color: #94A3B8; }
+        .grid-info .grid-dist { display: flex; align-items: center; gap: 4px; margin-top: 6px; font-weight: 600; text-decoration: none !important; }
+        .grid-info .grid-dist .i { width: 13px; height: 13px; flex-shrink: 0; }
+        /* Versiones */
+        .ver-cmp { margin-top: 10px; padding: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; }
+        .ver-cmp-h { font-size: 12px; color: #0F172A; margin-bottom: 6px; }
+        .ver-cmp-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11px; margin-bottom: 8px; }
+        /* Vista previa de impresión: las hojas como salen, sin nada del editor */
+        body.print-preview #preview-area > .a4-page { outline: none !important; }
+        body.print-preview #preview-area > .a4-page::after,
+        body.print-preview #preview-area .no-print,
+        body.print-preview #preview-area .cat-card-drag-handle,
+        body.print-preview #preview-area .blank-hint,
+        body.print-preview #page-tools, body.print-preview #fmt-banner { display: none !important; }
+        body.print-preview #preview-area .cat-card, body.print-preview #preview-area .cat-card.is-sel { outline: none !important; }
+        body.print-preview #preview-area .cat-card-img.img-missing { background: none !important; border-color: transparent !important; }
+        body.print-preview #preview-area .cat-card-img.img-missing::after { content: none !important; }
+        body.print-preview #preview-area { background: #52525B; }
+        #bb-pp.on { background: rgba(255,255,255,.18); color: #fff; }
+        #pp-tag { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 30; display: none; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; background: #0F172A; color: #fff; border-radius: 999px; font-size: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.3); white-space: nowrap; }
+        #pp-tag .i { width: 16px; height: 16px; color: #93C5FD; }
+        #pp-tag button { background: #fff; color: #0F172A; border-radius: 999px; padding: 3px 12px; font-weight: 700; font-size: 11px; }
+        @media print { #pp-tag { display: none !important; } }
         /* Selección múltiple */
         #product-editors .ice-sel { width: 14px; height: 14px; margin: 0; accent-color: var(--navy-accent, #1a237e); cursor: pointer; flex-shrink: 0; }
         #product-editors .item-card-editor.is-sel { border-color: var(--navy-accent, #1a237e) !important; box-shadow: 0 0 0 1px var(--navy-accent, #1a237e); background: #F8FAFF; }
@@ -1276,6 +1327,16 @@
                 <button class="modal-close" onclick="closeBackups()" title="Cerrar (Esc)">&times;</button>
             </header>
             <div class="modal-body flex flex-col gap-4 text-xs text-slate-600">
+                <section class="border border-slate-200 rounded-xl p-3">
+                    <div class="bk-h font-bold text-slate-800 text-[12.5px] mb-1"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Versiones con nombre</div>
+                    <p class="mb-2 text-[11px] text-slate-500">Una foto del catálogo que no se borra sola, por ejemplo "Lista marzo 2027". Podés volver a ella o ver qué precios cambiaron desde entonces.</p>
+                    <div class="flex items-center gap-2 mb-2">
+                        <input id="ver-name" type="text" class="flex-1 border border-slate-200 rounded-lg px-2 py-1.5 text-xs" placeholder="Nombre, ej.: Lista marzo 2027" onkeydown="if(event.key==='Enter') saveVersion()">
+                        <button class="btn-primary" onclick="saveVersion()">Guardar versión</button>
+                    </div>
+                    <table class="imp-table" id="ver-list"></table>
+                    <div id="ver-compare"></div>
+                </section>
                 <section class="border border-slate-200 rounded-xl p-3">
                     <div class="bk-h font-bold text-slate-800 text-[12.5px] mb-1"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3"/><rect x="7" y="13" width="10" height="8" rx="1"/></svg>Copia en archivo</div>
                     <p id="bk-file-status" class="mb-2"></p>
@@ -1792,6 +1853,7 @@
                     <button type="button" id="bb-pages" class="bb-btn" onclick="togglePageStrip()" title="Mostrar las hojas en una tira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="7" height="10" rx="1.5"/><rect x="14" y="5" width="7" height="10" rx="1.5"/><path d="M3 19h18"/></svg><span>Páginas</span></button>
                     <label class="bb-pageno" title="Escribí un número y Enter para ir a esa hoja"><input id="bb-page-input" type="text" inputmode="numeric" autocomplete="off" aria-label="Ir a la hoja" value="1" onfocus="this.select()" onkeydown="bbPageKey(event)" onblur="if (this.dataset.skip) { delete this.dataset.skip; } else bbPageGo(this.value);"><span>de <b id="bb-page-total" class="text-slate-300">1</b></span></label>
                     <span class="bb-sep"></span>
+                    <button type="button" id="bb-pp" class="bb-icon" onclick="togglePrintPreview()" title="Vista de impresión: ocultar avisos y marcas del editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
                     <button type="button" id="bb-grid" class="bb-icon" onclick="toggleGridView()" title="Vista de cuadrícula"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
                     <button type="button" id="bb-full" class="bb-icon" onclick="toggleFullscreen()" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
                 </div>
@@ -2047,8 +2109,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             <input type="color" value="${esc(entry.color)}" onchange="brandPalette[${idx}].color=this.value; this.nextElementSibling.value=this.value; renderBrandPalette(); syncBrandColors();">
                             <input type="text" class="hex-text" value="${esc(entry.color)}" maxlength="7" oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value)){brandPalette[${idx}].color=this.value; this.previousElementSibling.value=this.value; renderBrandPalette(); syncBrandColors();}">
                         </div>
-                        <span class="brand-pv flex-1 min-w-0 truncate text-[10px] font-extrabold px-2 py-1 rounded text-center uppercase" style="background:${entry.bg}; color:${entry.color}; font-family:'Poppins',sans-serif;">${entry.name || '—'}</span>
+                        ${entry.logo ? `<span class="brand-pv brand-pv-logo flex-1 min-w-0"><img src="${entry.logo}" alt=""></span>` : `<span class="brand-pv flex-1 min-w-0 truncate text-[10px] font-extrabold px-2 py-1 rounded text-center uppercase" style="background:${entry.bg}; color:${entry.color}; font-family:'Poppins',sans-serif;">${entry.name || '—'}</span>`}
                         <button onclick="brandPalette.splice(${idx},1); renderBrandPalette(); scheduleSave();" title="Quitar marca" class="text-slate-400 hover:text-red-600 px-0.5 inline-flex">${ico('trash')}</button>
+                    </div>
+                    <div class="brand-logo-row">
+                        ${entry.logo
+                            ? `<span>Se muestra el logo en vez de la píldora.</span><button type="button" onclick="pickBrandLogo(${idx})">Cambiar logo</button><button type="button" class="bl-del" onclick="delete brandPalette[${idx}].logo; renderBrandPalette(); renderPreview(); scheduleSave();">Quitar logo</button>`
+                            : `<button type="button" onclick="pickBrandLogo(${idx})">${ico('image')} Usar un logo</button><span>(PNG con fondo transparente queda mejor)</span>`}
                     </div>
                 `;
                 list.appendChild(row);
@@ -3867,8 +3934,9 @@ ${pages}
                     ${GRID_OPTS.map(([v, l]) => { const m = /^(\d)x(\d)$/.exec(v); return `<button type="button" class="gp-tile ${(pg.grid || '') === v ? 'on' : ''}" data-v="${v}" title="${v ? l + ' (columnas × filas)' : 'Libre: como hasta ahora'}" onclick="setPageGrid(${i}, '${v}')">${gridIconSVG(m ? +m[1] : 0, m ? +m[2] : 0)}<span>${l.replace(' (experimental)', '')}${/experimental/.test(l) ? '<i>beta</i>' : ''}</span></button>`; }).join('')}
                 </div>
                 ${g ? `<div class="grid-info ${extra ? 'warn' : ''}">${extra
-                    ? `Hay ${used} lugares ocupados y la grilla tiene ${slots}: no entra todo. <button type="button" onclick="splitPageToGrid(${i})">Pasar lo que sobra a hojas nuevas</button>`
+                    ? `Hay ${used} lugares ocupados y la grilla tiene ${slots}: no entra todo. <button type="button" onclick="distributeSection(${i})">Pasar lo que sobra a hojas nuevas</button>`
                     : `${used} de ${slots} lugares ocupados.${g.c >= 3 ? ' En 3 columnas no se muestra el código si la fila tiene precio.' : ''}`}
+                    ${(() => { const [a, b] = sectionRange(i); return b > a ? `<button type="button" class="grid-dist" onclick="distributeSection(${i})" title="Pone esta grilla en las ${b - a + 1} hojas seguidas de &quot;${esc(pg.subtitle || pg.title || '')}&quot; y reacomoda sus productos en orden">${ico('layers')} Repartir las ${b - a + 1} hojas de esta subsección con ${g.c} × ${g.r}</button>` : ''; })()}
                     <div class="grid-tip">Cada producto puede ocupar más de una celda: elegí su tamaño en el panel de productos.</div></div>` : ''}
             </div>`;
         }
@@ -3908,6 +3976,226 @@ ${pages}
             showToast(`Se agregaron ${fresh.length} hoja${fresh.length === 1 ? '' : 's'} con los productos que sobraban.`, '#10b981', { label: 'Deshacer', fn: histUndo });
         }
 
+
+
+        /* ═══ Logos de marca ═══ */
+        function brandMarkHTML(p) {
+            if (!p.brand) return '';
+            const b = findBrand(p.brand);
+            if (b && b.logo) return `<img class="cat-card-brand-logo" src="${b.logo}" alt="${esc(p.brand)}" decoding="async" draggable="false">`;
+            return `<span class="cat-card-brand" style="background:${p.brandBg}; color:${p.brandColor || '#FFFFFF'};">${esc(p.brand)}</span>`;
+        }
+        function pickBrandLogo(idx) {
+            const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+            inp.onchange = async () => {
+                const f = inp.files[0]; if (!f) return;
+                const data = await readFileAsDataURL(f);
+                const img = /svg/i.test(f.type) ? data : await optimizeImage(await trimImage(data), 480);
+                if (!brandPalette[idx]) return;
+                brandPalette[idx].logo = img;
+                renderBrandPalette(); renderPreview(); scheduleSave();
+                showToast(`Logo de ${brandPalette[idx].name} cargado: se usa en todas sus tarjetas.`, '#10b981', { label: 'Deshacer', fn: histUndo });
+            };
+            inp.click();
+        }
+
+        /* ═══ Plantillas de hoja: guardar una composición y aplicarla a otra hoja ═══ */
+        var pageTemplates = [];
+        var LAYOUT_KEYS = ['cardStyle', 'cell', 'fullWidth', 'imgScale', 'imgHeight', 'gridImg', 'titleMaxWidth', 'titleSize', 'titleHeight'];
+        function templatesHTML(pg, i) {
+            if (pg.pageType !== 'content') return '';
+            return `<div class="tpl-box">
+                <div class="tpl-head"><label class="text-[10px] text-slate-500 font-semibold">Plantillas de hoja</label>
+                    <button type="button" onclick="saveTemplate(${i})" title="Guarda la grilla y el tamaño, zoom y alto de cada tarjeta, en orden">${ico('plus')} Guardar esta composición</button></div>
+                ${pageTemplates.length ? `<div class="tpl-list">${pageTemplates.map((t, k) => `
+                    <div class="tpl-item">
+                        <button type="button" class="tpl-apply" onclick="applyTemplate(${k}, ${i})" title="Aplicar a esta hoja">${tplIconSVG(t)}<span><b>${esc(t.name)}</b><small>${t.grid ? t.grid.replace('x', ' × ') : 'Libre'} · ${t.cards.length} tarjeta${t.cards.length === 1 ? '' : 's'}</small></span></button>
+                        <button type="button" class="tpl-del" title="Borrar plantilla" onclick="deleteTemplate(${k})">${ico('trash')}</button>
+                    </div>`).join('')}</div>` : '<div class="tpl-empty">Armá una hoja como te guste y guardala para repetirla en otras.</div>'}
+            </div>`;
+        }
+        // Dibujo chico de la composición (acomoda las tarjetas como la grilla, en orden)
+        function tplIconSVG(t) {
+            const m = /^(\d)x(\d)$/.exec(t.grid || '');
+            if (!m) return `<svg class="gi" viewBox="0 0 30 40"><rect class="gi-page" x=".5" y=".5" width="29" height="39" rx="2"/><rect x="4" y="5" width="22" height="9" rx="1"/><rect x="4" y="16" width="10" height="10" rx="1"/><rect x="16" y="16" width="10" height="10" rx="1"/><rect x="4" y="28" width="22" height="8" rx="1"/></svg>`;
+            const C = +m[1], R = +m[2], occ = [], out = [];
+            const free = (x, y, w, h) => { for (let a = 0; a < h; a++) for (let b = 0; b < w; b++) if (y + a >= R || x + b >= C || (occ[y + a] && occ[y + a][x + b])) return false; return true; };
+            t.cards.forEach(c => {
+                let w = 1, h = 1;
+                if (c.fullWidth || c.cardStyle === 'featured') w = C; else if (c.cell && /^\dx\d$/.test(c.cell)) { w = Math.min(C, +c.cell[0]); h = Math.min(R, +c.cell[2]); }
+                for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
+                    if (out.some(o => o.c === c) || !free(x, y, w, h)) continue;
+                    for (let a = 0; a < h; a++) { occ[y + a] = occ[y + a] || []; for (let b = 0; b < w; b++) occ[y + a][x + b] = 1; }
+                    out.push({ c, x, y, w, h });
+                }
+            });
+            const cw = 24 / C, ch = 32 / R;
+            return `<svg class="gi" viewBox="0 0 30 40"><rect class="gi-page" x=".5" y=".5" width="29" height="39" rx="2"/>${out.map(o => `<rect class="gi-on" x="${3 + o.x * cw + .6}" y="${4 + o.y * ch + .6}" width="${o.w * cw - 1.2}" height="${o.h * ch - 1.2}" rx=".8"/>`).join('')}</svg>`;
+        }
+        function saveTemplate(i) {
+            const pg = catalogPages[i];
+            const name = prompt('Nombre de la plantilla:', (pg.grid ? pg.grid.replace('x', '×') + ' · ' : '') + (pg.products.length) + ' tarjetas');
+            if (!name || !name.trim()) return;
+            const cards = pg.products.map(p => { const c = {}; LAYOUT_KEYS.forEach(k => { if (p[k] !== undefined && p[k] !== '') c[k] = p[k]; }); return c; });
+            pageTemplates.push({ id: Date.now().toString(36), name: name.trim(), grid: pg.grid || '', cards });
+            renderActivePageConfig(); scheduleSave();
+            showToast(`Plantilla "${name.trim()}" guardada. Aplicala desde cualquier hoja.`, '#10b981');
+        }
+        function applyTemplate(k, i) {
+            const t = pageTemplates[k], pg = catalogPages[i]; if (!t || !pg) return;
+            pg.grid = t.grid || '';
+            pg.products.forEach((p, n) => {
+                const c = t.cards[n] || {};
+                LAYOUT_KEYS.forEach(key => { if (c[key] === undefined) delete p[key]; else p[key] = c[key]; });
+            });
+            renderActivePageConfig(); if (i === activePageIndex) renderEditors(); renderPreview();
+            const extra = pg.products.length - t.cards.length;
+            showToast(`Plantilla "${t.name}" aplicada${extra > 0 ? `; ${extra} producto${extra === 1 ? '' : 's'} de más quedaron con el tamaño normal` : ''}.`, '#10b981', { label: 'Deshacer', fn: histUndo });
+        }
+        function deleteTemplate(k) {
+            const t = pageTemplates[k]; if (!t || !confirm(`¿Borrar la plantilla "${t.name}"? Las hojas que ya la usan no cambian.`)) return;
+            pageTemplates.splice(k, 1); renderActivePageConfig(); scheduleSave();
+        }
+
+        /* ═══ Repartir una subsección en hojas con la grilla elegida ═══
+           Toma las hojas seguidas con el mismo título y subtítulo, les pone esta grilla y
+           reacomoda todos sus productos en orden: completa cada hoja, agrega las que hagan
+           falta y saca las que queden vacías. */
+        function sectionRange(i) {
+            const pg = catalogPages[i], same = q => q && q.pageType === 'content' && (q.title || '') === (pg.title || '') && (q.subtitle || '') === (pg.subtitle || '');
+            let a = i, b = i;
+            while (same(catalogPages[a - 1])) a--;
+            while (same(catalogPages[b + 1])) b++;
+            return [a, b];
+        }
+        function distributeSection(i) {
+            const pg = catalogPages[i], g = gridOf(pg); if (!g) return;
+            const [a, b] = sectionRange(i), pages = catalogPages.slice(a, b + 1);
+            const all = [].concat(...pages.map(q => q.products));
+            const slots = g.c * g.r, chunks = [[]];
+            let used = 0;
+            all.forEach(p => {
+                const cc = cellOf(pg, p), w = cc.w * cc.h;
+                if (used + w > slots && chunks[chunks.length - 1].length) { chunks.push([]); used = 0; }
+                chunks[chunks.length - 1].push(p); used += w;
+            });
+            const out = chunks.map((list, n) => {
+                const q = pages[n] || Object.assign(JSON.parse(JSON.stringify(Object.assign({}, pages[pages.length - 1], { products: [], notes: '' }))));
+                if (!pages[n]) { const prev = n ? chunks[n - 1]._pg : pages[0]; q.headerFlip = (prev && prev.headerFlip) === 'logo-left' ? 'logo-right' : 'logo-left'; q.titleAlign = q.headerFlip === 'logo-left' ? 'left' : 'right'; }
+                q.grid = pg.grid; q.products = list; list._pg = q;
+                return q;
+            });
+            chunks.forEach(c => delete c._pg);
+            catalogPages.splice(a, b - a + 1, ...out);
+            activePageIndex = Math.min(activePageIndex, catalogPages.length - 1);
+            renderAll();
+            const diff = out.length - pages.length;
+            showToast(`${all.length} producto${all.length === 1 ? '' : 's'} en ${out.length} hoja${out.length === 1 ? '' : 's'} de ${g.c} × ${g.r}${diff > 0 ? ` (se agregaron ${diff})` : diff < 0 ? ` (se sacaron ${-diff} vacías)` : ''}.`, '#10b981', { label: 'Deshacer', fn: histUndo });
+        }
+
+        /* ═══ Vista previa de impresión ═══ */
+        function togglePrintPreview(on) {
+            on = on === undefined ? !document.body.classList.contains('print-preview') : on;
+            document.body.classList.toggle('print-preview', on);
+            const bt = document.getElementById('bb-pp'); if (bt) bt.classList.toggle('on', on);
+            if (on && typeof endFormat === 'function' && _fmt) endFormat();
+            let tag = document.getElementById('pp-tag');
+            if (on && !tag) { tag = document.createElement('div'); tag.id = 'pp-tag'; tag.innerHTML = `${ico('printer')}<span>Vista de impresión: las hojas como salen en el PDF</span><button type="button" onclick="togglePrintPreview(false)">Salir</button>`; document.getElementById('preview-wrap').appendChild(tag); }
+            if (tag) tag.style.display = on ? 'flex' : 'none';
+            positionPageTools();
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('print-preview') && !document.querySelector('.modal-backdrop:not(.hidden)')) togglePrintPreview(false); });
+
+        /* ═══ Versiones con nombre ═══
+           kv 'versions' → [{id, ts, name, pages, products, bytes}] ; kv 'ver:<id>' → estado.
+           No se borran solas (a diferencia de las copias automáticas). */
+        async function saveVersion() {
+            const inp = document.getElementById('ver-name');
+            const name = (inp.value || '').trim() || ('Versión del ' + new Date().toLocaleDateString('es-AR'));
+            const st = collectState(), json = JSON.stringify(st);
+            const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+            try {
+                await idbSet('ver:' + id, JSON.parse(json));
+                const list = (await idbGet('versions')) || [];
+                list.unshift({ id, ts: Date.now(), name, bytes: json.length, ...stateStats(st) });
+                await idbSet('versions', list);
+            } catch (e) { showToast('No se pudo guardar la versión (¿falta espacio en el navegador?).', '#dc2626'); return; }
+            inp.value = '';
+            renderVersions();
+            showToast(`Versión "${name}" guardada.`, '#10b981');
+        }
+        async function renderVersions() {
+            const box = document.getElementById('ver-list'); if (!box) return;
+            let list = []; try { list = (await idbGet('versions')) || []; } catch (e) {}
+            box.innerHTML = list.length ? '<thead><tr><th>Nombre</th><th>Cuándo</th><th>Contenido</th><th></th></tr></thead><tbody>' + list.map(x => `
+                <tr>
+                    <td><b>${esc(x.name)}</b></td>
+                    <td>${esc(_when(x.ts))}</td>
+                    <td>${x.pages} hoja${x.pages !== 1 ? 's' : ''} · ${x.products} prod.</td>
+                    <td style="white-space:nowrap;text-align:right">
+                        <button class="btn-ghost" style="padding:3px 8px" onclick="compareVersion('${x.id}')" title="Ver qué cambió desde esa versión">Comparar</button>
+                        <button class="btn-ghost" style="padding:3px 8px" onclick="restoreVersion('${x.id}')">Restaurar</button>
+                        <button class="btn-ghost" style="padding:3px 8px" onclick="downloadVersion('${x.id}')" title="Descargar como archivo"><span class="inl-ico">${ico('download')}</span></button>
+                        <button class="btn-ghost" style="padding:3px 8px" onclick="deleteVersion('${x.id}')" title="Borrar versión"><span class="inl-ico">${ico('trash')}</span></button>
+                    </td>
+                </tr>`).join('') + '</tbody>'
+                : '<tbody><tr><td class="text-slate-400">Todavía no guardaste versiones. Por ejemplo, guardá una antes de cada aumento de precios.</td></tr></tbody>';
+        }
+        async function _verState(id) { try { return await idbGet('ver:' + id); } catch (e) { return null; } }
+        async function _verMeta(id) { try { return ((await idbGet('versions')) || []).find(v => v.id === id); } catch (e) { return null; } }
+        async function restoreVersion(id) {
+            const st = await _verState(id), m = await _verMeta(id);
+            if (!st) { showToast('No encontré esa versión.', '#dc2626'); return; }
+            if (!confirm(`¿Volver a la versión "${m ? m.name : ''}"? El catálogo actual se reemplaza (antes se guarda una copia automática de cómo está ahora).`)) return;
+            const prev = collectState();
+            await takeSnapshot('antes de restaurar una versión', true, prev);
+            applyState(JSON.parse(JSON.stringify(st)));
+            scheduleSave(); closeBackups();
+            showToast(`Volviste a "${m ? m.name : 'la versión'}".`, '#10b981', { label: 'Deshacer', fn: () => applyState(prev) });
+        }
+        async function downloadVersion(id) {
+            const st = await _verState(id), m = await _verMeta(id); if (!st) return;
+            downloadJSON(st, 'catalogo-2027-' + String(m ? m.name : 'version').toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi, '-').replace(/^-|-$/g, '') + '.json');
+        }
+        async function deleteVersion(id) {
+            const m = await _verMeta(id);
+            if (!confirm(`¿Borrar la versión "${m ? m.name : ''}"?`)) return;
+            try { await idbDel('ver:' + id); await idbSet('versions', ((await idbGet('versions')) || []).filter(v => v.id !== id)); } catch (e) {}
+            renderVersions(); const r = document.getElementById('ver-compare'); if (r) r.innerHTML = '';
+        }
+        function _pricesOf(pages) {
+            const map = new Map(), saved = catalogPages;
+            catalogPages = pages;
+            try { forEachPricedEntry((e, info) => { const c = String(e.code || '').trim(); if (c) map.set(c, { price: parsePrice(e.price), title: info.product.title || '' }); }); }
+            finally { catalogPages = saved; }
+            return map;
+        }
+        async function compareVersion(id) {
+            const st = await _verState(id), m = await _verMeta(id), out = document.getElementById('ver-compare');
+            if (!st || !out) return;
+            const a = _pricesOf(st.catalogPages || []), b = _pricesOf(catalogPages);
+            const ch = [], added = [], removed = [];
+            b.forEach((v, c) => { if (!a.has(c)) added.push(c); else { const o = a.get(c).price; if (o && v.price && Math.abs(o - v.price) > 0.004) ch.push({ c, t: v.title, o, n: v.price }); } });
+            a.forEach((v, c) => { if (!b.has(c)) removed.push(c); });
+            const sa = stateStats(st), sb = stateStats(collectState());
+            const fm = n => priceToText(n);
+            const pct = x => { const d = (x.n / x.o - 1) * 100; return `<span style="color:${d > 0 ? '#b91c1c' : '#15803d'}">${d > 0 ? '+' : ''}${d.toFixed(1).replace('.', ',')} %</span>`; };
+            out.innerHTML = `<div class="ver-cmp">
+                <div class="ver-cmp-h">Desde <b>${esc(m ? m.name : 'esa versión')}</b> hasta ahora</div>
+                <div class="ver-cmp-stats">
+                    <span><b>${sa.pages} → ${sb.pages}</b> hojas</span>
+                    <span><b>${sa.products} → ${sb.products}</b> productos</span>
+                    <span><b>${ch.length}</b> precio${ch.length === 1 ? '' : 's'} cambiado${ch.length === 1 ? '' : 's'}</span>
+                    <span><b>${added.length}</b> código${added.length === 1 ? '' : 's'} nuevo${added.length === 1 ? '' : 's'}</span>
+                    <span><b>${removed.length}</b> quitado${removed.length === 1 ? '' : 's'}</span>
+                </div>
+                ${ch.length ? `<table class="imp-table"><thead><tr><th>Código</th><th>Producto</th><th>Antes</th><th>Ahora</th><th></th></tr></thead><tbody>${ch.slice(0, 40).map(x => `<tr><td>${esc(x.c)}</td><td>${esc(x.t)}</td><td>${fm(x.o)}</td><td>${fm(x.n)}</td><td>${pct(x)}</td></tr>`).join('')}</tbody></table>${ch.length > 40 ? `<p class="text-[11px] text-slate-400 mt-1">Y ${ch.length - 40} más.</p>` : ''}` : ''}
+                ${added.length ? `<p class="text-[11px] mt-2"><b>Nuevos:</b> ${added.slice(0, 30).map(esc).join(', ')}${added.length > 30 ? '…' : ''}</p>` : ''}
+                ${removed.length ? `<p class="text-[11px] mt-1"><b>Quitados:</b> ${removed.slice(0, 30).map(esc).join(', ')}${removed.length > 30 ? '…' : ''}</p>` : ''}
+                ${!ch.length && !added.length && !removed.length ? '<p class="text-[11px] mt-1">Los códigos y precios son los mismos.</p>' : ''}
+            </div>`;
+            out.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
 
         /* ═══ Selección múltiple, copiar formato, mover a otra hoja ═══ */
         // La selección guarda los productos (por referencia) de la hoja activa
@@ -4834,6 +5122,7 @@ ${pages}
                     </div>
                 </div>
                 ${gridConfigHTML(pg, activePageIndex)}
+                ${templatesHTML(pg, activePageIndex)}
                 <div class="mt-2 space-y-1">
                     <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs font-bold" value="${esc(pg.title)}" oninput="catalogPages[${activePageIndex}].title=this.value; updateThumbLabel(${activePageIndex}); renderPreview();" placeholder="Título Sección">
                     <input type="text" class="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs" value="${esc(pg.subtitle)}" oninput="catalogPages[${activePageIndex}].subtitle=this.value; updateThumbLabel(${activePageIndex}); renderPreview();" placeholder="Subtítulo">
@@ -5502,7 +5791,7 @@ ${pages}
                                 </div>
                                 <div class="cat-card-header-info" style="width:${p.titleMaxWidth||62}%;">
                                     <div class="cat-card-brand-wrapper">
-                                        ${p.brand ? `<span class="cat-card-brand" style="background:${p.brandBg}; color:${p.brandColor||'#FFFFFF'};">${esc(p.brand)}</span>` : ''}
+                                        ${brandMarkHTML(p)}
                                     </div>
                                     <div class="cat-card-title">${esc(p.title)}</div>
                                     <div class="cat-specs-container">${specsHTML}</div>
@@ -5625,7 +5914,7 @@ ${pages}
         function collectState() {
             const cfg = {};
             document.querySelectorAll('[id^="cfg-"]').forEach(el => { cfg[el.id] = el.value; });
-            return { app: 'catalogo-avenida', version: 1, catalogPages, brandPalette, catalogLogo, cfg, previewZoom, hidePrices, priceLists, activePriceList, priceHistory, footerNote };
+            return { app: 'catalogo-avenida', version: 1, catalogPages, brandPalette, catalogLogo, cfg, previewZoom, hidePrices, priceLists, activePriceList, priceHistory, footerNote, pageTemplates };
         }
 
         function normalizeState(s) {
@@ -5663,6 +5952,7 @@ ${pages}
             { const fn = document.getElementById('footer-note'); if (fn) fn.value = footerNote; }
             priceLists = Array.isArray(s.priceLists) ? s.priceLists : [];
             priceHistory = Array.isArray(s.priceHistory) ? s.priceHistory : [];
+            pageTemplates = Array.isArray(s.pageTemplates) ? s.pageTemplates : [];
             activePriceList = priceLists.some(l => l.id === s.activePriceList) ? s.activePriceList : '';
             renderPriceListSelect();
             setHidePrices(!!s.hidePrices, true);
@@ -5884,6 +6174,8 @@ ${pages}
 
         async function openBackups() {
             document.getElementById('backup-modal').classList.remove('hidden');
+            const vc = document.getElementById('ver-compare'); if (vc) vc.innerHTML = '';
+            renderVersions();
             await renderBackups();
         }
         function closeBackups() { document.getElementById('backup-modal').classList.add('hidden'); }

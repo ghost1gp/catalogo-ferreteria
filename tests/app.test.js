@@ -1603,3 +1603,43 @@ test('varios productos, copiar formato, mover a otra hoja y barra de la hoja', a
     assert.deepStrictEqual(errors, []);
   });
 });
+
+test('plantillas de hoja, logos de marca, repartir subsección, vista de impresión y versiones', async () => {
+  await withApp(async ({ page, errors }) => {
+    page.on('dialog', d => d.accept(d.type() === 'prompt' ? 'Mi plantilla' : undefined));
+    await page.evaluate(() => { brandPalette = [{ name: 'BREMEN', bg: '#1a237e', color: '#ffffff', logo: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' }]; });
+    const sub = (ps, n) => Object.assign(contentPage(ps), { title: 'SEC', subtitle: 'SUB' + n });
+    await setPages(page, [sub([1, 2, 3].map(i => normalProduct(i, 2, { brand: 'BREMEN' })), 1), sub([4, 5].map(i => normalProduct(i, 2)), 1), sub([6].map(i => normalProduct(i, 2)), 1), sub([normalProduct(7)], 2)]);
+    // Logo en vez de píldora
+    assert.strictEqual(await page.$$eval('#preview-area .cat-card-brand-logo', e => e.length), 3);
+    // Repartir las 3 hojas de SUB1 (6 productos) en 2x2 → 2 hojas; SUB2 no se toca
+    await page.evaluate(() => { selectPage(0); setPageGrid(0, '2x2'); });
+    await page.click('.grid-dist');
+    assert.deepStrictEqual(await page.evaluate(() => catalogPages.map(p => p.subtitle + ':' + p.products.length + ':' + (p.grid || ''))), ['SUB1:4:2x2', 'SUB1:2:2x2', 'SUB2:1:']);
+    // Plantilla: guardar la composición de la hoja 1 y aplicarla a SUB2
+    await page.evaluate(() => { const p = catalogPages[0].products[0]; p.cell = '2x1'; p.imgScale = 130; renderAll(); });
+    await page.click('.tpl-head button');
+    await page.evaluate(() => selectPage(2));
+    await page.click('.tpl-apply');
+    assert.deepStrictEqual(await page.evaluate(() => { const p = catalogPages[2]; return [p.grid, p.products[0].cell, p.products[0].imgScale, pageTemplates.length]; }), ['2x2', '2x1', 130, 1]);
+    // Vista de impresión
+    await page.click('#bb-pp');
+    assert.ok(await page.evaluate(() => document.body.classList.contains('print-preview')));
+    assert.ok(await page.isVisible('#pp-tag'));
+    await page.keyboard.press('Escape');
+    assert.ok(!(await page.evaluate(() => document.body.classList.contains('print-preview'))));
+    // Versiones con nombre: guardar, cambiar un precio, comparar y restaurar
+    await page.evaluate(() => openBackups());
+    await page.fill('#ver-name', 'Antes del aumento');
+    await page.click('#backup-modal button:has-text("Guardar versión")');
+    await page.waitForSelector('#ver-list td:has-text("Antes del aumento")');
+    await page.evaluate(() => { catalogPages[0].products[0].items[0].price = priceToText(150); renderAll(); });
+    await page.click('#ver-list button:has-text("Comparar")');
+    await page.waitForSelector('.ver-cmp');
+    assert.match(await page.textContent('.ver-cmp'), /1\s*precio cambiado/);
+    await page.click('#ver-list button:has-text("Restaurar")');
+    await page.waitForTimeout(400);
+    assert.strictEqual(await page.evaluate(() => parsePrice(catalogPages[0].products[0].items[0].price)), 100);
+    assert.deepStrictEqual(errors, []);
+  });
+});
