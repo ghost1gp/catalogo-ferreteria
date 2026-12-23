@@ -1656,3 +1656,21 @@ test('grilla de 3 columnas: los textos usan los tamaños de Textos, sin achicars
     assert.deepStrictEqual(errors, []);
   });
 });
+
+test('tamaño de medidas y precios por hoja: escala la tabla de esa hoja, no el título', async () => {
+  await withApp(async ({ page, errors }) => {
+    await setPages(page, [contentPage([normalProduct(1, 2)]), contentPage([normalProduct(2, 2)])]);
+    await page.evaluate(() => selectPage(0));
+    const sz = i => page.evaluate(i => { const c = document.querySelectorAll('#preview-area > .a4-page')[i].querySelector('.cat-card'); return ['.cat-card-title', '.col-size', '.col-code', '.col-pack', '.col-price'].map(s => parseFloat(getComputedStyle(c.querySelector(s)).fontSize)); }, i);
+    const base = await sz(0);
+    await page.evaluate(() => { const e = document.getElementById('pg-tbl-scale'); e.value = 80; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    const a = await sz(0);
+    assert.strictEqual(a[0], base[0], 'el título no cambia');
+    for (let k = 1; k < 5; k++) assert.ok(Math.abs(a[k] - base[k] * 0.8) < 0.3, `columna ${k}`);
+    assert.deepStrictEqual(await sz(1), base, 'la otra hoja no cambia');
+    await page.waitForTimeout(700);
+    await page.evaluate(() => histUndo());
+    assert.deepStrictEqual(await sz(0), base, 'deshacer vuelve al tamaño');
+    assert.deepStrictEqual(errors, []);
+  });
+});

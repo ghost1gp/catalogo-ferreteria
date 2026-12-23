@@ -249,22 +249,22 @@
         .dual-column-container { display: flex; gap: 8px; width: 100%; }
         .dual-column-half { flex: 1; }
         .cat-table { width: 100%; border-collapse: collapse; font-size: 0.7rem; }
-        .cat-table th { text-align: left; font-size: 0.6rem; text-transform: uppercase; color: #a1a1aa; border-bottom: 1px solid #e4e4e7; padding-bottom: 2px; }
+        .cat-table th { text-align: left; font-size: calc(0.6rem * var(--tbl-scale, 1)); text-transform: uppercase; color: #a1a1aa; border-bottom: 1px solid #e4e4e7; padding-bottom: 2px; }
         .cat-table td { padding: 3px 2px; border-bottom: 1px solid #f4f4f5; }
         .cat-table tr:nth-child(even) { background-color: #fafafa; }
-        .cat-table .col-size { font-size: var(--font-size-size); color: var(--size-color, #374151); font-family: var(--size-font-family, 'Poppins',sans-serif); }
-        .cat-table .col-code { font-family: var(--code-font-family, monospace); color: var(--code-color, #52525b); font-size: var(--font-size-code); font-feature-settings: var(--code-ffs, normal); }
-        .cat-table .col-pack { color: var(--pack-color, #71717a); font-size: var(--font-size-pack); font-family: var(--pack-font-family, 'Poppins',sans-serif); }
+        .cat-table .col-size { font-size: calc(var(--font-size-size) * var(--tbl-scale, 1)); color: var(--size-color, #374151); font-family: var(--size-font-family, 'Poppins',sans-serif); }
+        .cat-table .col-code { font-family: var(--code-font-family, monospace); color: var(--code-color, #52525b); font-size: calc(var(--font-size-code) * var(--tbl-scale, 1)); font-feature-settings: var(--code-ffs, normal); }
+        .cat-table .col-pack { color: var(--pack-color, #71717a); font-size: calc(var(--font-size-pack) * var(--tbl-scale, 1)); font-family: var(--pack-font-family, 'Poppins',sans-serif); }
         .cat-table .col-price { font-feature-settings: var(--price-ffs, normal); }
-        .cat-table .col-price { font-weight: var(--price-font-weight); color: var(--price-color); font-family: var(--price-font-family); font-size: var(--font-size-price); text-align: right; }
+        .cat-table .col-price { font-weight: var(--price-font-weight); color: var(--price-color); font-family: var(--price-font-family); font-size: calc(var(--font-size-price) * var(--tbl-scale, 1)); text-align: right; }
 
         .bolt-matrix-wrapper { width: 100%; overflow-x: auto; margin-top: 6px; }
         .bolt-matrix-table { width: 100%; border-collapse: collapse; font-size: 0.65rem; table-layout: auto; }
         .bolt-matrix-table th, .bolt-matrix-table td { border: 1px solid #e4e4e7; padding: 4px 6px; text-align: center; min-width: var(--local-bolt-minw, var(--bolt-col-min-width)); white-space: nowrap; }
         .bolt-matrix-table th { background: #f4f4f5; font-size: 0.6rem; text-transform: uppercase; color: #373A3C; }
         .bolt-matrix-table td.col-row-title { font-weight: 700; background: #fafafa; text-align: left; min-width: 100px; }
-        .bolt-matrix-cell-code { font-size: var(--local-bolt-sz-code, var(--font-size-code)); color: #71717a; font-family: monospace; display: block; }
-        .bolt-matrix-cell-price { font-size: var(--local-bolt-sz-price, var(--font-size-price)); font-weight: var(--price-font-weight); color: var(--price-color); font-family: var(--price-font-family); display: block; white-space: nowrap; }
+        .bolt-matrix-cell-code { font-size: var(--local-bolt-sz-code, calc(var(--font-size-code) * var(--tbl-scale, 1))); color: #71717a; font-family: monospace; display: block; }
+        .bolt-matrix-cell-price { font-size: var(--local-bolt-sz-price, calc(var(--font-size-price) * var(--tbl-scale, 1))); font-weight: var(--price-font-weight); color: var(--price-color); font-family: var(--price-font-family); display: block; white-space: nowrap; }
 
         /* ── VERSIÓN SIN PRECIOS: oculta todo precio de las hojas (pantalla e impresión) ── */
         html.prices-hidden .a4-page .old-price,
@@ -335,9 +335,9 @@
         .paint-sizes-table { width: 100%; border-collapse: collapse; font-size: 0.68rem; margin-bottom: 6px; }
         .paint-sizes-table th { font-size: 0.58rem; text-transform: uppercase; color: #a1a1aa; border-bottom: 1px solid #e4e4e7; padding-bottom: 2px; text-align: left; }
         .paint-sizes-table td { padding: 2px 2px; border-bottom: 1px solid #f4f4f5; }
-        .paint-sizes-table td.col-pres { font-size: var(--font-size-size); color: var(--size-color, #374151); font-family: var(--size-font-family, 'Poppins',sans-serif); }
-        .paint-sizes-table td.col-pack { color: var(--pack-color, #71717a); font-size: var(--font-size-pack); font-family: var(--pack-font-family, 'Poppins',sans-serif); }
-        .paint-sizes-table td.col-price { font-weight: var(--price-font-weight); color: var(--price-color); font-family: var(--price-font-family); font-size: var(--font-size-price); text-align: right; }
+        .paint-sizes-table td.col-pres { font-size: calc(var(--font-size-size) * var(--tbl-scale, 1)); color: var(--size-color, #374151); font-family: var(--size-font-family, 'Poppins',sans-serif); }
+        .paint-sizes-table td.col-pack { color: var(--pack-color, #71717a); font-size: calc(var(--font-size-pack) * var(--tbl-scale, 1)); font-family: var(--pack-font-family, 'Poppins',sans-serif); }
+        .paint-sizes-table td.col-price { font-weight: var(--price-font-weight); color: var(--price-color); font-family: var(--price-font-family); font-size: calc(var(--font-size-price) * var(--tbl-scale, 1)); text-align: right; }
         .paint-swatches-label { font-size: 0.58rem; font-weight: 700; text-transform: uppercase; color: #a1a1aa; letter-spacing: 0.05em; margin-bottom: 3px; }
         .paint-swatches-grid { display: grid; grid-template-columns: repeat(var(--paint-cols, 5), 1fr); gap: 5px; }
         .paint-swatch { display: flex; flex-direction: column; align-items: center; }
@@ -361,7 +361,7 @@
         }
         .cs-pres-pill .cs-pill-price {
             font-weight: 800; color: var(--price-color);
-            font-family: var(--price-font-family); font-size: var(--font-size-price);
+            font-family: var(--price-font-family); font-size: calc(var(--font-size-price) * var(--tbl-scale, 1));
         }
 
         /* Grilla de swatches con precio individual */
@@ -395,7 +395,7 @@
             text-align: center;
         }
         .cs-swatch-price {
-            font-size: var(--font-size-price); font-weight: var(--price-font-weight);
+            font-size: calc(var(--font-size-price) * var(--tbl-scale, 1)); font-weight: var(--price-font-weight);
             color: var(--price-color); font-family: var(--price-font-family);
             text-align: center; white-space: nowrap;
         }
@@ -419,7 +419,7 @@
             color: #1e293b; letter-spacing: 0.04em;
         }
         .pg-group-price {
-            font-size: var(--font-size-price); font-weight: var(--price-font-weight);
+            font-size: calc(var(--font-size-price) * var(--tbl-scale, 1)); font-weight: var(--price-font-weight);
             color: var(--price-color); font-family: var(--price-font-family);
             white-space: nowrap;
         }
@@ -459,7 +459,7 @@
             letter-spacing: 0.05em; color: #374151;
         }
         .cg-group-price {
-            font-size: var(--font-size-price); font-weight: var(--price-font-weight);
+            font-size: calc(var(--font-size-price) * var(--tbl-scale, 1)); font-weight: var(--price-font-weight);
             color: var(--price-color); font-family: var(--price-font-family);
             white-space: nowrap;
         }
@@ -873,6 +873,7 @@
         .brand-logo-row button .i { width: 13px; height: 13px; }
         .brand-logo-row .bl-del { color: #94A3B8; }
         /* Plantillas de hoja */
+        .tbl-scale-box { margin-top: 10px; display: flex; flex-direction: column; gap: 2px; }
         .tpl-box { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
         .tpl-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
         .tpl-head button { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600; color: var(--navy-accent, #1a237e); }
@@ -3944,6 +3945,14 @@ ${pages}
             const l = document.getElementById('lbl-ih-' + index); if (l) l.innerText = p.gridImg ? p.gridImg + 'px' : 'Auto';
             renderPreview();
         }
+        function setPageTableScale(v) {
+            const pg = catalogPages[activePageIndex];
+            if (v === 100) delete pg.tableScale; else pg.tableScale = v;
+            const l = document.getElementById('lbl-tbl-scale'); if (l) l.textContent = v + ' %';
+            const el = document.querySelectorAll('#preview-area > .a4-page')[activePageIndex];
+            if (el) { if (v === 100) el.style.removeProperty('--tbl-scale'); else el.style.setProperty('--tbl-scale', v / 100); }
+            renderPreview();
+        }
         function setPageGrid(i, v) {
             catalogPages[i].grid = v;
             renderActivePageConfig();
@@ -5118,6 +5127,14 @@ ${pages}
                         <input type="range" min="0.8" max="2.2" step="0.05" value="${parseFloat(pg.titleSize || 1.2)}" class="w-full" oninput="var pg=catalogPages[activePageIndex]; pg.titleSize=this.value+'rem'; pg.subtitleSize=(this.value*0.7).toFixed(2)+'rem'; this.previousElementSibling.lastElementChild.textContent=this.value; renderPreview();">
                     </div>
                 </div>
+                <div class="tbl-scale-box">
+                    <label class="text-[10px] text-slate-500 font-semibold flex justify-between"><span>Tamaño de la tabla en esta hoja</span><span class="text-navy whitespace-nowrap" id="lbl-tbl-scale">${pg.tableScale || 100} %</span></label>
+                    <div class="flex items-center gap-2">
+                        <input id="pg-tbl-scale" type="range" min="60" max="150" step="5" value="${pg.tableScale || 100}" class="flex-1" oninput="setPageTableScale(+this.value)">
+                        <button type="button" class="text-[10px] font-semibold text-slate-400 hover:text-navy" title="Volver al tamaño de Textos" onclick="setPageTableScale(100); document.getElementById('pg-tbl-scale').value=100">100 %</button>
+                    </div>
+                    <div class="text-[9.5px] text-slate-400">Medida, pack, código y precio, a partir de los tamaños de Textos. No cambia el título.</div>
+                </div>
                 ${gridConfigHTML(pg, activePageIndex)}
                 ${templatesHTML(pg, activePageIndex)}
                 <div class="mt-2 space-y-1">
@@ -5501,7 +5518,7 @@ ${pages}
             const prevEls = [...container.children];
             const finalEls = [];
             const place = (pageEl, html, pgIdx, withDrop) => {
-                const sig = pageEl.className + '\u0001' + pgIdx + '\u0001' + html;
+                const sig = pageEl.className + '\u0001' + pgIdx + '\u0001' + (pageEl.style.getPropertyValue('--tbl-scale') || '') + '\u0001' + html;
                 const old = prevEls[pgIdx];
                 if (old && old._sig === sig) { finalEls.push(old); return; }
                 pageEl.innerHTML = html;
@@ -5527,6 +5544,7 @@ ${pages}
             catalogPages.forEach((pg, pgIdx) => {
                 const pageEl = document.createElement('div');
                 pageEl.className = `a4-page ${pg.orientation}${pageGridCls(pg)}`;
+                if (pg.tableScale && pg.tableScale !== 100) pageEl.style.setProperty('--tbl-scale', pg.tableScale / 100);
                 pageEl.dataset.pageIndex = pgIdx;
                 pageEl.id = 'pagina-' + pgIdx;
 
