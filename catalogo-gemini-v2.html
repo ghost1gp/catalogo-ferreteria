@@ -871,7 +871,8 @@
         /* Logos de marca */
         .cat-card-brand-logo { display: block; height: calc(var(--font-size-brand) * 2.3); max-width: 55%; object-fit: contain; object-position: right center; }
         .cat-card.cs-compact .cat-card-brand-logo, .cat-card.cs-featured .cat-card-brand-logo { object-position: left center; }
-        .brand-pv-logo { display: flex; align-items: center; justify-content: center; height: 24px; background: #fff; border: 1px solid #E2E8F0; border-radius: 4px; }
+        .brand-pv { flex-shrink: 0; white-space: nowrap; max-width: 70%; line-height: 1.2; }
+        .brand-pv-logo { display: flex; align-items: center; justify-content: center; height: 24px; min-width: 48px; padding: 0 4px; background: #fff; border: 1px solid #E2E8F0; border-radius: 4px; }
         .brand-pv-logo img { max-height: 20px; max-width: 100%; object-fit: contain; }
         .brand-logo-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 10px; color: #94A3B8; }
         .brand-logo-row button { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; color: var(--navy-accent, #1a237e); }
@@ -2098,8 +2099,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                 const row = document.createElement('div');
                 row.className = 'flex flex-col gap-1.5 p-2 bg-slate-50 border border-slate-200 rounded-lg text-xs';
                 row.innerHTML = `
-                    <input class="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold" type="text" value="${esc(entry.name)}"
-                        oninput="brandPalette[${idx}].name=this.value; var pv=this.parentNode.querySelector('.brand-pv'); pv.textContent=this.value||'—'; syncBrandColors();" placeholder="Nombre marca">
+                    <div class="flex gap-1.5 items-center">
+                    <input class="flex-1 min-w-0 bg-white border border-slate-200 rounded px-2 py-1 text-xs font-bold" type="text" value="${esc(entry.name)}"
+                        oninput="brandPalette[${idx}].name=this.value; var pv=this.parentNode.querySelector('.brand-pv:not(.brand-pv-logo)'); if(pv) pv.textContent=this.value||'—'; syncBrandColors();" placeholder="Nombre marca">
+                    ${entry.logo ? `<span class="brand-pv brand-pv-logo"><img src="${entry.logo}" alt=""></span>` : `<span class="brand-pv text-[10px] font-extrabold px-2 py-1 rounded-full text-center uppercase" style="background:${entry.bg}; color:${entry.color}; font-family:'Poppins',sans-serif;">${esc(entry.name || '—')}</span>`}
+                    </div>
                     <div class="flex gap-1.5 items-center">
                         <div class="hex-picker-wrap" style="width:84px;" title="Color de fondo">
                             <input type="color" value="${esc(entry.bg)}" onchange="brandPalette[${idx}].bg=this.value; this.nextElementSibling.value=this.value; renderBrandPalette(); syncBrandColors();">
@@ -2109,7 +2113,6 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
                             <input type="color" value="${esc(entry.color)}" onchange="brandPalette[${idx}].color=this.value; this.nextElementSibling.value=this.value; renderBrandPalette(); syncBrandColors();">
                             <input type="text" class="hex-text" value="${esc(entry.color)}" maxlength="7" oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value)){brandPalette[${idx}].color=this.value; this.previousElementSibling.value=this.value; renderBrandPalette(); syncBrandColors();}">
                         </div>
-                        ${entry.logo ? `<span class="brand-pv brand-pv-logo flex-1 min-w-0"><img src="${entry.logo}" alt=""></span>` : `<span class="brand-pv flex-1 min-w-0 truncate text-[10px] font-extrabold px-2 py-1 rounded text-center uppercase" style="background:${entry.bg}; color:${entry.color}; font-family:'Poppins',sans-serif;">${entry.name || '—'}</span>`}
                         <button onclick="brandPalette.splice(${idx},1); renderBrandPalette(); scheduleSave();" title="Quitar marca" class="text-slate-400 hover:text-red-600 px-0.5 inline-flex">${ico('trash')}</button>
                     </div>
                     <div class="brand-logo-row">
