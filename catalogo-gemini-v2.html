@@ -191,23 +191,17 @@
         .a4-page.grid-fixed .cat-card.grid-tight .cat-card-top { flex: 0 0 auto; }
         .a4-page.grid-fixed .cat-card.grid-tight .cat-card-img { height: var(--tsz, 75px) !important; width: var(--tsz, 75px) !important; max-width: none; aspect-ratio: auto; }
         .a4-page.grid-fixed .cat-card-img:not(.img-missing) { background: transparent; border-color: transparent; }
-        /* 3 columnas (experimental): todo un poco más chico */
+        /* 3 columnas: solo menos márgenes; los textos usan los mismos tamaños de Textos que el resto */
         .a4-page.grid-3col .cat-grid { gap: 7px; }
         .a4-page.grid-3col .cat-card { padding: 7px; }
-        .a4-page.grid-3col .cat-card-title { font-size: calc(var(--font-size-title, 0.85rem) * 0.82); }
         .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured):not(.grid-tight) .cat-card-top { display: flex; flex-direction: column; gap: 4px; }
         .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured):not(.grid-tight) .cat-card-header-info { order: -1; align-self: flex-end; }
         .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured):not(.grid-tight) .cat-card-img { flex: 1; min-height: 0; max-height: var(--gimg, none); height: auto !important; width: 100% !important; max-width: none; aspect-ratio: auto; align-self: center; background: transparent; }
         .a4-page.grid-fixed .cat-card:not(.full-width):not(.cs-featured):not(.grid-tight) .cat-card-img img { object-fit: contain !important; }
-        .a4-page.grid-3col .spec-pill { font-size: 0.45rem; padding: 1px 4px; }
-        .a4-page.grid-3col .cat-table { font-size: 0.62rem; }
         .a4-page.grid-3col .cat-table td { padding: 2px 1px; }
         .cat-table-narrow td { white-space: nowrap; }
-        /* En 3 columnas la tabla se achica un 12 % respecto de los tamaños elegidos en Textos */
-        .a4-page.grid-3col .cat-table-narrow .col-size { font-size: calc(var(--font-size-size) * 0.88); }
-        .a4-page.grid-3col .cat-table-narrow .col-pack { font-size: calc(var(--font-size-pack) * 0.88); }
-        .a4-page.grid-3col .cat-table-narrow .col-price { font-size: calc(var(--font-size-price) * 0.88); }
-        .a4-page.grid-3col .cat-table-narrow .col-price-code { font-size: calc(var(--font-size-code) * 0.88); }
+        /* Si con el tamaño elegido la medida no entra, que baje de renglón antes que salirse de la tarjeta */
+        .a4-page.grid-3col .cat-table-narrow td.col-size { white-space: normal; overflow-wrap: anywhere; }
         .cat-table-narrow .col-pack { padding-left: 4px !important; padding-right: 4px !important; }
         .cat-table .col-code-alt, .cat-table .th-code-alt { display: none; }
         html.prices-hidden .a4-page .cat-table .col-code-alt, html.prices-hidden .a4-page .cat-table .th-code-alt { display: table-cell; }

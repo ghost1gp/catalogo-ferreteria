@@ -1643,3 +1643,16 @@ test('plantillas de hoja, logos de marca, repartir subsección, vista de impresi
     assert.deepStrictEqual(errors, []);
   });
 });
+
+test('grilla de 3 columnas: los textos usan los tamaños de Textos, sin achicarse', async () => {
+  await withApp(async ({ page, errors }) => {
+    await setPages(page, [contentPage([1, 2, 3].map(i => normalProduct(i, 2, { specs: ['Acero'] })))]);
+    const sizes = () => page.evaluate(() => { const c = document.querySelector('#preview-area .cat-card'); return ['.cat-card-title', '.col-size', '.col-price', '.spec-pill'].map(s => getComputedStyle(c.querySelector(s)).fontSize); });
+    const libre = await sizes();
+    await page.evaluate(() => setPageGrid(0, '3x2'));
+    assert.deepStrictEqual(await sizes(), libre);
+    await page.evaluate(() => { const e = document.getElementById('cfg-sz-price'); e.value = 1; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    assert.strictEqual((await sizes())[2], '16px');
+    assert.deepStrictEqual(errors, []);
+  });
+});
