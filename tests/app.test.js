@@ -1504,3 +1504,49 @@ test('grilla fija: tarjetas de varias celdas y deslizador Alto', async () => {
     assert.deepStrictEqual(errors, []);
   });
 });
+
+test('fotos: pegar con Ctrl+V y arrastrar un archivo sobre el producto o la carátula', async () => {
+  await withApp(async ({ page, errors }) => {
+    await setPages(page, [contentPage([normalProduct(1), normalProduct(2)])]);
+    await page.waitForTimeout(700); // cada acción, su propio paso de deshacer
+    // Arma un File de imagen dentro de la página
+    const mk = color => `(async () => { const c = document.createElement('canvas'); c.width = 300; c.height = 200; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 300, 200); x.fillStyle = '${color}'; x.fillRect(60, 40, 180, 120); const b = await new Promise(r => c.toBlob(r, 'image/png')); return new File([b], 'foto.png', { type: 'image/png' }); })()`;
+    // 1) Pegar con el mouse sobre la segunda tarjeta
+    await page.hover('#preview-area .cat-card[data-prod-idx="1"]');
+    await page.evaluate(async mk => { const f = await eval(mk); const dt = new DataTransfer(); dt.items.add(f); document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, mk('#f00'));
+    await page.waitForFunction(() => !!catalogPages[0].products[1].image);
+    assert.ok(!catalogPages0Image(await page.evaluate(() => catalogPages[0].products[0].image)), 'la primera no cambia');
+    await page.waitForTimeout(700);
+    // 2) Soltar un archivo sobre el editor del primer producto (panel derecho)
+    await page.evaluate(async mk => {
+      const f = await eval(mk); const dt = new DataTransfer(); dt.items.add(f);
+      const ed = document.querySelector('#product-editors .item-card-editor[data-prod-idx="0"]');
+      ed.dispatchEvent(new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true }));
+      window.__hl = ed.classList.contains('img-drop');
+      ed.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+    }, mk('#00f'));
+    await page.waitForFunction(() => !!catalogPages[0].products[0].image);
+    assert.ok(await page.evaluate(() => window.__hl), 'se resalta el destino al arrastrar');
+    assert.ok(await page.evaluate(() => !document.querySelector('.img-drop')));
+    await page.waitForTimeout(700);
+    // se recortó el borde blanco y se puede deshacer
+    assert.ok(await page.evaluate(() => new Promise(r => { const i = new Image(); i.onload = () => r(i.width < 300); i.src = catalogPages[0].products[0].image; })));
+    await page.evaluate(() => histUndo());
+    assert.ok(await page.evaluate(() => !catalogPages[0].products[0].image));
+    // 3) Pegar sin destino avisa y no cambia nada
+    await page.mouse.move(5, 5);
+    await page.evaluate(() => { _lastProd = null; });
+    await page.evaluate(async mk => { const f = await eval(mk); const dt = new DataTransfer(); dt.items.add(f); document.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }, mk('#0f0'));
+    assert.match(await page.textContent('#app-toast'), /pasá el mouse sobre el producto/);
+    // 4) Carátula: soltar sobre la hoja de carátula
+    await page.evaluate(() => { addCoverPage(); });
+    await page.evaluate(async mk => {
+      const f = await eval(mk); const dt = new DataTransfer(); dt.items.add(f);
+      const cov = [...document.querySelectorAll('#preview-area > .a4-page')].find(p => catalogPages[+p.dataset.pageIndex].pageType === 'cover');
+      cov.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+    }, mk('#0f0'));
+    await page.waitForFunction(() => catalogPages.some(p => p.pageType === 'cover' && p.coverImage));
+    assert.deepStrictEqual(errors, []);
+  });
+});
+function catalogPages0Image(v) { return !!v; }

@@ -901,7 +901,8 @@
         .hdr-sep { width: 1px; height: 20px; background: #e2e8f0; margin: 0 2px; }
         /* Imagen faltante o rota */
         .cat-card-img.img-missing { background: #f1f5f9; border: 1px dashed #cbd5e1; }
-        .cat-card-img.img-missing::after { content: 'Sin imagen'; font-size: 0.5rem; color: #94a3b8; font-weight: 600; }
+        .cat-card-img.img-missing::after { content: 'Sin imagen · arrastrá o pegá una foto'; font-size: 0.5rem; color: #94a3b8; font-weight: 600; text-align: center; padding: 0 6px; }
+        .img-drop { outline: 3px dashed var(--navy-accent, #1a237e) !important; outline-offset: -3px; background-color: rgba(26,35,126,.06) !important; }
         /* Aviso: el contenido no entra en la hoja */
         .a4-page.is-overflowing { outline: 3px solid #f59e0b; outline-offset: 2px; }
         .a4-page.is-overflowing::after {
@@ -2306,6 +2307,80 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
             reader.readAsDataURL(file);
             inputEl.value = '';
         }
+
+        /* ── Fotos: pegar (Ctrl+V) y arrastrar archivos ──
+           Destino: la tarjeta o carátula que está bajo el mouse; si no, el producto del panel
+           derecho con el que se estuvo trabajando; si no, la carátula si es la hoja actual. */
+        var _hoverEl = null, _lastProd = null;
+        function readFileAsDataURL(file) {
+            return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(file); });
+        }
+        function imageTargetAt(el) {
+            if (!el || !el.closest) return null;
+            const card = el.closest('#preview-area .cat-card[data-prod-idx]');
+            if (card) return { kind: 'prod', pg: +card.closest('.a4-page').dataset.pageIndex, idx: +card.dataset.prodIdx, el: card };
+            const ed = el.closest('#product-editors .item-card-editor[data-prod-idx]');
+            if (ed) return { kind: 'prod', pg: activePageIndex, idx: +ed.dataset.prodIdx, el: ed };
+            const pgEl = el.closest('#preview-area > .a4-page');
+            if (pgEl && (catalogPages[+pgEl.dataset.pageIndex] || {}).pageType === 'cover') return { kind: 'cover', pg: +pgEl.dataset.pageIndex, el: pgEl };
+            return null;
+        }
+        async function putImageFile(t, file) {
+            if (!t || !file || !/^image\//.test(file.type)) return false;
+            const data = await readFileAsDataURL(file);
+            if (t.kind === 'cover') {
+                const pg = catalogPages[t.pg]; if (!pg) return false;
+                pg.coverImage = await optimizeImage(data, COVER_MAX_PX);
+                renderAll();
+                showToast('Imagen de carátula cargada.', '#10b981', { label: 'Deshacer', fn: histUndo });
+                return true;
+            }
+            const prod = catalogPages[t.pg] && catalogPages[t.pg].products[t.idx];
+            if (!prod) return false;
+            prod.image = await optimizeImage(await trimImage(data), IMG_MAX_PX);
+            if (t.pg === activePageIndex) renderEditors();
+            renderPreview();
+            showToast(`Foto cargada en "${prod.title || 'producto'}".`, '#10b981', { label: 'Deshacer', fn: histUndo });
+            return true;
+        }
+        document.addEventListener('mouseover', e => { _hoverEl = e.target; }, { passive: true });
+        ['focusin', 'mousedown'].forEach(ev => document.addEventListener(ev, e => {
+            const ed = e.target.closest && e.target.closest('#product-editors .item-card-editor[data-prod-idx]');
+            if (ed) _lastProd = { pg: activePageIndex, idx: +ed.dataset.prodIdx };
+        }, true));
+        document.addEventListener('paste', e => {
+            const items = [...((e.clipboardData && e.clipboardData.items) || [])];
+            const it = items.find(i => i.kind === 'file' && /^image\//.test(i.type));
+            if (!it) return; // texto: pegado normal
+            let t = imageTargetAt(_hoverEl && document.contains(_hoverEl) ? _hoverEl : null)
+                || imageTargetAt(document.activeElement)
+                || (_lastProd && _lastProd.pg === activePageIndex && catalogPages[activePageIndex].products[_lastProd.idx] ? { kind: 'prod', pg: _lastProd.pg, idx: _lastProd.idx } : null)
+                || ((catalogPages[activePageIndex] || {}).pageType === 'cover' ? { kind: 'cover', pg: activePageIndex } : null);
+            e.preventDefault();
+            if (!t) { showToast('Para pegar una foto, pasá el mouse sobre el producto (o abrilo en el panel derecho) y volvé a pegar.', '#f59e0b'); return; }
+            putImageFile(t, it.getAsFile());
+        });
+        const _isFiles = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+        const _inModal = el => el && el.closest && el.closest('.js-modal, [id$="-modal"], .imp-drop');
+        function _clearImgDrop() { document.querySelectorAll('.img-drop').forEach(x => x.classList.remove('img-drop')); }
+        document.addEventListener('dragover', e => {
+            if (!_isFiles(e) || _inModal(e.target)) return;
+            const t = imageTargetAt(e.target);
+            e.preventDefault(); // que el navegador no abra el archivo
+            e.dataTransfer.dropEffect = t ? 'copy' : 'none';
+            if (!t || !t.el.classList.contains('img-drop')) { _clearImgDrop(); if (t) t.el.classList.add('img-drop'); }
+        }, true);
+        document.addEventListener('dragleave', e => { if (_isFiles(e) && !e.relatedTarget) _clearImgDrop(); }, true);
+        document.addEventListener('drop', e => {
+            if (!_isFiles(e) || _inModal(e.target)) return;
+            e.preventDefault(); e.stopPropagation();
+            _clearImgDrop();
+            const t = imageTargetAt(e.target);
+            const file = [...e.dataTransfer.files].find(f => /^image\//.test(f.type));
+            if (!t) { showToast('Soltá la foto sobre un producto, en la hoja o en el panel derecho.', '#f59e0b'); return; }
+            if (!file) { showToast('Eso no es una imagen.', '#f59e0b'); return; }
+            putImageFile(t, file);
+        }, true);
 
         function handleCoverImageUpload(inputEl) {
             const file = inputEl.files[0];
